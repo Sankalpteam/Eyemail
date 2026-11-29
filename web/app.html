@@ -1868,7 +1868,15 @@
 
   function openCompose(to = "", subject = "", body = "", title = "New message", cc = "", bcc = "") {
     // A new mail must not overwrite the draft that was open before it.
-    if (title !== "Draft") draftDocId = null;
+    if (title !== "Draft") {
+      draftDocId = null;
+      // If the words came from the copy on this device, they belong to that draft: keeping
+      // its id means sending deletes the draft instead of leaving it behind.
+      try {
+        const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+        if (saved && saved.id && saved.body === body) draftDocId = saved.id;
+      } catch (_) {}
+    }
     composeAlert.classList.add("hidden");
     document.getElementById("composeTitle").textContent = title;
     document.getElementById("composeTo").value = to;
@@ -1903,9 +1911,10 @@
       subject, body,
       snippet: body.replace(/\s+/g, " ").slice(0, 120),
       folder: "drafts", read: true, starred: false,
-      createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
+    // A draft keeps the time it was started; only the edit time moves.
+    if (!draftDocId) payload.createdAt = new Date().toISOString();
 
     try {
       if (draftDocId) {
@@ -1924,6 +1933,7 @@
 
   function draftSave() {
     const d = {
+      id: draftDocId,
       to: document.getElementById("composeTo").value,
       cc: document.getElementById("composeCc").value,
       bcc: document.getElementById("composeBcc").value,
@@ -1953,6 +1963,9 @@
     if (raw) {
       const d = JSON.parse(raw);
       if (d.to || d.subject || d.body) {
+        // The words belong to the draft they came from, so sending them deletes that draft
+        // instead of leaving a copy behind in Drafts.
+        draftDocId = d.id || null;
         openCompose(d.to || "", d.subject || "", d.body || "", "Draft", d.cc || "", d.bcc || "");
         return;
       }
