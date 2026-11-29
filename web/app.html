@@ -1062,6 +1062,16 @@
   function escapeHtml(str) {
     return String(str || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
+  // Escape first, then turn the addresses into links. Doing it in that order means a mail
+  // can never inject markup through its own words.
+  function linkify(text) {
+    const safe = escapeHtml(text);
+    return safe.replace(
+      /(https?:\/\/[^\s<>"]+|mailto:[^\s<>"]+)/g,
+      (url) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`
+    );
+  }
+
   function fmtDate(iso) {
     if (!iso) return "";
     const d = new Date(iso);
@@ -1646,7 +1656,12 @@
     document.getElementById("detailDate").textContent = fmtFull(m.createdAt);
 
     const parts = splitQuoted(m.body);
-    document.getElementById("detailBody").textContent = parts.main || "(empty message)";
+    const bodyEl = document.getElementById("detailBody");
+    if (parts.main && /(https?:\/\/|mailto:)/.test(parts.main)) {
+      bodyEl.innerHTML = linkify(parts.main);
+    } else {
+      bodyEl.textContent = parts.main || "(empty message)";
+    }
 
     const quoteBox = document.getElementById("quoteBox");
     if (parts.quote) {
@@ -1654,7 +1669,12 @@
       quoteBox.open = false;
       document.getElementById("quoteSummary").textContent =
         parts.header ? `Earlier message \u00b7 ${parts.header}` : "Show the earlier message";
-      document.getElementById("quoteBody").textContent = parts.quote;
+      const quoteEl = document.getElementById("quoteBody");
+      if (/(https?:\/\/|mailto:)/.test(parts.quote)) {
+        quoteEl.innerHTML = linkify(parts.quote);
+      } else {
+        quoteEl.textContent = parts.quote;
+      }
     } else {
       quoteBox.classList.add("hidden");
     }
