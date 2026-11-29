@@ -287,7 +287,9 @@ fun HomeScreen(
                 viewModel.close()
             },
             onReply = {
-                composeTo = openMail.from
+                val me = AuthSessionStore.email().orEmpty().lowercase()
+                // On a mail you sent, the person to answer is the one it went to.
+                composeTo = if (openMail.from.lowercase() == me) openMail.to else openMail.from
                 composeCc = emptyList()
                 composeSubject = if (openMail.subject.startsWith("Re:", true)) {
                     openMail.subject
@@ -301,11 +303,12 @@ fun HomeScreen(
                 // Everyone who was on the mail, minus ourselves, so a customer and a
                 // colleague both see the answer.
                 val me = AuthSessionStore.email().orEmpty().lowercase()
-                composeTo = openMail.from
+                val other = if (openMail.from.lowercase() == me) openMail.to else openMail.from
+                composeTo = other
                 composeCc = listOf(openMail.cc, openMail.to)
                     .flatMap { it.split(",", ";") }
                     .map { it.trim() }
-                    .filter { it.contains("@") && it.lowercase() != me && it.lowercase() != openMail.from.lowercase() }
+                    .filter { it.contains("@") && it.lowercase() != me && it.lowercase() != other.lowercase() }
                     .distinct()
                 composeSubject = if (openMail.subject.startsWith("Re:", true)) {
                     openMail.subject
