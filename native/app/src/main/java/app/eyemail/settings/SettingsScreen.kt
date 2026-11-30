@@ -57,13 +57,22 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onAccountDeleted: () -> Unit,
     onSignedOutEverywhere: () -> Unit,
-    viewModel: SettingsViewModel = viewModel(
-        factory = viewModelFactory {
-            initializer { SettingsViewModel(onSignedOutEverywhere) }
-        },
-    ),
+    viewModel: SettingsViewModel? = null,
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
+    // The view model needs the application context, and a default argument cannot read one,
+    // so it is built here the first time the screen is drawn.
+    val context = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    val settingsViewModel = viewModel ?: androidx.lifecycle.viewmodel.compose.viewModel(
+        factory = viewModelFactory {
+            initializer {
+                SettingsViewModel(
+                    onSignedOutEverywhere = onSignedOutEverywhere,
+                    appContext = context,
+                )
+            }
+        },
+    )
+    val state by settingsViewModel.state.collectAsStateWithLifecycle()
 
     // A legal page opened from the list. Null shows the list.
     var webLegal by androidx.compose.runtime.remember {
@@ -90,7 +99,7 @@ fun SettingsScreen(
                     modifier = Modifier
                         .size(34.dp)
                         .clickable {
-                            if (state.open != null) viewModel.closeSection() else webLegal = null
+                            if (state.open != null) settingsViewModel.closeSection() else webLegal = null
                         },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -164,7 +173,7 @@ fun SettingsScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { viewModel.open(section) }
+                                .clickable { settingsViewModel.open(section) }
                                 .padding(horizontal = 14.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -268,31 +277,31 @@ fun SettingsScreen(
             when (state.section) {
                 SettingsState.Section.Account -> AccountSection(
                     state = state.account,
-                    onName = viewModel::setName,
-                    onSendReset = viewModel::sendResetLink,
-                    onSignOutAll = viewModel::signOutEverywhere,
-                    onDelete = { viewModel.deleteAccount(onAccountDeleted) },
+                    onName = settingsViewModel::setName,
+                    onSendReset = settingsViewModel::sendResetLink,
+                    onSignOutAll = settingsViewModel::signOutEverywhere,
+                    onDelete = { settingsViewModel.deleteAccount(onAccountDeleted) },
                 )
 
                 SettingsState.Section.Appearance -> AppearanceSection(
                     state = state.appearance,
-                    onTheme = viewModel::setTheme,
-                    onDensity = viewModel::setDensity,
+                    onTheme = settingsViewModel::setTheme,
+                    onDensity = settingsViewModel::setDensity,
                 )
 
                 SettingsState.Section.Mail -> MailSection(
                     state = state.mail,
-                    onSignature = viewModel::setSignature,
-                    onUndo = viewModel::setUndo,
-                    onConfirmDelete = viewModel::setConfirmDelete,
+                    onSignature = settingsViewModel::setSignature,
+                    onUndo = settingsViewModel::setUndo,
+                    onConfirmDelete = settingsViewModel::setConfirmDelete,
                 )
 
                 SettingsState.Section.Notifications -> NotificationsSection(
                     state = state.notifications,
-                    onChange = viewModel::setNotifications,
-                    onTest = viewModel::testPush,
-                    onCheckLast = viewModel::checkLastPush,
-                    onRefresh = viewModel::refreshNotifications,
+                    onChange = settingsViewModel::setNotifications,
+                    onTest = settingsViewModel::testPush,
+                    onCheckLast = settingsViewModel::checkLastPush,
+                    onRefresh = settingsViewModel::refreshNotifications,
                 )
 
                 SettingsState.Section.Storage -> StorageSection(state = state.storage)

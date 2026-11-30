@@ -17,6 +17,7 @@ import kotlinx.coroutines.launch
 
 class SettingsViewModel(
     private val onSignedOutEverywhere: () -> Unit = {},
+    private val appContext: android.content.Context,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SettingsState())
@@ -202,8 +203,10 @@ class SettingsViewModel(
         viewModelScope.launch {
             try {
                 EyemailAuthService.signOutAll(SessionKeeper.validToken())
-                // The tokens are dead on the server, so the session here goes too.
+                // The tokens are dead on the server, so the session here goes too, and with
+                // it anything half written in this phone's composer.
                 AuthSessionStore.clear()
+                app.eyemail.home.compose.ComposeDraftStore.clear(appContext)
                 _state.update {
                     it.copy(account = it.account.copy(signingOutAll = false, actionNote = "Every device has been signed out."))
                 }
@@ -222,6 +225,7 @@ class SettingsViewModel(
             try {
                 EyemailAuthService.deleteAccount(SessionKeeper.validToken())
                 AuthSessionStore.clear()
+                app.eyemail.home.compose.ComposeDraftStore.clear(appContext)
                 SettingsStore.clear()
                 _state.update { it.copy(account = it.account.copy(deleting = false)) }
                 onDeleted()
