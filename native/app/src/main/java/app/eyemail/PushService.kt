@@ -49,6 +49,10 @@ class PushService : FirebaseMessagingService() {
         PushRegistrar.ensureChannel(applicationContext)
 
         if (!NotificationPermission.isGranted()) return
+        // The person turned alerts off in Settings. A switch that does nothing is worse than
+        // no switch, so the choice is read here, at the moment it matters.
+        app.eyemail.settings.SettingsStore.init(this)
+        if (!app.eyemail.settings.SettingsStore.notifications()) return
 
         val open = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP

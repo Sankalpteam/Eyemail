@@ -193,6 +193,13 @@ class SettingsViewModel(
 
     fun setNotifications(enabled: Boolean, granted: Boolean, blocked: Boolean) {
         SettingsStore.setNotifications(enabled)
+        // With the app closed the system draws the alert, so the server has to know as well,
+        // or the switch only works while the app is open.
+        if (enabled) {
+            app.eyemail.push.PushRegistrar.ensureRegistered(appContext, reason = "alerts turned on")
+        } else {
+            app.eyemail.push.PushRegistrar.unregister(appContext)
+        }
         _state.update {
             it.copy(notifications = it.notifications.copy(enabled = enabled, permissionGranted = granted, blocked = blocked))
         }
