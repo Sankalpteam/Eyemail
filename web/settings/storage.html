@@ -81,9 +81,50 @@
   <li>Mail in Trash counts until it is emptied, which happens on its own after 30 days.</li>
   <li>When the mailbox is full, sending stops until you free space.</li>
 </ul>
-<script>
+<script type="module">
+  import { auth, BACKEND_URL } from "../firebase-config.js";
+  import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+  const used = document.getElementById("vUsed");
+  const bar = document.getElementById("bar");
+  const line = document.getElementById("vLine");
+
+  function mb(bytes) {
+    const m = bytes / (1024 * 1024);
+    return m < 10 ? `${m.toFixed(1)} MB` : `${Math.round(m)} MB`;
+  }
+
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      used.textContent = "Sign in to see your usage";
+      bar.style.width = "0%";
+      line.textContent = "Open Storage from your mailbox to see your own numbers.";
+      return;
+    }
+    try {
+      const token = await user.getIdToken();
+      const res = await fetch(`${BACKEND_URL}/api/user/profile`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const p = data.profile || {};
+      const usedBytes = Number(p.storageUsedBytes || 0);
+      const limitBytes = Number(p.storageLimitBytes || 1073741824);
+      used.textContent = `${mb(usedBytes)} of ${(limitBytes / (1024 * 1024 * 1024)).toFixed(0)} GB used`;
+      const pct = limitBytes > 0 ? Math.min(100, (usedBytes / limitBytes) * 100) : 0;
+      bar.style.width = `${pct}%`;
+      bar.style.background = pct >= 100 ? "var(--danger)" : "var(--accent)";
+      line.textContent = `${mb(Math.max(0, limitBytes - usedBytes))} free`;
+    } catch (_) {
+      used.textContent = "Could not read your usage";
+      bar.style.width = "0%";
+      line.textContent = "Check your connection, then reload this page.";
+    }
+  });
+
   document.getElementById("bEmpty").addEventListener("click", () => {
-    document.getElementById("vLine").textContent = "Open this page from your mailbox to empty Trash, so the delete is tied to your account.";
+    line.textContent = "Open Storage from your mailbox to empty Trash, so the delete is tied to your account.";
   });
 </script>
 

@@ -26,7 +26,7 @@ fun StorageSection(
     Column(modifier = modifier.fillMaxWidth().padding(14.dp)) {
         SectionTitle("Storage")
 
-        SettingRow("Used", "${state.usedMb} MB / ${state.limitGb} GB") {
+        SettingRow("Used", "${state.usedLabel} / ${state.limitGb} GB") {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -35,7 +35,7 @@ fun StorageSection(
             ) {
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth(state.percent.coerceIn(0.02f, 1f))
+                        .fillMaxWidth(state.percent.coerceIn(0f, 1f))
                         .height(8.dp)
                         .background(if (state.percent >= 1f) Ey.Danger else Ey.Accent, RoundedCornerShape(5.dp)),
                 )
