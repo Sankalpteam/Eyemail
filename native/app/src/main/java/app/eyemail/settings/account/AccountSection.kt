@@ -81,7 +81,11 @@ fun AccountSection(
         }
 
         val confirmState = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+        val typedState = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
         val confirmDelete = confirmState.value
+        // The web asks for the address to be typed. Deleting a mailbox is the one action with
+        // no way back, so the phone asks the same, not one tap and one tap.
+        val typedRight = typedState.value.trim().equals(state.email.trim(), ignoreCase = true)
 
         SettingRow(
             "Delete my account",
@@ -101,22 +105,57 @@ fun AccountSection(
                     Text("Delete this account?", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Ey.Text)
                 },
                 text = {
-                    Text(
-                        "The mailbox, every mail in it, and the login are removed for good. " +
-                            "This cannot be undone, and no copy is kept.",
-                        fontSize = 12.5.sp,
-                        lineHeight = 18.sp,
-                        color = Ey.Text2,
-                    )
+                    Column {
+                        Text(
+                            "The mailbox, every mail in it, and the login are removed for good. " +
+                                "This cannot be undone, and no copy is kept.",
+                            fontSize = 12.5.sp,
+                            lineHeight = 18.sp,
+                            color = Ey.Text2,
+                        )
+                        Spacer(androidx.compose.foundation.layout.height(12.dp))
+                        Text(
+                            "Type ${state.email} to confirm.",
+                            fontSize = 12.sp,
+                            color = Ey.Text3,
+                        )
+                        Spacer(androidx.compose.foundation.layout.height(6.dp))
+                        OutlinedTextField(
+                            value = typedState.value,
+                            onValueChange = { typedState.value = it },
+                            singleLine = true,
+                            placeholder = { Text("your address", fontSize = 13.sp, color = Ey.Text3) },
+                            shape = RoundedCornerShape(10.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = Ey.Danger,
+                                unfocusedBorderColor = Ey.Border,
+                                focusedContainerColor = Ey.Surface,
+                                unfocusedContainerColor = Ey.Surface,
+                            ),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                 },
                 confirmButton = {
-                    androidx.compose.material3.TextButton(onClick = {
-                        confirmState.value = false
-                        onDelete()
-                    }) { Text("Delete for good", color = Ey.Danger) }
+                    androidx.compose.material3.TextButton(
+                        enabled = typedRight && !state.deleting,
+                        onClick = {
+                            confirmState.value = false
+                            typedState.value = ""
+                            onDelete()
+                        },
+                    ) {
+                        Text(
+                            if (typedRight) "Delete for good" else "Type the address",
+                            color = if (typedRight) Ey.Danger else Ey.Text3,
+                        )
+                    }
                 },
                 dismissButton = {
-                    androidx.compose.material3.TextButton(onClick = { confirmState.value = false }) {
+                    androidx.compose.material3.TextButton(onClick = {
+                        confirmState.value = false
+                        typedState.value = ""
+                    }) {
                         Text("Keep it", color = Ey.Text3)
                     }
                 },
