@@ -32,7 +32,11 @@ fun AccountSection(
     Column(modifier = modifier.fillMaxWidth().padding(14.dp)) {
         SectionTitle("Account")
 
-        SettingRow("Display name", "Shown on mail you send", wide = true) {
+        SettingRow(
+            "Display name",
+            "Shown on this phone. Mail you send carries the name on your account",
+            wide = true,
+        ) {
             OutlinedTextField(
                 value = state.displayName,
                 onValueChange = onName,
