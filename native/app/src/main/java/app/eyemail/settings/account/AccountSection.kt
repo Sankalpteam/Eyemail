@@ -113,13 +113,13 @@ fun AccountSection(
                             lineHeight = 18.sp,
                             color = Ey.Text2,
                         )
-                        Spacer(androidx.compose.foundation.layout.height(12.dp))
+                        Spacer(Modifier.height(12.dp))
                         Text(
                             "Type ${state.email} to confirm.",
                             fontSize = 12.sp,
                             color = Ey.Text3,
                         )
-                        Spacer(androidx.compose.foundation.layout.height(6.dp))
+                        Spacer(Modifier.height(6.dp))
                         OutlinedTextField(
                             value = typedState.value,
                             onValueChange = { typedState.value = it },
