@@ -1015,6 +1015,18 @@
     JSON.parse(localStorage.getItem(PREFS_KEY) || "{}")
   );
   function savePrefs() { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); }
+  // What belongs to the person, not the browser: their words, their signature, their name.
+  // Leaving them behind means the next account on this device starts with someone else's.
+  function clearPersonalLocal() {
+    try {
+      localStorage.removeItem(DRAFT_KEY);
+      prefs.signature = "";
+      prefs.displayName = "";
+      savePrefs();
+    } catch (_) {}
+  }
+
+
 
   /* ---------- helpers ---------- */
   const AV = ["#1d5fc4,#123f85", "#6a4fa0,#463077", "#b7791f,#8a5a13", "#2f6f4f,#1d4a35", "#a63f4a,#7d2b34", "#3a5a7a,#26394f"];
@@ -2517,6 +2529,7 @@
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.detail || `Could not sign out the other devices (HTTP ${res.status}).`);
+      clearPersonalLocal();
       await signOut(auth);
       window.location.href = "login.html";
     } catch (err) {
@@ -2544,6 +2557,7 @@
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.detail || "Could not delete the account.");
+      clearPersonalLocal();
       await signOut(auth);
       window.location.href = "signup.html";
     } catch (err) {
@@ -2708,6 +2722,7 @@
   });
 
   document.getElementById("logoutBtn").addEventListener("click", async () => {
+    clearPersonalLocal();
     await signOut(auth);
     window.location.href = "login.html";
   });
