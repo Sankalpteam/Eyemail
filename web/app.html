@@ -1762,7 +1762,11 @@
 
     let failed = 0;
     for (const m of mails) {
-      const ok = await writeMail(m.id, { folder: "trash" }, "Could not move to Trash.");
+      const ok = await writeMail(
+        m.id,
+        { folder: "trash", trashedAt: new Date().toISOString() },
+        "Could not move to Trash.",
+      );
       if (!ok) failed += 1;
     }
     if (failed) {
@@ -1789,7 +1793,11 @@
     mails.forEach((m) => { m.folder = "inbox"; });
     renderList();
     for (const m of mails) {
-      const ok = await writeMail(m.id, { folder: "inbox" }, "Could not restore this message.");
+      const ok = await writeMail(
+        m.id,
+        { folder: "inbox", trashedAt: null },
+        "Could not restore this message.",
+      );
       if (!ok) failed += 1;
     }
     if (failed) {

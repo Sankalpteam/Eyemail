@@ -250,8 +250,17 @@ object MailRepository {
     }
 
     suspend fun moveTo(uid: String, token: String, mailId: String, folder: String) {
-        patch(docsUrl(uid, "/$mailId") + "?updateMask.fieldPaths=folder", token,
-            JSONObject().put("folder", JSONObject().put("stringValue", folder)))
+        // Trash keeps a clock from the moment the mail went in, not from when it arrived.
+        val fields = JSONObject().put("folder", JSONObject().put("stringValue", folder))
+        val mask = StringBuilder("folder")
+        if (folder == "trash") {
+            fields.put("trashedAt", JSONObject().put("stringValue", java.time.Instant.now().toString()))
+            mask.append(",trashedAt")
+        } else {
+            fields.put("trashedAt", JSONObject().put("nullValue", JSONObject.NULL))
+            mask.append(",trashedAt")
+        }
+        patch(docsUrl(uid, "/$mailId") + "?updateMask.fieldPaths=$mask", token, fields)
     }
 
     suspend fun deleteForever(uid: String, token: String, mailId: String) {
