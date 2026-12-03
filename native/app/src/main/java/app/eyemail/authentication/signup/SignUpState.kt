@@ -15,6 +15,7 @@ data class SignUpState(
     val error: String = "",
     val note: String = "",
     val agreed: Boolean = false,
+    val termsAcceptedAt: String = "",
 ) {
     enum class Step { Form, Code }
 

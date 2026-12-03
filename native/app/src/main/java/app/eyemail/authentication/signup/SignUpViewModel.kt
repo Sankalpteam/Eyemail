@@ -10,6 +10,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** The date on the Terms of Use page, so what was accepted can be named exactly. */
+private const val TERMS_VERSION = "2026-11-27"
+
 class SignUpViewModel : ViewModel() {
 
     private val _state = MutableStateFlow(SignUpState())
@@ -53,7 +56,15 @@ class SignUpViewModel : ViewModel() {
 
     /** Step one: the server creates the login, then we sign in for a token. */
     /** The terms box, which is never ticked for the person. */
-    fun onAgree(value: Boolean) = _state.update { it.copy(agreed = value, error = "") }
+    fun onAgree(value: Boolean) = _state.update {
+        it.copy(
+            agreed = value,
+            error = "",
+            // The time the box was ticked, kept so the server can record when it happened
+            // rather than when the account happened to finish.
+            termsAcceptedAt = if (value) java.time.Instant.now().toString() else "",
+        )
+    }
 
     fun createAccount() {
         if (!_state.value.agreed) {
@@ -105,6 +116,10 @@ class SignUpViewModel : ViewModel() {
                     name = current.name.trim(),
                     recoveryEmail = current.recovery.trim().lowercase(),
                     idToken = current.pendingToken,
+                    termsVersion = TERMS_VERSION,
+                    termsAcceptedAt = current.termsAcceptedAt.ifBlank {
+                        java.time.Instant.now().toString()
+                    },
                 )
                 // A fresh sign in, so the session carries a refresh token. Without it the
                 // new account would stop working an hour later, with no way to renew.

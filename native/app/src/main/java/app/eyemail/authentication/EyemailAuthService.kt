@@ -178,11 +178,21 @@ object EyemailAuthService {
         post("/api/auth/send-signup-otp", JSONObject().put("recovery_email", recoveryEmail))
     }
 
-    suspend fun registerMailbox(username: String, name: String, recoveryEmail: String, idToken: String) {
+    suspend fun registerMailbox(
+        username: String,
+        name: String,
+        recoveryEmail: String,
+        idToken: String,
+        termsVersion: String,
+        termsAcceptedAt: String,
+    ) {
         val body = JSONObject()
             .put("username", username)
             .put("name", name)
             .put("recovery_email", recoveryEmail)
+            // What was accepted, and when: the server keeps it with the profile.
+            .put("terms_version", termsVersion)
+            .put("terms_accepted_at", termsAcceptedAt)
         post("/api/auth/register-mailbox", body, idToken)
     }
 

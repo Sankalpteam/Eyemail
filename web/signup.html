@@ -228,6 +228,13 @@
 
   const agreeBox = document.getElementById("signupAgree");
 
+  // The version of the terms the page links to, so what was accepted can be named later.
+  const TERMS_VERSION = "2026-11-27";
+  let termsAcceptedAt = "";
+  agreeBox.addEventListener("change", () => {
+    termsAcceptedAt = agreeBox.checked ? new Date().toISOString() : "";
+  });
+
   // Grey and unclickable until every field is filled and the box is ticked. The button stays
   // in place, so a person can see what is still missing instead of hunting for it.
   function signupReady() {
@@ -372,7 +379,13 @@
       const reg = await fetch(`${BACKEND_URL}/api/auth/register-mailbox`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
-        body: JSON.stringify({ username: pending.email.split("@")[0], name: pending.name, recovery_email: pending.recovery })
+        body: JSON.stringify({
+          username: pending.email.split("@")[0],
+          name: pending.name,
+          recovery_email: pending.recovery,
+          terms_version: TERMS_VERSION,
+          terms_accepted_at: termsAcceptedAt || new Date().toISOString(),
+        })
       });
       const regData = await readJson(reg, "The server did not answer properly. Try again.");
       if (!reg.ok) {
