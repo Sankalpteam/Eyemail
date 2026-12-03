@@ -7,7 +7,7 @@ This repository holds three things that work together.
 
 | Folder | What it is | Where it runs |
 |---|---|---|
-| `web/` | the site: landing page, sign in, sign up, reset, and the mailbox | GitHub Pages, which also serves eyemail.in |
+| the repository root | the site: landing page, sign in, sign up, reset, and the mailbox. It sits at the root so the addresses are clean | GitHub Pages, which serves eyemail.indoworkspace.in |
 | `native/` | the Android app, Kotlin and Jetpack Compose | built by GitHub Actions, installed from the artifact |
 | `branding/` | the icon, in every size, made by one script | read by both of the above |
 
@@ -47,7 +47,7 @@ environment, so nothing secret is ever committed:
 | Name | What it is |
 |---|---|
 | `BACKEND_URL` | `https://eyemail-backend.onrender.com` |
-| `FIREBASE_API_KEY` | the public web key from `web/firebase-config.js` |
+| `FIREBASE_API_KEY` | the public web key from `firebase-config.js` |
 | `FIRESTORE_PROJECT` | `eyemail-c3398` |
 
 In CI these come from repository secrets of the same names. The app shows the commit it was
@@ -77,8 +77,8 @@ Firestore Database, Rules. `firestore.rules.test.md` lists the cases it must ans
 
 - The look must match on the web and in the app: same blue, same spacing, same words.
 - Never commit `serviceAccountKey.json`, `local.properties`, or any key. The public web key
-  is the one exception, and it belongs in `web/firebase-config.js`.
+  is the one exception, and it belongs in `firebase-config.js`.
 - The free plan wording is part of the product: a limit is a free plan limit, and the reason
   is spam and abuse, never that mail is short.
 - A change to mail behaviour is a change in `main.py` or `worker.js`. A change to how a
-  screen looks is a change in `web/` and in `native/`, both, or it is half done.
+  screen looks is a change in the site and in `native/`, both, or it is half done.
