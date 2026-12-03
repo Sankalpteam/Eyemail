@@ -91,6 +91,8 @@
   .labeldot{width:9px;height:9px;border-radius:99px;flex:0 0 9px}
   .divider{height:1px;background:var(--border);margin:12px 4px 8px}
   .storage{padding:12px;border-radius:var(--r-md);background:var(--surface-2);border:1px solid var(--border);margin-top:auto}
+  .storagenote{margin:6px 0 0;font-size:10.5px;line-height:1.35;color:var(--text-2)}
+  .storagenote:empty{display:none}
   .storage-top{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;color:var(--text-2)}
   .storage-top b{font:600 11.5px/1 "Azeret Mono",monospace;color:var(--text)}
   .bar{height:6px;border-radius:99px;background:var(--surface-3);margin:9px 0 8px;overflow:hidden}
@@ -544,6 +546,7 @@
     <div class="storage">
       <div class="storage-top"><span>Storage</span><b id="storageText">0 MB / 1 GB</b></div>
       <div class="bar"><i id="storageBar"></i></div>
+      <p class="storagenote" id="storageNote"></p>
       <div class="plan"><span class="pill">FREE PLAN</span><span>1 GB included</span></div>
       <div class="pwr-rail">Powered by <b>Indo Workspace</b></div>
     </div>
@@ -1138,7 +1141,7 @@
         }
         return;
       }
-      if (!res.ok) return;
+      if (!res.ok) throw new Error(`Profile read failed (HTTP ${res.status})`);
       const data = await res.json().catch(() => ({}));
       profile = data.profile || {};
       const name = prefs.displayName || profile.name || user.email.split("@")[0];
@@ -1152,21 +1155,25 @@
       const setLimit = Number(profile.storageLimitBytes) || 1073741824;
       storageUsed = setUsed;
       storageLimit = setLimit;
-      const shown = sizeLabel(setUsed);
-      const total = sizeLabel(setLimit);
-      const pct = setLimit > 0 ? Math.min(100, Math.max(1.5, (setUsed / setLimit) * 100)) : 1.5;
-      const st = document.getElementById("settingStorageText");
-      const sb = document.getElementById("settingStorageBar");
-      if (st) st.textContent = `${shown} / ${total}`;
-      if (sb) sb.style.width = `${pct}%`;
+      storageKnown = true;
+      paintStorage();
       renderQuotaBanner();
       document.getElementById("settingName").value = prefs.displayName || profile.name || "";
       document.getElementById("settingSignature").value = prefs.signature || "";
-      const storageText = document.getElementById("storageText");
-      if (storageText) storageText.textContent = `${shown} / ${total}`;
-      const storageBar = document.getElementById("storageBar");
-      if (storageBar) storageBar.style.width = `${pct}%`;
-    } catch (_) {}
+    } catch (err) {
+      // Say that the number is not known yet, and try once more before giving up. The
+      // service sleeps when nobody uses it, so the first call after a while can time out.
+      storageKnown = false;
+      paintStorage();
+      if (!loadProfile._retried) {
+        loadProfile._retried = true;
+        setTimeout(() => loadProfile(user).finally(() => { loadProfile._retried = false; }), 2500);
+        return;
+      }
+      const note = document.getElementById("storageNote");
+      if (note) note.textContent = "Could not read the storage figure just now. Open Settings, then Storage, to try again.";
+      console.warn("storage: profile read failed", err && err.message);
+    }
   }
 
   /* ---------- auth ---------- */
@@ -1434,6 +1441,25 @@
   let storageUsed = 0;
   let storageLimit = 1073741824;
 
+
+
+  /* The meter is written in one place only. A failed read must not look like an empty
+     mailbox, and a slow backend must not look like a broken page. */
+  let storageKnown = false;
+  function paintStorage() {
+    const text = storageKnown ? `${sizeLabel(storageUsed)} / ${sizeLabel(storageLimit)}` : "reading…";
+    const pct = storageKnown && storageLimit > 0
+      ? Math.min(100, Math.max(1.5, (storageUsed / storageLimit) * 100))
+      : 1.5;
+    const rail = document.getElementById("storageText");
+    if (rail) rail.textContent = text;
+    const railBar = document.getElementById("storageBar");
+    if (railBar) railBar.style.width = `${pct}%`;
+    const setText = document.getElementById("settingStorageText");
+    if (setText) setText.textContent = text;
+    const setBar = document.getElementById("settingStorageBar");
+    if (setBar) setBar.style.width = `${pct}%`;
+  }
 
   /* A mailbox with 40 KB of mail should not read as 0.00 MB. */
   function sizeLabel(bytes) {
@@ -2266,6 +2292,7 @@
   // list must be whole when it does, not the last thing that was on screen.
   window.addEventListener("pageshow", () => {
     if (!settingsModal.classList.contains("hidden")) showSettingsList();
+    if (currentUser) loadProfile(currentUser);
   });
 
   function openSettingsSection(name) {
@@ -2274,6 +2301,13 @@
     const row = document.querySelector(`.setrow[data-open="${name}"]`);
     document.getElementById("setTitle").textContent = row ? row.querySelector("i").textContent : "Settings";
     if (name === "notifications" && typeof renderNotifyState === "function") renderNotifyState();
+    // Asking for the storage section is the moment to read it again, not to show what was
+    // read when the page opened an hour ago.
+    if (name === "storage" && currentUser) {
+      const note = document.getElementById("storageNote");
+      if (note) note.textContent = "";
+      loadProfile(currentUser);
+    }
   }
 
   // One fact per row, so nothing has to be opened to know what is inside.
