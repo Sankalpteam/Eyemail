@@ -20,10 +20,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.eyemail.Ey
 
+
+/** Bytes as a person reads them: one decimal below ten megabytes, whole numbers above. */
+private fun sizeLabel(bytes: Long): String {
+    val mb = bytes / (1024.0 * 1024.0)
+    return if (mb < 10) String.format(java.util.Locale.US, "%.1f MB", mb)
+    else "${Math.round(mb)} MB"
+}
+
 /** The free plan meter, and the warning when it is full. Says the same words as the web. */
 @Composable
 fun StorageMeter(usedBytes: Long, limitBytes: Long, modifier: Modifier = Modifier) {
-    val usedMb = usedBytes / (1024 * 1024)
     val limitGb = (limitBytes / (1024 * 1024 * 1024)).coerceAtLeast(1)
     val pct = if (limitBytes > 0) (usedBytes.toFloat() / limitBytes).coerceIn(0f, 1f) else 0f
 
@@ -31,7 +38,7 @@ fun StorageMeter(usedBytes: Long, limitBytes: Long, modifier: Modifier = Modifie
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("Storage", fontSize = 11.5.sp, color = Ey.Text2, modifier = Modifier.weight(1f))
             Text(
-                "$usedMb MB / $limitGb GB",
+                "${sizeLabel(usedBytes)} / $limitGb GB",
                 fontSize = 11.5.sp,
                 fontWeight = FontWeight.SemiBold,
                 fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
@@ -47,7 +54,7 @@ fun StorageMeter(usedBytes: Long, limitBytes: Long, modifier: Modifier = Modifie
         ) {
             Box(
                 modifier = Modifier
-                    .fillMaxWidth(pct.coerceAtLeast(0.02f))
+                    .fillMaxWidth(pct)
                     .height(7.dp)
                     .background(if (pct >= 1f) Ey.Danger else Ey.Accent, RoundedCornerShape(4.dp)),
             )
@@ -73,7 +80,6 @@ fun StorageMeter(usedBytes: Long, limitBytes: Long, modifier: Modifier = Modifie
 /** The red strip that sits above the list when the mailbox cannot take more mail. */
 @Composable
 fun FullStorageBanner(usedBytes: Long, limitBytes: Long, modifier: Modifier = Modifier) {
-    val usedMb = usedBytes / (1024 * 1024)
     val limitGb = (limitBytes / (1024 * 1024 * 1024)).coerceAtLeast(1)
     Column(
         modifier = modifier
@@ -82,7 +88,7 @@ fun FullStorageBanner(usedBytes: Long, limitBytes: Long, modifier: Modifier = Mo
             .padding(horizontal = 14.dp, vertical = 10.dp),
     ) {
         Text(
-            "Free plan storage full - $usedMb MB of $limitGb GB",
+            "Free plan storage full - ${sizeLabel(usedBytes)} of $limitGb GB",
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
             color = Ey.Danger,
