@@ -34,10 +34,19 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
-      - name: Take the site from web/
+      - name: Build the site from web, with the shared folders beside it
+        run: |
+          mkdir -p _site
+          cp -r web/. _site/
+          # branding and shared sit beside web and native in the repository, because both
+          # the site and the app use them. The published site needs them at its root.
+          cp -r branding _site/branding
+          cp -r shared _site/shared
+
+      - name: Publish the built site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: web
+          path: _site
 
       - name: Publish
         id: deployment
