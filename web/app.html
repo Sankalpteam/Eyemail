@@ -1171,7 +1171,13 @@
         return;
       }
       const note = document.getElementById("storageNote");
-      if (note) note.textContent = "Could not read the storage figure just now. Open Settings, then Storage, to try again.";
+      if (note) {
+        // Say which kind of failure it was. "Could not read" alone sent us hunting twice.
+        const why = /Failed to fetch|NetworkError|Load failed/i.test(err && err.message || "")
+          ? "the server did not answer"
+          : (err && err.message || "unknown reason");
+        note.textContent = `Could not read the storage figure (${why}). Open Settings, then Storage, to try again.`;
+      }
       console.warn("storage: profile read failed", err && err.message);
     }
   }
