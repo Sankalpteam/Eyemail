@@ -7,7 +7,7 @@ This repository holds three things that work together.
 
 | Folder | What it is | Where it runs |
 |---|---|---|
-| `web/` | the site: landing page, sign in, sign up, reset, and the mailbox | GitHub Pages, published from `web/` by `.github/workflows/pages.yml`, so addresses have no `web` in them |
+| the repository root | the site: landing page, sign in, sign up, reset, and the mailbox. It sits at the root so the addresses are clean | GitHub Pages, which serves eyemail.indoworkspace.in |
 | `native/` | the Android app, Kotlin and Jetpack Compose | built by GitHub Actions, installed from the artifact |
 | `branding/` | the icon, in every size, made by one script | read by both of the above |
 
