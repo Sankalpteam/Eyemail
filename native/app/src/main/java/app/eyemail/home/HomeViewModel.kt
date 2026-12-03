@@ -330,8 +330,10 @@ class HomeViewModel : ViewModel() {
         viewModelScope.launch {
             try {
                 MailRepository.setRead(uid(), token(), mail.id, read)
-            } catch (_: Exception) {
+            } catch (e: Exception) {
                 optimistic(mail.id) { it.copy(read = !read) }
+                // A tap that silently undoes itself reads as a dead control.
+                _state.update { it.copy(error = e.message ?: "Could not change that mail.") }
             }
         }
     }
@@ -342,8 +344,9 @@ class HomeViewModel : ViewModel() {
         viewModelScope.launch {
             try {
                 MailRepository.setStarred(uid(), token(), mail.id, next)
-            } catch (_: Exception) {
+            } catch (e: Exception) {
                 optimistic(mail.id) { it.copy(starred = !next) }
+                _state.update { it.copy(error = e.message ?: "Could not change that mail.") }
             }
         }
     }
