@@ -443,6 +443,7 @@ internal fun WebPageView(
                             // Stay on our own pages. Anything else opens nowhere, rather
                             // than loading an unknown page inside the app.
                             val ours = target.startsWith("https://eyemail.in/") ||
+                                target.startsWith("https://eyemail.indoworkspace.in/") ||
                                 target.startsWith("https://sankalpteam.github.io/Eyemail/")
                             return !ours
                         }
