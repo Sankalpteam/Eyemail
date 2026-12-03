@@ -223,11 +223,12 @@ class HomeViewModel : ViewModel() {
         val ids = _state.value.selected.toList()
         if (ids.isEmpty()) return
         val mails = _state.value.mails.filter { it.id in ids }
-        _state.update { it.copy(selected = emptySet()) }
 
         viewModelScope.launch {
-            try {
-                for (mail in mails) {
+            var failed = 0
+            var firstError = ""
+            for (mail in mails) {
+                try {
                     when (action) {
                         "read" -> {
                             optimistic(mail.id) { it.copy(read = true) }
@@ -262,11 +263,26 @@ class HomeViewModel : ViewModel() {
                             MailRepository.deleteForever(uid(), token(), mail.id)
                         }
                     }
+                } catch (e: Exception) {
+                    // Keep going: one refused mail must not leave the rest of the batch
+                    // sitting in a folder the person already deleted them from.
+                    failed += 1
+                    if (firstError.isBlank()) firstError = e.message.orEmpty()
                 }
-                load()
-            } catch (e: Exception) {
-                _state.update { it.copy(error = e.message ?: "Could not finish that action.") }
-                load()
+            }
+            // The ticks go once the work is done, so a failed batch can be tried again.
+            _state.update { it.copy(selected = emptySet()) }
+            load()
+            if (failed > 0) {
+                _state.update {
+                    it.copy(
+                        error = if (failed == mails.size && firstError.isNotBlank()) {
+                            firstError
+                        } else {
+                            "$failed of ${mails.size} could not be moved. The rest were done."
+                        },
+                    )
+                }
             }
         }
     }
