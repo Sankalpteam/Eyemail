@@ -111,8 +111,9 @@
   h2{margin:0;font-size:27px;letter-spacing:-.02em;font-weight:800}
   .head p{margin:10px 0 0;color:var(--text-2);font-size:14.5px;line-height:1.65}
 
-  .plans{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:26px}
-  @media (max-width:760px){.plans{grid-template-columns:1fr}}
+  .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px;align-items:stretch}
+  @media (max-width:900px){.plans{grid-template-columns:1fr 1fr}}
+  @media (max-width:620px){.plans{grid-template-columns:1fr}}
   .plan-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:24px;box-shadow:var(--shadow-md);display:flex;flex-direction:column}
   .plan-card.featured{border-color:var(--accent);box-shadow:0 8px 26px rgba(24,87,184,.14)}
   .plan-tag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--text-2);display:flex;gap:8px;align-items:center}
@@ -254,7 +255,7 @@
 
   <section class="hero">
     <div>
-      <span class="pill"><i></i> Personal free for ever · Business ₹99 a month</span>
+      <span class="pill"><i></i> Free to start · paid plans at ₹49 and ₹99 a month</span>
       <h1>Email on<br/>eyemail.in,<br/><em>for work and for you.</em></h1>
       <p class="lede">One mailbox, whichever way you use it: <b>yourname@eyemail.in</b> for yourself,
         or <b>yourname@yourdomain.in</b> on a domain you already own, for your team. Spam kept out of the way,
@@ -427,15 +428,15 @@
 
   <section class="block" id="pricing">
     <div class="head">
-      <h2>Two plans: one for you, one for the business</h2>
-      <p>The personal plan is free and stays free. The business plan adds room, a higher sending limit
-        and your own domain, and it is announced here before it is sold.</p>
+      <h2>Three plans: free, ₹49 and ₹99</h2>
+      <p>Start free and stay there if it is enough. Pay only when you want more room, and cancel
+        whenever you like. The two paid plans are announced here before they are sold.</p>
     </div>
 
     <div class="plans">
       <div class="plan-card">
-        <div class="plan-tag">Personal</div>
-        <div class="plan-price"><b>Free</b><span>for ever, no card</span></div>
+        <div class="plan-tag">Free</div>
+        <div class="plan-price"><b>₹0</b><span>for ever, no card</span></div>
         <p class="plan-line">For your own mail, on your own address.</p>
         <ul>
           <li><b>1 GB</b> of storage</li>
@@ -448,20 +449,34 @@
         <a class="btn primary" href="auth/signup.html">Create your account</a>
       </div>
 
+      <div class="plan-card">
+        <div class="plan-tag">Personal plus<span class="soon-tag">opening soon</span></div>
+        <div class="plan-price"><b>₹49</b><span>a month</span></div>
+        <p class="plan-line">For a mailbox that fills up, without a team price.</p>
+        <ul>
+          <li><b>2 GB</b> of storage</li>
+          <li><b>150</b> mails a day outside eyemail.in</li>
+          <li><b>30</b> recipients in one message</li>
+          <li>Unlimited mail inside eyemail.in</li>
+          <li>Everything in Free</li>
+        </ul>
+        <a class="btn ghost" href="auth/signup.html">Start on the free plan</a>
+      </div>
+
       <div class="plan-card featured">
         <div class="plan-tag">Business<span class="soon-tag">opening soon</span></div>
         <div class="plan-price"><b>₹99</b><span>a month, per mailbox</span></div>
         <p class="plan-line">For a team that needs its own name on every mail.</p>
         <ul>
-          <li><b>10 GB</b> of storage</li>
+          <li><b>5 GB</b> of storage</li>
           <li><b>500</b> mails a day outside your domain</li>
           <li><b>50</b> recipients in one message</li>
           <li><b>Your own domain</b>, with the MX and SPF records made for you</li>
           <li>An address for each person, no shared login</li>
-          <li>Everything in Personal, and support that answers first</li>
+          <li>Everything in Personal plus, and support that answers first</li>
         </ul>
         <a class="btn ghost" href="auth/signup.html">Start on the free plan</a>
-        <p class="plan-note">The business plan is not on sale yet. Today a business uses the free plan,
+        <p class="plan-note">Neither paid plan is on sale yet. Today a business uses the free plan,
           and the limits above are what the free plan gives.</p>
       </div>
     </div>
