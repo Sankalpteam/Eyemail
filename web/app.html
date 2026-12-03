@@ -1474,6 +1474,8 @@
     const banner = document.getElementById("quotaBanner");
     const text = document.getElementById("quotaText");
     if (!banner || !text) return;
+    // Until the figure is known, stay quiet rather than announce a full mailbox.
+    if (!storageKnown) { banner.classList.add("hidden"); return; }
     const pct = storageLimit > 0 ? (storageUsed / storageLimit) * 100 : 0;
     if (pct < 90) { banner.classList.add("hidden"); return; }
     banner.classList.remove("hidden");
