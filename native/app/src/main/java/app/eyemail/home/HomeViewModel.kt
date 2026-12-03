@@ -336,8 +336,12 @@ class HomeViewModel : ViewModel() {
         viewModelScope.launch {
             try {
                 MailRepository.moveTo(uid(), token(), mail.id, folder)
-            } catch (_: Exception) {
+            } catch (e: Exception) {
                 optimistic(mail.id) { it.copy(folder = previous) }
+                // Saying nothing made a failed move look like a dead button.
+                _state.update {
+                    it.copy(error = e.message ?: "Could not move that mail. Check your connection.")
+                }
             }
         }
     }

@@ -24,8 +24,12 @@ import app.eyemail.Ey
 /** Bytes as a person reads them: one decimal below ten megabytes, whole numbers above. */
 private fun sizeLabel(bytes: Long): String {
     val mb = bytes / (1024.0 * 1024.0)
-    return if (mb < 10) String.format(java.util.Locale.US, "%.1f MB", mb)
-    else "${Math.round(mb)} MB"
+    return when {
+        // Seven small mails are a few kilobytes, and "0.0 MB" for real mail reads as broken.
+        bytes < 1024L * 1024L -> "${(bytes / 1024L).coerceAtLeast(1L)} KB"
+        mb < 10 -> String.format(java.util.Locale.US, "%.1f MB", mb)
+        else -> "${Math.round(mb)} MB"
+    }
 }
 
 /** The free plan meter, and the warning when it is full. Says the same words as the web. */

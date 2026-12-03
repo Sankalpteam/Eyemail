@@ -251,14 +251,13 @@ object MailRepository {
 
     suspend fun moveTo(uid: String, token: String, mailId: String, folder: String) {
         // Trash keeps a clock from the moment the mail went in, not from when it arrived.
+        // Only the folder is sent on every other move: writing a null into a masked field
+        // made the whole patch fail, so a deleted mail stayed where it was.
         val fields = JSONObject().put("folder", JSONObject().put("stringValue", folder))
-        val mask = StringBuilder("folder")
+        var mask = "folder"
         if (folder == "trash") {
             fields.put("trashedAt", JSONObject().put("stringValue", java.time.Instant.now().toString()))
-            mask.append(",trashedAt")
-        } else {
-            fields.put("trashedAt", JSONObject().put("nullValue", JSONObject.NULL))
-            mask.append(",trashedAt")
+            mask = "folder,trashedAt"
         }
         patch(docsUrl(uid, "/$mailId") + "?updateMask.fieldPaths=$mask", token, fields)
     }

@@ -90,6 +90,9 @@
   const line = document.getElementById("vLine");
 
   function mb(bytes) {
+    // Under a megabyte, megabytes read as zero, and a mailbox with real mail that says
+    // zero looks broken.
+    if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
     const m = bytes / (1024 * 1024);
     return m < 10 ? `${m.toFixed(1)} MB` : `${Math.round(m)} MB`;
   }
