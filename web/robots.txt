@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /app.html
 
-Sitemap: https://sankalpteam.github.io/Eyemail/web/sitemap.xml
+Sitemap: https://eyemail.indoworkspace.in/sitemap.xml
