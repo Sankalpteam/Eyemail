@@ -254,12 +254,15 @@ object MailRepository {
         // Only the folder is sent on every other move: writing a null into a masked field
         // made the whole patch fail, so a deleted mail stayed where it was.
         val fields = JSONObject().put("folder", JSONObject().put("stringValue", folder))
-        var mask = "folder"
+        // Firestore wants one parameter per field. A comma separated value is rejected as an
+        // invalid property path, which is why every delete failed while a single field move
+        // worked.
+        var mask = "updateMask.fieldPaths=folder"
         if (folder == "trash") {
             fields.put("trashedAt", JSONObject().put("stringValue", java.time.Instant.now().toString()))
-            mask = "folder,trashedAt"
+            mask += "&updateMask.fieldPaths=trashedAt"
         }
-        patch(docsUrl(uid, "/$mailId") + "?updateMask.fieldPaths=$mask", token, fields)
+        patch(docsUrl(uid, "/$mailId") + "?$mask", token, fields)
     }
 
     suspend fun deleteForever(uid: String, token: String, mailId: String) {
