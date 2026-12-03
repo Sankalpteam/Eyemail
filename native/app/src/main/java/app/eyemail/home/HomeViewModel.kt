@@ -273,6 +273,8 @@ class HomeViewModel : ViewModel() {
             // The ticks go once the work is done, so a failed batch can be tried again.
             _state.update { it.copy(selected = emptySet()) }
             load()
+            // Deleting for good frees space, so the meter must be read again.
+            if (action == "forever") loadProfile()
             if (failed > 0) {
                 _state.update {
                     it.copy(
