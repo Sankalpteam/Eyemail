@@ -111,6 +111,20 @@
   h2{margin:0;font-size:27px;letter-spacing:-.02em;font-weight:800}
   .head p{margin:10px 0 0;color:var(--text-2);font-size:14.5px;line-height:1.65}
 
+  .plans{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:26px}
+  @media (max-width:760px){.plans{grid-template-columns:1fr}}
+  .plan-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:24px;box-shadow:var(--shadow-md);display:flex;flex-direction:column}
+  .plan-card.featured{border-color:var(--accent);box-shadow:0 8px 26px rgba(24,87,184,.14)}
+  .plan-tag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--text-2);display:flex;gap:8px;align-items:center}
+  .soon-tag{font-size:10px;letter-spacing:.08em;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:3px 8px}
+  .plan-price{margin:10px 0 2px;display:flex;align-items:baseline;gap:8px}
+  .plan-price b{font-size:30px;letter-spacing:-.02em}
+  .plan-price span{font-size:12.5px;color:var(--text-2)}
+  .plan-line{margin:0 0 14px;font-size:13px;color:var(--text-2)}
+  .plan-card ul{margin:0 0 18px;padding-left:18px}
+  .plan-card li{font-size:13px;line-height:1.7;color:var(--text-2)}
+  .plan-card .btn{margin-top:auto;justify-content:center}
+  .plan-note{margin:10px 0 0;font-size:11.5px;line-height:1.5;color:var(--text-2)}
   .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px;grid-auto-rows:1fr}
   .works{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px;font-size:12.5px;color:#5b6472}
   .works span{margin-right:2px}
@@ -229,6 +243,7 @@
     <nav>
       <a class="lnk" href="#features">Features</a>
       <a class="lnk" href="#how">How it works</a>
+      <a class="lnk" href="#pricing">Pricing</a>
       <a class="btn ghost small" href="auth/login.html">Sign in</a>
       <a class="btn primary small" href="auth/signup.html">Create account</a>
     </nav>
@@ -239,7 +254,7 @@
 
   <section class="hero">
     <div>
-      <span class="pill"><i></i> Free plan · no card</span>
+      <span class="pill"><i></i> Personal free for ever · Business ₹99 a month</span>
       <h1>Email on<br/>eyemail.in,<br/><em>for work and for you.</em></h1>
       <p class="lede">One mailbox, whichever way you use it: <b>yourname@eyemail.in</b> for yourself,
         or <b>yourname@yourdomain.in</b> on a domain you already own, for your team. Spam kept out of the way,
@@ -386,20 +401,17 @@
   <section class="block">
     <div class="split">
       <div class="panel">
-        <h3>What the free plan gives today</h3>
+        <h3>What nothing here costs you</h3>
         <ul>
-          <li><b>1 GB</b> of mail storage</li>
-          <li><b>50</b> mails a day to addresses outside eyemail.in</li>
-          <li><b>20</b> recipients in one message</li>
-          <li><b>Unlimited</b> mail inside eyemail.in</li>
-          <li><b>No card</b>, no trial clock</li>
-          <li><b>Paid plan</b> for businesses, announced here before it is sold</li>
+          <li><b>No card</b> at signup, and none later on the personal plan</li>
+          <li><b>No trial clock</b> that runs out and locks the mailbox</li>
+          <li><b>No ads</b>, and no advertising profile built from your mail</li>
+          <li><b>No charge</b> for mail between eyemail.in addresses</li>
         </ul>
       </div>
       <div class="panel soon">
         <h3>Coming next<span class="tag">in the works</span></h3>
         <ul>
-          <li>A paid plan for businesses, with more storage and more mail a day</li>
           <li>Alerts on the phone while the app is closed</li>
           <li>Contacts, print, and keyboard shortcuts on screen</li>
         </ul>
@@ -409,6 +421,49 @@
     <div class="quote" style="margin-top:22px">
       <p>One address for your work and your own mail, on a mailbox that does not cost like one.</p>
       <span>Eyemail · eyemail.in</span>
+    </div>
+  </section>
+
+
+  <section class="block" id="pricing">
+    <div class="head">
+      <h2>Two plans: one for you, one for the business</h2>
+      <p>The personal plan is free and stays free. The business plan adds room, a higher sending limit
+        and your own domain, and it is announced here before it is sold.</p>
+    </div>
+
+    <div class="plans">
+      <div class="plan-card">
+        <div class="plan-tag">Personal</div>
+        <div class="plan-price"><b>Free</b><span>for ever, no card</span></div>
+        <p class="plan-line">For your own mail, on your own address.</p>
+        <ul>
+          <li><b>1 GB</b> of storage</li>
+          <li><b>50</b> mails a day outside eyemail.in</li>
+          <li><b>20</b> recipients in one message</li>
+          <li>Unlimited mail inside eyemail.in</li>
+          <li>Folders, labels, search, drafts, spam, trash</li>
+          <li>Web and Android, alerts on the phone</li>
+        </ul>
+        <a class="btn primary" href="auth/signup.html">Create your account</a>
+      </div>
+
+      <div class="plan-card featured">
+        <div class="plan-tag">Business<span class="soon-tag">opening soon</span></div>
+        <div class="plan-price"><b>₹99</b><span>a month, per mailbox</span></div>
+        <p class="plan-line">For a team that needs its own name on every mail.</p>
+        <ul>
+          <li><b>10 GB</b> of storage</li>
+          <li><b>500</b> mails a day outside your domain</li>
+          <li><b>50</b> recipients in one message</li>
+          <li><b>Your own domain</b>, with the MX and SPF records made for you</li>
+          <li>An address for each person, no shared login</li>
+          <li>Everything in Personal, and support that answers first</li>
+        </ul>
+        <a class="btn ghost" href="auth/signup.html">Start on the free plan</a>
+        <p class="plan-note">The business plan is not on sale yet. Today a business uses the free plan,
+          and the limits above are what the free plan gives.</p>
+      </div>
     </div>
   </section>
 
