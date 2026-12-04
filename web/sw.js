@@ -5,7 +5,7 @@
    3. stay out of the way of everything else: the mail itself always comes from the
       network, never from a cache, because a stale mailbox is worse than no mailbox */
 
-const VERSION = "eyemail-v3";
+const VERSION = "eyemail-v4";
 const SHELL = [
   "./app.html",
   "./index.html",
@@ -86,8 +86,8 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(payload.title, {
       body: payload.body,
-      icon: "../branding/app-icons/eyemail-192.png",
-      badge: "../branding/app-icons/eyemail-32.png",
+      icon: payload.icon || "./branding/app-icons/eyemail-192.png",
+      badge: payload.badge || "./branding/app-icons/eyemail-96.png",
       data: { url: payload.url },
       tag: "eyemail-mail",
       renotify: true,
