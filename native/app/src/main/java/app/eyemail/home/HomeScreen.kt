@@ -464,6 +464,16 @@ fun HomeScreen(
                                 color = Ey.Danger,
                                 modifier = Modifier.clickable { onSignOut() },
                             )
+                        } else {
+                            // A dropped connection is the usual cause, and the person is
+                            // already looking at the line that says so. Give them the retry.
+                            Text(
+                                "Try again",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Ey.Danger,
+                                modifier = Modifier.clickable { viewModel.load() },
+                            )
                         }
                     }
                 }
