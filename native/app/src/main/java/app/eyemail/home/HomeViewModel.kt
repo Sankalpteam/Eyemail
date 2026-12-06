@@ -15,6 +15,9 @@ import kotlinx.coroutines.launch
 class HomeViewModel : ViewModel() {
 
     private val _state = MutableStateFlow(HomeState())
+
+    /** True while a mail is on its way, so one tap cannot become two mails. */
+    private var sending = false
     val state: StateFlow<HomeState> = _state.asStateFlow()
 
     /** Which account the state belongs to, so a second sign in never sees the first one. */
@@ -388,13 +391,22 @@ class HomeViewModel : ViewModel() {
         cc: List<String> = emptyList(),
         onDone: (String?) -> Unit,
     ) {
+        // The button is disabled while sending, but the guard belongs here too: a double
+        // tap that lands before the screen redraws must not post the same mail twice.
+        if (sending) {
+            onDone(null)
+            return
+        }
+        sending = true
         viewModelScope.launch {
             try {
                 MailRepository.send(token(), to, subject, body, cc)
                 load()
                 loadProfile()
+                sending = false
                 onDone(null)
             } catch (e: Exception) {
+                sending = false
                 onDone(e.message ?: "Could not send the mail.")
             }
         }
