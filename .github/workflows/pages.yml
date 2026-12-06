@@ -48,6 +48,12 @@ jobs:
         with:
           path: _site
 
+      # GitHub sometimes has not finished registering the artifact when the deploy step
+      # asks for it, and the deploy then fails with "no artifacts named github-pages"
+      # even though the upload said it succeeded. A short wait costs nothing.
+      - name: Let the artifact settle
+        run: sleep 15
+
       - name: Publish
         id: deployment
         uses: actions/deploy-pages@v4
