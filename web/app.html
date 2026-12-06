@@ -980,7 +980,7 @@
 <script type="module">
   import { auth, db, BACKEND_URL } from "./firebase-config.js";
   import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { collection, doc, query, orderBy, onSnapshot, updateDoc, deleteDoc, writeBatch, limit, addDoc, getDocs, where }
+  import { collection, doc, query, orderBy, onSnapshot, updateDoc, deleteDoc, writeBatch, limit, addDoc, getDocs, getDoc, where }
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   /* ---------- state ---------- */
@@ -1020,7 +1020,19 @@
     },
     JSON.parse(localStorage.getItem(PREFS_KEY) || "{}")
   );
-  function savePrefs() { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); }
+  let storageWarned = false;
+  function savePrefs() {
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    } catch (_) {
+      // Say it once, then stay quiet: a browser that refuses to remember is not an error
+      // the person can fix by tapping again.
+      if (!storageWarned) {
+        storageWarned = true;
+        toast("This browser will not remember your settings. They work now, but not after a reload.");
+      }
+    }
+  }
   // What belongs to the person, not the browser: their words, their signature, their name.
   // Leaving them behind means the next account on this device starts with someone else's.
   function clearPersonalLocal() {
@@ -1101,6 +1113,7 @@
   }
   function toast(msg, undo) {
     const wrap = document.getElementById("toastWrap");
+    if (!wrap) return;
     const el = document.createElement("div");
     el.className = "toast";
     el.innerHTML = `<span>${escapeHtml(msg)}</span>`;
@@ -1963,6 +1976,7 @@
   }
 
   let draftDocId = null;      // the Firestore draft this composer is editing
+  let lastDraftWrite = null;  // when we last wrote it, so someone else's later write is seen
 
   async function saveDraftToMailbox() {
     const to = document.getElementById("composeTo").value.trim();
@@ -1987,11 +2001,35 @@
 
     try {
       if (draftDocId) {
+        // Another tab, or the phone, may have written this draft after us. Overwriting it
+        // would throw their words away without a word, so we look first and keep both.
+        let theirs = null;
+        try {
+          const snap = await getDoc(doc(db, "users", currentUser.uid, "emails", draftDocId));
+          if (snap.exists()) theirs = snap.data();
+        } catch (_) {}
+
+        const mine = lastDraftWrite || "";
+        const theirTime = (theirs && (theirs.updatedAt || theirs.createdAt)) || "";
+        if (theirs && theirTime && mine && theirTime > mine) {
+          const ref = await addDoc(collection(db, "users", currentUser.uid, "emails"), {
+            ...payload,
+            createdAt: new Date().toISOString(),
+            conflictOf: draftDocId,
+          });
+          draftDocId = ref.id;
+          document.getElementById("draftState").textContent =
+            "another device changed this draft, so yours is a new draft";
+          lastDraftWrite = payload.updatedAt;
+          return draftDocId;
+        }
+
         await updateDoc(doc(db, "users", currentUser.uid, "emails", draftDocId), payload);
       } else {
         const ref = await addDoc(collection(db, "users", currentUser.uid, "emails"), payload);
         draftDocId = ref.id;
       }
+      lastDraftWrite = payload.updatedAt;
       document.getElementById("draftState").textContent = "saved to Drafts";
       return draftDocId;
     } catch (_) {
@@ -2009,7 +2047,16 @@
       subject: document.getElementById("composeSubject").value,
       body: document.getElementById("composeBody").value
     };
-    if (d.to || d.subject || d.body) localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+    if (d.to || d.subject || d.body) {
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+      } catch (_) {
+        if (!storageWarned) {
+          storageWarned = true;
+          toast("This browser will not keep a draft. Save it to Drafts before you close the tab.");
+        }
+      }
+    }
     document.getElementById("draftState").textContent = (d.to || d.subject || d.body) ? "draft saved" : "";
   }
   let draftTimer = null;
