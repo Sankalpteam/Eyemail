@@ -2160,7 +2160,9 @@
   }
 
   async function sendMail(to, subject, body, cc = [], bcc = []) {
-    if (storageUsed >= storageLimit) {
+    // Only refuse on a figure we have actually read. A stale number must not stop a person
+    // who just emptied Trash in another tab; the server checks again and answers 507.
+    if (storageKnown && storageLimit > 0 && storageUsed >= storageLimit) {
       throw new Error("Your mailbox is full. Empty Trash or delete some mail to send again.");
     }
     const token = await currentUser.getIdToken();
@@ -2170,12 +2172,22 @@
       body: JSON.stringify({ to, subject, body, cc, bcc })
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.detail || `Could not send the mail (HTTP ${res.status}).`);
+    if (!res.ok) {
+      // FastAPI sends a string for our own errors and a list for a bad request, and a list
+      // printed as a message reads as [object Object].
+      const detail = typeof data.detail === "string" ? data.detail : "";
+      throw new Error(detail || `Could not send the mail (HTTP ${res.status}).`);
+    }
     return data;
   }
 
+  let sendInFlight = false;
   composeForm.addEventListener("submit", async (e) => {
     e.preventDefault();
+    // Disabling the button does not stop the form being submitted again by the Enter key,
+    // so a second press sent the same mail twice. One send at a time.
+    if (sendInFlight) return;
+    sendInFlight = true;
     composeAlert.classList.add("hidden");
     const btn = document.getElementById("sendMailBtn");
     btn.disabled = true; btn.textContent = "Sending...";
@@ -2216,9 +2228,11 @@
       loadProfile(currentUser);
       toast("Message sent");
     } catch (err) {
-      composeAlert.textContent = err.message;
+      // An error with no words would show an empty red box, which reads as a broken page.
+      composeAlert.textContent = (err && err.message) || "Could not send the mail. Try again.";
       composeAlert.classList.remove("hidden");
     } finally {
+      sendInFlight = false;
       btn.disabled = false; btn.textContent = "Send";
     }
   });
