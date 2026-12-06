@@ -1229,7 +1229,13 @@
         else if (openMailCopy && openMailCopy.id === selectedEmailId) renderDetail(openMailCopy);
       }
     }, () => {
-      emailListEl.innerHTML = `<div class="empty">Could not load mail. Check your connection.</div>`;
+      // A dropped connection used to wipe the list, so a person scrolling their mail lost
+      // the mail they were reading. Keep what is already here and say what happened.
+      if (allEmails.length) {
+        toast("Connection lost. Showing the mail already loaded.");
+      } else {
+        emailListEl.innerHTML = `<div class="empty">Could not load mail. Check your connection.</div>`;
+      }
     });
   }
 
