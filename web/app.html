@@ -215,6 +215,7 @@
   @keyframes sh{to{background-position:-200% 0}}
 
   /* ---------- reader ---------- */
+  .reader-gone{margin:6px 0 0;font-size:11.5px;line-height:1.5;color:#8a5a00;background:#fff6e5;border:1px solid #f0dcb4;border-radius:8px;padding:7px 9px}
   .reader-head{padding:16px 20px 13px;border-bottom:1px solid var(--border)}
   .reader-head h2{margin:0 0 10px;font-size:21px;line-height:1.3;letter-spacing:-.025em;max-width:56ch}
   .sender{display:flex;align-items:center;gap:11px}
@@ -419,7 +420,8 @@
     .row .from,.row .subj{font-size:13px}
     .row .snip{font-size:12px}
 
-    .reader-head{padding:14px 14px 12px}
+    .reader-gone{margin:6px 0 0;font-size:11.5px;line-height:1.5;color:#8a5a00;background:#fff6e5;border:1px solid #f0dcb4;border-radius:8px;padding:7px 9px}
+  .reader-head{padding:14px 14px 12px}
     .reader-head h2{font-size:19px;line-height:1.32;margin-bottom:10px}
     .toolbar{padding:10px 12px;gap:8px;row-gap:8px}
     .toolbar .tb{flex:0 0 auto;padding:9px 12px;font-size:12px;min-height:36px;border-radius:9px}
@@ -650,6 +652,7 @@
       <div id="mailDetail" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0">
         <div class="reader-head">
           <h2 id="detailSubject"></h2>
+          <p class="reader-gone hidden" id="detailGone">This mail is no longer in this folder. It may have been moved or deleted on another device.</p>
           <div class="sender">
             <div class="avatar" id="detailAvatar">E</div>
             <div class="sender-txt">
@@ -1225,8 +1228,12 @@
         const m = allEmails.find((x) => x.id === selectedEmailId);
         // The mail being read is kept, so a page change or a move to Trash cannot leave
         // the reader showing something that is no longer in the list.
-        if (m) { openMailCopy = m; renderDetail(m); }
-        else if (openMailCopy && openMailCopy.id === selectedEmailId) renderDetail(openMailCopy);
+        if (m) { openMailCopy = m; renderDetail(m, false); }
+        else if (openMailCopy && openMailCopy.id === selectedEmailId) {
+          // It is not in the list any more. Show the words we already have, and say that
+          // the mail has moved or gone, so nobody replies to something that is not there.
+          renderDetail(openMailCopy, true);
+        }
       }
     }, () => {
       // A dropped connection used to wipe the list, so a person scrolling their mail lost
@@ -1712,8 +1719,10 @@
     if (!m.read) updateDoc(doc(db, "users", currentUser.uid, "emails", id), { read: true }).catch(() => {});
   }
 
-  function renderDetail(m) {
+  function renderDetail(m, gone = false) {
     emptyReader.classList.add("hidden");
+    const goneEl = document.getElementById("detailGone");
+    if (goneEl) goneEl.classList.toggle("hidden", !gone);
     mailDetail.classList.remove("hidden");
 
     const mine = m.from === currentUser.email;
