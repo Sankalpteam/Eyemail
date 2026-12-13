@@ -1208,6 +1208,17 @@
     loadProfile(user);
 
     startMailStream(user);
+
+    // The browser can throw a tab away while the person is writing. The words are kept, but
+    // the window they were in is gone, so say where to find them instead of letting them
+    // believe the draft was lost.
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      const d = raw ? JSON.parse(raw) : null;
+      if (d && (d.to || d.subject || d.body)) {
+        toast("You have an unfinished draft. Open it from Compose.");
+      }
+    } catch (_) {}
   });
 
   /* ---------- mail stream, a page at a time ---------- */
@@ -2092,7 +2103,16 @@
   document.getElementById("composeBtn").addEventListener("click", () => {
     const raw = localStorage.getItem(DRAFT_KEY);
     if (raw) {
-      const d = JSON.parse(raw);
+      let d = null;
+      try {
+        d = JSON.parse(raw);
+      } catch (_) {
+        // A half written value in storage used to throw here, and the Compose button then
+        // did nothing at all, which looks like a broken app rather than a bad draft.
+        try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+        toast("The draft saved on this device could not be read, so a new one is open.");
+      }
+      if (!d) { openCompose(); return; }
       if (d.to || d.subject || d.body) {
         // The words belong to the draft they came from, so sending them deletes that draft
         // instead of leaving a copy behind in Drafts.
