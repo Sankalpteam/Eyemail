@@ -2205,6 +2205,16 @@
         if (cancelled) return;
       }
 
+      // The web let an empty To through, and the server then had to explain it. Say it
+      // here, before anything leaves the page.
+      const toNow = document.getElementById("composeTo").value.trim();
+      if (!toNow) {
+        throw new Error("Add a recipient in the To field.");
+      }
+      if (!toNow.includes("@")) {
+        throw new Error(`"${toNow}" is not a complete address. Check the part after the @.`);
+      }
+
       const typed = document.getElementById("composeBody").value.trim();
       const signature = (prefs.signature || "").trim();
       const withSignature = signature && !typed.includes(signature)
