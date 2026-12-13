@@ -46,16 +46,19 @@ object ComposeDraftStore {
             clear(context)
             return
         }
+        // Written now, not eventually. A force stop a moment after typing used to lose the
+        // last words, because apply() hands the write to a background thread that the
+        // stopped process never runs.
         prefs(context).edit()
             .putString(KEY_TO, draft.to)
             .putString(KEY_CC, draft.cc)
             .putString(KEY_SUBJECT, draft.subject)
             .putString(KEY_BODY, draft.body)
-            .apply()
+            .commit()
     }
 
     /** Called once the mail has gone, so the next new mail starts clean. */
     fun clear(context: Context) {
-        prefs(context).edit().clear().apply()
+        prefs(context).edit().clear().commit()
     }
 }
