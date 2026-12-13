@@ -2387,7 +2387,28 @@
   window.addEventListener("pageshow", () => {
     if (!settingsModal.classList.contains("hidden")) showSettingsList();
     if (currentUser) loadProfile(currentUser);
+    wakeMailbox();
   });
+
+  // A tab left open overnight, or a laptop that slept, keeps the page as it was. The mail
+  // stream is re-attached and the figures re-read when the tab comes back to the front,
+  // so the list cannot sit there looking current while it is hours old.
+  let hiddenAt = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      hiddenAt = Date.now();
+      return;
+    }
+    if (document.visibilityState !== "visible" || !currentUser) return;
+    if (Date.now() - hiddenAt > 60 * 1000) wakeMailbox();
+    else if (!settingsModal.classList.contains("hidden")) showSettingsList();
+  });
+
+  function wakeMailbox() {
+    if (!currentUser) return;
+    startMailStream(currentUser);
+    loadProfile(currentUser);
+  }
 
   function openSettingsSection(name) {
     document.getElementById("setRows").classList.add("hidden");
