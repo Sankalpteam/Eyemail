@@ -112,6 +112,21 @@ fun HomeScreen(
 
     // Entering the mailbox checks whose mail this is before showing anything.
     androidx.compose.runtime.LaunchedEffect(Unit) { viewModel.ensureAccount() }
+
+    // A mail that arrived while the app was in the background is already in the phone's
+    // notification list. Coming back to the app without reloading meant the person tapped
+    // that alert and found a list that did not have the mail in it yet.
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                viewModel.load()
+                viewModel.loadProfile()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     var composing by remember { mutableStateOf(false) }
     var composeTo by remember { mutableStateOf("") }
     var composeSubject by remember { mutableStateOf("") }
