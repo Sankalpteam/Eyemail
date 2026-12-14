@@ -784,11 +784,11 @@
           <span class="setrow-s" id="rowSumStorage"></span>
           <span class="setrow-a">&#8250;</span>
         </button>
-        <a class="setrow" href="settings/connections/">
+        <button type="button" class="setrow" data-open="connections">
           <span class="setrow-t"><b>Apps connected to this mailbox</b><i>Connections</i></span>
-          <span class="setrow-s"></span>
+          <span class="setrow-s" id="rowSumConnections"></span>
           <span class="setrow-a">&#8250;</span>
-        </a>
+        </button>
         <button type="button" class="setrow" data-open="about">
           <span class="setrow-t"><b>Version, build and the company</b><i>About</i></span>
           <span class="setrow-s" id="rowSumAbout"></span>
@@ -924,6 +924,11 @@
           </div>
         </section>
 
+        <section class="setpane hidden" data-pane="connections">
+          <h3>Connections</h3>
+          <div id="connectionsRoot"></div>
+        </section>
+
         <section class="setpane hidden" data-pane="about">
           <h3>About</h3>
           <div class="setting"><div><b>Eyemail</b><span>Email on eyemail.in and your own domain</span></div><span class="mono" style="font-size:11.5px">v1.0</span></div>
@@ -985,8 +990,10 @@
 
 <div class="toastwrap" id="toastWrap"></div>
 
+<link rel="stylesheet" href="settings/connections/connections.css" />
 <script type="module">
   import { auth, db, BACKEND_URL } from "./firebase-config.js";
+  import { mount as mountConnections } from "./settings/connections/connections.js";
   import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import { collection, doc, query, orderBy, onSnapshot, updateDoc, deleteDoc, writeBatch, limit, addDoc, getDocs, getDoc, where }
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -2404,6 +2411,19 @@
     }
   }
 
+  async function loadConnectionsSummary() {
+    const el = document.getElementById("rowSumConnections");
+    if (!el) return;
+    try {
+      const token = await currentUser.getIdToken();
+      const res = await fetch(`${BACKEND_URL}/api/mcp/apps`, { headers: { Authorization: `Bearer ${token}` } });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return;
+      const n = (data.apps || []).length;
+      el.textContent = n ? `${n} connected` : "none yet";
+    } catch (_) {}
+  }
+
   /* ---------- settings ---------- */
   const settingsModal = document.getElementById("settingsModal");
   document.getElementById("openSettingsBtn").addEventListener("click", () => {
@@ -2484,6 +2504,10 @@
     if (name === "notifications" && typeof renderNotifyState === "function") renderNotifyState();
     // Asking for the storage section is the moment to read it again, not to show what was
     // read when the page opened an hour ago.
+    if (name === "connections" && currentUser) {
+      mountConnections(document.getElementById("connectionsRoot"), currentUser);
+      loadConnectionsSummary();
+    }
     if (name === "storage" && currentUser) {
       const note = document.getElementById("storageNote");
       if (note) note.textContent = "";

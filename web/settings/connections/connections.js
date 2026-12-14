@@ -1,20 +1,11 @@
-// Connections: the page a person opens from Settings to give an app an address, and to
-// take it back. All of it in this folder, so the mailbox file does not grow another screen.
-import { auth, BACKEND_URL } from "../../firebase-config.js";
-import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+// Connections: the screen inside the settings window, the same shape as every other
+// section. The markup lives here so the mailbox file stays a mailbox file; the settings
+// window only hands over a place to draw it.
+import { BACKEND_URL } from "../../firebase-config.js";
 
-const listEl = document.getElementById("connList");
-const toolsEl = document.getElementById("connTools");
-const nameEl = document.getElementById("connName");
-const addBtn = document.getElementById("connAdd");
-const newEl = document.getElementById("connNew");
-
-// The phone opens this page inside the app's own frame, where the header is drawn for it.
-if (new URLSearchParams(location.search).get("inapp") === "1") {
-  document.body.classList.add("inapp");
-}
-
+let wired = false;
 let currentUser = null;
+let els = {};
 
 function esc(text) {
   return String(text == null ? "" : text)
@@ -22,12 +13,36 @@ function esc(text) {
     .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
-function say(message) {
-  const el = document.createElement("div");
-  el.className = "alert";
-  el.textContent = message;
-  newEl.appendChild(el);
-  setTimeout(() => el.remove(), 5000);
+/** Draw the section once into the place the settings window gives it. */
+export function mount(root, user) {
+  currentUser = user;
+  if (!wired) {
+    root.innerHTML = `
+      <p class="setnote" style="margin-top:0">
+        An assistant you already use can read this mailbox and prepare mail, after you give it
+        an address here. Each app gets its own address, and revoking one cuts only that one.
+      </p>
+      <div id="connList" class="conn-list"><p class="setnote">Reading…</p></div>
+      <div class="conn-row">
+        <input id="connName" type="text" placeholder="Name of the app, e.g. ChatGPT" />
+        <button type="button" class="tb" id="connAdd">Make an address</button>
+      </div>
+      <div id="connNew"></div>
+      <p class="setnote">
+        The address is shown once. It is not stored anywhere it could be read back, so keep it,
+        and make a new one if it is lost.
+      </p>`;
+
+    els = {
+      list: root.querySelector("#connList"),
+      name: root.querySelector("#connName"),
+      add: root.querySelector("#connAdd"),
+      fresh: root.querySelector("#connNew"),
+    };
+    els.add.addEventListener("click", create);
+    wired = true;
+  }
+  load();
 }
 
 async function token() {
@@ -35,7 +50,7 @@ async function token() {
 }
 
 async function load() {
-  listEl.innerHTML = `<p class="muted">Reading…</p>`;
+  els.list.innerHTML = `<p class="setnote">Reading…</p>`;
   try {
     const res = await fetch(`${BACKEND_URL}/api/mcp/apps`, {
       headers: { Authorization: `Bearer ${await token()}` },
@@ -45,29 +60,24 @@ async function load() {
 
     const apps = data.apps || [];
     if (!apps.length) {
-      listEl.innerHTML = `<p class="muted">No app is connected. Nothing can read this mailbox but you.</p>`;
-    } else {
-      listEl.innerHTML = apps.map((a) => {
-        const when = String(a.createdAt || "").slice(0, 10);
-        const used = a.uses
-          ? `used ${a.uses} time${a.uses === 1 ? "" : "s"}` +
-            (a.lastUsedAt ? `, last ${esc(String(a.lastUsedAt).slice(0, 16).replace("T", " "))}` : "")
-          : `connected ${esc(when)}, not used yet`;
-        return `<div class="app">
-          <div class="meta"><b>${esc(a.name)}</b><span>${used}</span></div>
-          <button type="button" data-revoke="${esc(a.id)}">Revoke</button>
-        </div>`;
-      }).join("");
-      listEl.querySelectorAll("[data-revoke]").forEach((b) =>
-        b.addEventListener("click", () => revoke(b.dataset.revoke, b)));
+      els.list.innerHTML = `<p class="setnote">No app is connected. Nothing can read this mailbox but you.</p>`;
+      return;
     }
-
-    const tools = data.availableTools || [];
-    toolsEl.innerHTML = tools.length
-      ? tools.map((t) => `<li>${esc(t.replace(/_/g, " "))}</li>`).join("")
-      : `<li>Nothing at the moment.</li>`;
+    els.list.innerHTML = apps.map((a) => {
+      const when = String(a.createdAt || "").slice(0, 10);
+      const used = a.uses
+        ? `used ${a.uses} time${a.uses === 1 ? "" : "s"}` +
+          (a.lastUsedAt ? `, last ${esc(String(a.lastUsedAt).slice(0, 16).replace("T", " "))}` : "")
+        : `connected ${esc(when)}, not used yet`;
+      return `<div class="conn-app">
+        <div class="conn-meta"><b>${esc(a.name)}</b><span>${used}</span></div>
+        <button type="button" class="tb" data-revoke="${esc(a.id)}">Revoke</button>
+      </div>`;
+    }).join("");
+    els.list.querySelectorAll("[data-revoke]").forEach((b) =>
+      b.addEventListener("click", () => revoke(b.dataset.revoke, b)));
   } catch (err) {
-    listEl.innerHTML = `<p class="alert">${esc(err.message)}</p>`;
+    els.list.innerHTML = `<div class="alert">${esc(err.message)}</div>`;
   }
 }
 
@@ -83,54 +93,47 @@ async function revoke(appId, btn) {
       const data = await res.json().catch(() => ({}));
       throw new Error(data.detail || "Could not revoke that app");
     }
-    await load();
+    load();
   } catch (err) {
     btn.disabled = false;
     btn.textContent = "Revoke";
-    say(err.message);
+    els.fresh.innerHTML = `<div class="alert">${esc(err.message)}</div>`;
   }
 }
 
-addBtn.addEventListener("click", async () => {
-  addBtn.disabled = true;
-  addBtn.textContent = "Making…";
-  newEl.innerHTML = "";
+async function create() {
+  els.add.disabled = true;
+  els.add.textContent = "Making…";
+  els.fresh.innerHTML = "";
   try {
     const res = await fetch(`${BACKEND_URL}/api/mcp/apps`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${await token()}` },
-      body: JSON.stringify({ name: nameEl.value.trim() }),
+      body: JSON.stringify({ name: els.name.value.trim() }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.detail || "Could not make an address");
 
-    newEl.innerHTML = `
-      <b style="font-size:13.5px">Address for ${esc(data.name)}</b>
-      <div class="address" id="connAddress">${esc(data.address)}</div>
-      <button type="button" id="connCopy">Copy address</button>`;
-    document.getElementById("connCopy").addEventListener("click", async () => {
+    els.fresh.innerHTML = `
+      <div class="conn-new">
+        <b>Address for ${esc(data.name)}</b>
+        <div class="conn-address" id="connAddress">${esc(data.address)}</div>
+        <button type="button" class="tb" id="connCopy">Copy</button>
+      </div>`;
+    els.fresh.querySelector("#connCopy").addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(data.address);
-        say("Copied.");
+        els.fresh.querySelector("#connCopy").textContent = "Copied";
       } catch (_) {
-        say("Select the address above and copy it.");
+        els.fresh.querySelector("#connCopy").textContent = "Select and copy";
       }
     });
-    nameEl.value = "";
-    await load();
+    els.name.value = "";
+    load();
   } catch (err) {
-    say(err.message);
+    els.fresh.innerHTML = `<div class="alert">${esc(err.message)}</div>`;
   } finally {
-    addBtn.disabled = false;
-    addBtn.textContent = "Make an address";
+    els.add.disabled = false;
+    els.add.textContent = "Make an address";
   }
-});
-
-onAuthStateChanged(auth, (user) => {
-  if (!user) {
-    window.location.href = "../../auth/login.html";
-    return;
-  }
-  currentUser = user;
-  load();
-});
+}
