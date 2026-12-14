@@ -478,21 +478,6 @@ object MailRepository {
         }
     }
 
-    /** Whether a mail an app prepares goes at once, or waits for the person. */
-    suspend fun saveSendSetting(token: String, on: Boolean): JSONObject = withContext(Dispatchers.IO) {
-        val body = JSONObject().put("sendWithoutAsking", on)
-        val request = Request.Builder()
-            .url("${BuildConfig.BACKEND_URL}/api/mcp/settings")
-            .header("Authorization", "Bearer $token")
-            .post(body.toString().toRequestBody(JSON))
-            .build()
-        client.newCall(request).execute().use { response ->
-            val raw = response.body?.string().orEmpty()
-            if (!response.isSuccessful) throw ApiError(readError(raw))
-            JSONObject(raw)
-        }
-    }
-
     /** Make the address, or regenerate it, which disconnects every app at once. */
     suspend fun makeLink(token: String): JSONObject = withContext(Dispatchers.IO) {
         val request = Request.Builder()

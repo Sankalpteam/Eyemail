@@ -73,7 +73,6 @@ fun ConnectionsSection(modifier: Modifier = Modifier) {
                     address = data.optString("address", ""),
                     apps = apps,
                     tools = tools,
-                    sendWithoutAsking = data.optBoolean("sendWithoutAsking", true),
                     loading = false,
                 )
             } catch (e: Exception) {
@@ -194,48 +193,6 @@ fun ConnectionsSection(modifier: Modifier = Modifier) {
                     },
                 )
             }
-        }
-
-        Spacer(Modifier.height(14.dp))
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Ey.Surface, RoundedCornerShape(10.dp))
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text("Send without asking", fontSize = 12.5.sp, fontWeight = FontWeight.Medium, color = Ey.Text)
-                Text(
-                    if (state.sendWithoutAsking) "A mail an app prepares goes at once."
-                    else "A mail an app prepares waits for you to press Send.",
-                    fontSize = 10.5.sp, lineHeight = 15.sp, color = Ey.Text3,
-                )
-            }
-            SmallButton(
-                text = if (state.sendWithoutAsking) "On" else "Off",
-                onClick = {
-                    if (state.working) return@SmallButton
-                    val wanted = !state.sendWithoutAsking
-                    state = state.copy(working = true, sendWithoutAsking = wanted, error = "")
-                    scope.launch {
-                        try {
-                            val token = SessionKeeper.validToken()
-                            val data = MailRepository.saveSendSetting(token, wanted)
-                            state = state.copy(
-                                working = false,
-                                sendWithoutAsking = data.optBoolean("sendWithoutAsking", wanted),
-                            )
-                        } catch (e: Exception) {
-                            state = state.copy(
-                                working = false,
-                                sendWithoutAsking = !wanted,
-                                error = e.message ?: "Could not save that.",
-                            )
-                        }
-                    }
-                },
-            )
         }
 
         if (state.tools.isNotEmpty()) {

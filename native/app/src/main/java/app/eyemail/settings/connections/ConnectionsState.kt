@@ -17,5 +17,4 @@ data class ConnectionsState(
     val working: Boolean = false,
     val error: String = "",
     val tools: List<String> = emptyList(),
-    val sendWithoutAsking: Boolean = true,
 )
