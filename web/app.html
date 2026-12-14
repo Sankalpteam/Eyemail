@@ -914,7 +914,7 @@
           <div class="setting" style="display:block">
             <div style="margin-bottom:10px"><b>Used</b><span id="settingStorageText">reading…</span></div>
             <div class="meter"><div id="settingStorageBar" style="width:2%"></div></div>
-            <p class="setnote">Free plan storage: 1 GB of mail. Deleting a mail frees its space; emptying Trash is what
+            <p class="setnote"><span id="storagePlanNote">Storage</span>: <span id="storageLimitNote">1 GB</span> of mail. Deleting a mail frees its space; emptying Trash is what
             actually gives it back, and Trash is cleared automatically after 30 days.</p>
           </div>
         </section>
@@ -1172,6 +1172,15 @@
       storageUsed = setUsed;
       storageLimit = setLimit;
       storageKnown = true;
+      // The ceiling belongs to the plan, so name the plan the person is actually on.
+      const planName = String(profile.plan || "free").toLowerCase();
+      const planWord = planName === "free" ? "Free plan storage"
+        : planName === "basic" ? "Basic plan storage"
+        : planName === "business" ? "Business plan storage" : "Storage";
+      const noteEl = document.getElementById("storagePlanNote");
+      if (noteEl) noteEl.textContent = planWord;
+      const limitEl = document.getElementById("storageLimitNote");
+      if (limitEl) limitEl.textContent = sizeLabel(setLimit);
       paintStorage();
       renderQuotaBanner();
       document.getElementById("settingName").value = prefs.displayName || profile.name || "";
@@ -1526,8 +1535,8 @@
     const usedText = sizeLabel(storageUsed);
     const limitText = sizeLabel(storageLimit);
     text.textContent = pct >= 100
-      ? `Free plan storage full - ${usedText} of ${limitText}. New mail will bounce until you free space.`
-      : `Free plan storage ${Math.round(pct)}% full - ${usedText} of ${limitText}.`;
+      ? `Storage full - ${usedText} of ${limitText}. New mail will bounce until you free space.`
+      : `Storage ${Math.round(pct)}% full - ${usedText} of ${limitText}.`;
   }
 
   function updateFolderExtras() {
