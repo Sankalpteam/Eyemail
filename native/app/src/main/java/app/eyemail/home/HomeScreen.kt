@@ -65,7 +65,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.eyemail.Ey
 import app.eyemail.authentication.AuthSessionStore
-import app.eyemail.home.approvals.ApprovalBar
 import app.eyemail.home.compose.ComposePane
 import app.eyemail.home.customdomain.CustomDomainScreen
 import app.eyemail.home.drafts.DraftsScreen
@@ -399,7 +398,6 @@ fun HomeScreen(
                 )
 
                 if (state.storageFull) {
-                    ApprovalBar(onSent = { viewModel.load() })
                     FullStorageBanner(state.storageUsed, state.storageLimit)
                 }
 
