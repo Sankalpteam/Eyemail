@@ -92,7 +92,7 @@ fun ConnectionsSection(modifier: Modifier = Modifier) {
         }
 
         if (state.address.isBlank() && !state.loading) {
-            SmallButton(text = "Make my address", enabled = !state.working) {
+            SmallButton(text = "Make my address", enabled = !state.working, onClick = {
                 scope.launch {
                     state = state.copy(working = true, error = "")
                     try {
@@ -103,7 +103,7 @@ fun ConnectionsSection(modifier: Modifier = Modifier) {
                         state = state.copy(working = false, error = e.message ?: "Could not make the address.")
                     }
                 }
-            }
+            })
             Spacer(Modifier.height(6.dp))
             Text("No address yet, so nothing can connect.", fontSize = 11.5.sp, color = Ey.Text3)
         } else if (state.address.isNotBlank()) {
@@ -115,7 +115,7 @@ fun ConnectionsSection(modifier: Modifier = Modifier) {
             ) {
                 Text(state.address, fontSize = 11.sp, color = Ey.Text2)
                 Spacer(Modifier.height(8.dp))
-                SmallButton(text = "Regenerate", enabled = !state.working) {
+                SmallButton(text = "Regenerate", enabled = !state.working, onClick = {
                     scope.launch {
                         state = state.copy(working = true, error = "")
                         try {
@@ -130,7 +130,7 @@ fun ConnectionsSection(modifier: Modifier = Modifier) {
                         }
                     }
                 }
-            }
+            })
             Spacer(Modifier.height(6.dp))
             Text(
                 "Regenerating makes a new address and disconnects every app at once. " +
