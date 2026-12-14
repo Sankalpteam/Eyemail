@@ -1176,6 +1176,7 @@
       storageUsed = setUsed;
       storageLimit = setLimit;
       storageKnown = true;
+      loadProfile._tries = 0;
       // The ceiling belongs to the plan, so name the plan the person is actually on.
       const planName = String(profile.plan || "free").toLowerCase();
       const planWord = planName === "free" ? "Free plan storage"
@@ -1194,11 +1195,16 @@
       // service sleeps when nobody uses it, so the first call after a while can time out.
       storageKnown = false;
       paintStorage();
-      if (!loadProfile._retried) {
-        loadProfile._retried = true;
-        setTimeout(() => loadProfile(user).finally(() => { loadProfile._retried = false; }), 2500);
+      // The service sleeps when nobody uses it, so the first call after a while can fail
+      // before it answers. Three tries with a growing pause is the difference between a
+      // number and a red line the person cannot act on.
+      loadProfile._tries = (loadProfile._tries || 0) + 1;
+      if (loadProfile._tries <= 3) {
+        const wait = [2500, 6000, 12000][loadProfile._tries - 1];
+        setTimeout(() => loadProfile(user), wait);
         return;
       }
+      loadProfile._tries = 0;
       const note = document.getElementById("storageNote");
       if (note) {
         // Say which kind of failure it was. "Could not read" alone sent us hunting twice.
@@ -2929,6 +2935,10 @@
     closeReader();
     appEl.classList.remove("rail-open");
     renderList();
+    // The folder's own controls (Empty trash belongs to Trash alone) follow the folder you
+    // are standing in. Without this they kept the last folder's state, so Empty trash
+    // appeared in Spam after a visit to Trash.
+    updateFolderExtras();
   }
   document.querySelectorAll(".folder-btn").forEach((b) => b.addEventListener("click", () => goFolder(b.dataset.folder)));
 
