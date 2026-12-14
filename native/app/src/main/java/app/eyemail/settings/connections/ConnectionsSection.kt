@@ -64,9 +64,14 @@ fun ConnectionsSection(modifier: Modifier = Modifier) {
                         blocked = blockedKeys.contains(key),
                     )
                 }
+                val toolsArr = data.optJSONArray("tools")
+                val tools = (0 until (toolsArr?.length() ?: 0)).mapNotNull { i ->
+                    toolsArr?.optString(i, "")
+                }.filter { it.isNotBlank() }
                 state = state.copy(
                     address = data.optString("address", ""),
                     apps = apps,
+                    tools = tools,
                     loading = false,
                 )
             } catch (e: Exception) {
@@ -187,6 +192,20 @@ fun ConnectionsSection(modifier: Modifier = Modifier) {
                     },
                 )
             }
+        }
+
+        if (state.tools.isNotEmpty()) {
+            Spacer(Modifier.height(14.dp))
+            Text("What a connected app can do", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Ey.Text)
+            Spacer(Modifier.height(4.dp))
+            state.tools.forEach { tool ->
+                Text("· " + tool.replace("_", " "), fontSize = 11.5.sp, color = Ey.Text2)
+            }
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "Nothing else. It cannot delete mail, empty Trash, change your settings or close your account.",
+                fontSize = 10.5.sp, lineHeight = 15.sp, color = Ey.Text3,
+            )
         }
 
         if (state.error.isNotBlank()) {

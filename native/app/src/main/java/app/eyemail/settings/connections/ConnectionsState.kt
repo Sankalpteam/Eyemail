@@ -16,4 +16,5 @@ data class ConnectionsState(
     val loading: Boolean = false,
     val working: Boolean = false,
     val error: String = "",
+    val tools: List<String> = emptyList(),
 )
