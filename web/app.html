@@ -784,11 +784,11 @@
           <span class="setrow-s" id="rowSumStorage"></span>
           <span class="setrow-a">&#8250;</span>
         </button>
-        <button type="button" class="setrow" data-open="connections">
+        <a class="setrow" href="settings/connections/">
           <span class="setrow-t"><b>Apps connected to this mailbox</b><i>Connections</i></span>
-          <span class="setrow-s" id="rowSumConnections"></span>
+          <span class="setrow-s"></span>
           <span class="setrow-a">&#8250;</span>
-        </button>
+        </a>
         <button type="button" class="setrow" data-open="about">
           <span class="setrow-t"><b>Version, build and the company</b><i>About</i></span>
           <span class="setrow-s" id="rowSumAbout"></span>
@@ -921,26 +921,6 @@
             <div class="meter"><div id="settingStorageBar" style="width:2%"></div></div>
             <p class="setnote"><span id="storagePlanNote">Storage</span>: <span id="storageLimitNote">1 GB</span> of mail. Deleting a mail frees its space; emptying Trash is what
             actually gives it back, and Trash is cleared automatically after 30 days.</p>
-          </div>
-        </section>
-
-        <section class="setpane hidden" data-pane="connections">
-          <h3>Connections</h3>
-          <div class="setting" style="display:block">
-            <p class="setnote" style="margin-top:0">
-              An assistant you already use can read this mailbox and prepare mail, after you
-              give it an address here. Each app gets its own address, and revoking one cuts
-              only that one.
-            </p>
-            <div id="connList" style="margin:10px 0"></div>
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-              <input id="connName" type="text" placeholder="Name of the app, e.g. ChatGPT"
-                     style="flex:1;min-width:180px;padding:9px 10px;border:1px solid var(--border-strong);border-radius:9px;font:inherit;font-size:12.5px" />
-              <button type="button" class="tb" id="connAddBtn">Make an address</button>
-            </div>
-            <div id="connNew" style="margin-top:10px"></div>
-            <p class="setnote">The address is shown once. It is not stored anywhere it could be
-              read back, so keep it, and make a new one if it is lost.</p>
           </div>
         </section>
 
@@ -2424,94 +2404,6 @@
     }
   }
 
-  /* ---------- connections (the connector addresses) ---------- */
-  async function loadConnections() {
-    const list = document.getElementById("connList");
-    const summary = document.getElementById("rowSumConnections");
-    if (!list) return;
-    list.textContent = "reading…";
-    try {
-      const token = await currentUser.getIdToken();
-      const res = await fetch(`${BACKEND_URL}/api/mcp/apps`, { headers: { Authorization: `Bearer ${token}` } });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "Could not read the connected apps");
-      const apps = data.apps || [];
-      if (summary) summary.textContent = apps.length ? `${apps.length} connected` : "none yet";
-      if (!apps.length) {
-        list.innerHTML = `<p class="setnote" style="margin:0">No app is connected. Nothing can read this mailbox but you.</p>`;
-        return;
-      }
-      list.innerHTML = apps.map((a) => `
-        <div class="setting" style="align-items:flex-start">
-          <div>
-            <b>${escapeHtml(a.name)}</b>
-            <span>Connected ${escapeHtml(String(a.createdAt || "").slice(0, 10))} · ${a.uses ? `used ${a.uses} time${a.uses === 1 ? "" : "s"}, last ${escapeHtml(String(a.lastUsedAt || "").slice(0, 16).replace("T", " "))}` : "not used yet"}</span>
-          </div>
-          <button type="button" class="tb" data-revoke="${escapeHtml(a.id)}">Revoke</button>
-        </div>`).join("");
-      list.querySelectorAll("[data-revoke]").forEach((b) =>
-        b.addEventListener("click", () => revokeConnection(b.dataset.revoke, b)));
-    } catch (err) {
-      list.innerHTML = `<div class="alert">${escapeHtml(err.message)}</div>`;
-    }
-  }
-
-  async function revokeConnection(appId, btn) {
-    btn.disabled = true;
-    btn.textContent = "Revoking...";
-    try {
-      const token = await currentUser.getIdToken();
-      const res = await fetch(`${BACKEND_URL}/api/mcp/apps/${encodeURIComponent(appId)}/revoke`, {
-        method: "POST", headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.detail || "Could not revoke that app");
-      }
-      toast("Revoked. That address no longer works.");
-      loadConnections();
-    } catch (err) {
-      btn.disabled = false;
-      btn.textContent = "Revoke";
-      toast(err.message);
-    }
-  }
-
-  document.getElementById("connAddBtn").addEventListener("click", async () => {
-    const btn = document.getElementById("connAddBtn");
-    const box = document.getElementById("connNew");
-    const name = document.getElementById("connName").value.trim();
-    btn.disabled = true;
-    btn.textContent = "Making...";
-    try {
-      const token = await currentUser.getIdToken();
-      const res = await fetch(`${BACKEND_URL}/api/mcp/apps`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ name }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "Could not make an address");
-      box.innerHTML = `
-        <div class="setting" style="display:block">
-          <b>Address for ${escapeHtml(data.name)}</b>
-          <div class="mono" style="word-break:break-all;font-size:11.5px;margin:6px 0">${escapeHtml(data.address)}</div>
-          <button type="button" class="tb" id="connCopy">Copy</button>
-        </div>`;
-      document.getElementById("connCopy").addEventListener("click", async () => {
-        try { await navigator.clipboard.writeText(data.address); toast("Address copied"); }
-        catch (_) { toast("Select the address and copy it."); }
-      });
-      document.getElementById("connName").value = "";
-      loadConnections();
-    } catch (err) {
-      box.innerHTML = `<div class="alert">${escapeHtml(err.message)}</div>`;
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "Make an address";
-    }
-  });
-
   /* ---------- settings ---------- */
   const settingsModal = document.getElementById("settingsModal");
   document.getElementById("openSettingsBtn").addEventListener("click", () => {
@@ -2592,7 +2484,6 @@
     if (name === "notifications" && typeof renderNotifyState === "function") renderNotifyState();
     // Asking for the storage section is the moment to read it again, not to show what was
     // read when the page opened an hour ago.
-    if (name === "connections" && currentUser) loadConnections();
     if (name === "storage" && currentUser) {
       const note = document.getElementById("storageNote");
       if (note) note.textContent = "";

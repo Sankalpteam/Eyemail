@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>Eyemail Connections</title>
+<link rel="icon" type="image/png" sizes="48x48" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-48.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-192.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-180.png" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./connections.css" />
+</head>
+<body>
+  <div class="top"><div class="in">
+    <a class="back" href="../../app.html?settings=1" aria-label="Back">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>
+      </svg>
+    </a>
+    <b>Connections</b>
+    <a href="../../app.html?settings=1">Back to settings</a>
+  </div></div>
+
+  <div class="wrap">
+    <h1>Connections</h1>
+    <p class="date">Apps that can read this mailbox, and what each one may do.</p>
+
+    <p>
+      An assistant you already use can read this mailbox and prepare mail, after you give it an
+      address here. Each app gets its own address, and revoking one cuts only that one.
+    </p>
+
+    <div class="card">
+      <h3>Connected apps</h3>
+      <div id="connList"><p class="muted">Reading…</p></div>
+    </div>
+
+    <div class="card">
+      <h3>Make an address for an app</h3>
+      <div class="row">
+        <input id="connName" type="text" placeholder="Name of the app, e.g. ChatGPT" />
+        <button id="connAdd" type="button">Make an address</button>
+      </div>
+      <div id="connNew"></div>
+      <p class="muted">
+        The address is shown once. It is not stored anywhere it could be read back, so keep it,
+        and make a new one if it is lost.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>What a connected app can do</h3>
+      <ul id="connTools"><li>Reading the list…</li></ul>
+      <p class="muted">
+        Nothing else. It cannot delete mail, empty Trash, change your settings, or close your
+        account, and a mail it prepares waits in Drafts until you send it yourself.
+      </p>
+    </div>
+
+    <p class="foot">Eyemail · eyemail.in · <a href="../terms-of-use/">Terms of Use</a>
+      <a href="../privacy-policy/">Privacy Policy</a> <a href="../data-and-privacy/">Data and Privacy</a></p>
+  </div>
+
+  <script type="module" src="./connections.js"></script>
+</body>
+</html>
