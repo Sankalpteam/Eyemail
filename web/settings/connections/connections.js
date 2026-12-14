@@ -1,6 +1,7 @@
-// Connections: the screen inside the settings window, the same shape as every other
-// section. The markup lives here so the mailbox file stays a mailbox file; the settings
-// window only hands over a place to draw it.
+// Connections: one address per person, and the apps that have used it.
+//
+// The person never types an app's name. The app says who it is when it connects, and the
+// server writes that down, so the list is a record rather than a guess.
 import { BACKEND_URL } from "../../firebase-config.js";
 
 let wired = false;
@@ -13,33 +14,24 @@ function esc(text) {
     .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
-/** Draw the section once into the place the settings window gives it. */
 export function mount(root, user) {
   currentUser = user;
   if (!wired) {
     root.innerHTML = `
       <p class="setnote" style="margin-top:0">
-        An assistant you already use can read this mailbox and prepare mail, after you give it
-        an address here. Each app gets its own address, and revoking one cuts only that one.
+        This is the one address you give to an assistant. Anything you connect with it can read
+        this mailbox and prepare mail. Regenerating the address disconnects everything at once.
       </p>
-      <div id="connList" class="conn-list"><p class="setnote">Reading…</p></div>
-      <div class="conn-row">
-        <input id="connName" type="text" placeholder="Name of the app, e.g. ChatGPT" />
-        <button type="button" class="tb" id="connAdd">Make an address</button>
-      </div>
-      <div id="connNew"></div>
+      <div id="connAddressBox"><p class="setnote">Reading…</p></div>
+      <div id="connList" class="conn-list"></div>
       <p class="setnote">
-        The address is shown once. It is not stored anywhere it could be read back, so keep it,
-        and make a new one if it is lost.
+        Nothing else is allowed. A connected app cannot delete mail, empty Trash, change your
+        settings or close your account, and a mail it prepares waits in Drafts until you send it.
       </p>`;
-
     els = {
+      box: root.querySelector("#connAddressBox"),
       list: root.querySelector("#connList"),
-      name: root.querySelector("#connName"),
-      add: root.querySelector("#connAdd"),
-      fresh: root.querySelector("#connNew"),
     };
-    els.add.addEventListener("click", create);
     wired = true;
   }
   load();
@@ -50,90 +42,123 @@ async function token() {
 }
 
 async function load() {
-  els.list.innerHTML = `<p class="setnote">Reading…</p>`;
+  els.box.innerHTML = `<p class="setnote">Reading…</p>`;
   try {
-    const res = await fetch(`${BACKEND_URL}/api/mcp/apps`, {
+    const res = await fetch(`${BACKEND_URL}/api/mcp/link`, {
       headers: { Authorization: `Bearer ${await token()}` },
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.detail || "Could not read the connected apps");
+    if (!res.ok) throw new Error(data.detail || "Could not read the connection");
+
+    if (!data.address) {
+      els.box.innerHTML = `
+        <button type="button" class="tb" id="connMake">Make my address</button>
+        <p class="setnote">No address yet, so nothing can connect.</p>`;
+      els.box.querySelector("#connMake").addEventListener("click", (e) => make(e.target));
+    } else {
+      els.box.innerHTML = `
+        <div class="conn-address" id="connAddress">${esc(data.address)}</div>
+        <div class="conn-row">
+          <button type="button" class="tb" id="connCopy">Copy</button>
+          <button type="button" class="tb" id="connRegen">Regenerate</button>
+        </div>
+        <p class="setnote" id="connRegenNote">Regenerating makes a new address and disconnects
+          every app at once. The old address stops working that second.</p>`;
+      els.box.querySelector("#connCopy").addEventListener("click", () => copy(data.address));
+      els.box.querySelector("#connRegen").addEventListener("click", (e) => regenerate(e.target));
+    }
 
     const apps = data.apps || [];
     if (!apps.length) {
-      els.list.innerHTML = `<p class="setnote">No app is connected. Nothing can read this mailbox but you.</p>`;
+      els.list.innerHTML = `<p class="setnote">No app has used this address yet.</p>`;
       return;
     }
     els.list.innerHTML = apps.map((a) => {
-      const when = String(a.createdAt || "").slice(0, 10);
+      const blocked = (data.blocked || []).includes(a.key);
       const used = a.uses
         ? `used ${a.uses} time${a.uses === 1 ? "" : "s"}` +
           (a.lastUsedAt ? `, last ${esc(String(a.lastUsedAt).slice(0, 16).replace("T", " "))}` : "")
-        : `connected ${esc(when)}, not used yet`;
+        : "seen once";
       return `<div class="conn-app">
-        <div class="conn-meta"><b>${esc(a.name)}</b><span>${used}</span></div>
-        <button type="button" class="tb" data-revoke="${esc(a.id)}">Revoke</button>
+        <div class="conn-meta"><b>${esc(a.name)}</b><span>${used}${blocked ? " · blocked" : ""}</span></div>
+        <button type="button" class="tb" data-toggle="${esc(a.key)}" data-blocked="${blocked ? "1" : ""}">
+          ${blocked ? "Allow" : "Revoke"}
+        </button>
       </div>`;
     }).join("");
-    els.list.querySelectorAll("[data-revoke]").forEach((b) =>
-      b.addEventListener("click", () => revoke(b.dataset.revoke, b)));
+    els.list.querySelectorAll("[data-toggle]").forEach((b) =>
+      b.addEventListener("click", () => toggleApp(b.dataset.toggle, b.dataset.blocked === "1", b)));
   } catch (err) {
-    els.list.innerHTML = `<div class="alert">${esc(err.message)}</div>`;
+    els.box.innerHTML = `<div class="alert">${esc(err.message)}</div>`;
   }
 }
 
-async function revoke(appId, btn) {
-  btn.disabled = true;
-  btn.textContent = "Revoking…";
+async function copy(address) {
+  const btn = document.getElementById("connCopy");
   try {
-    const res = await fetch(`${BACKEND_URL}/api/mcp/apps/${encodeURIComponent(appId)}/revoke`, {
+    await navigator.clipboard.writeText(address);
+    if (btn) btn.textContent = "Copied";
+  } catch (_) {
+    if (btn) btn.textContent = "Select and copy";
+  }
+}
+
+async function make(btn) {
+  btn.disabled = true;
+  btn.textContent = "Making…";
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/mcp/link`, {
       method: "POST",
       headers: { Authorization: `Bearer ${await token()}` },
     });
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      throw new Error(data.detail || "Could not revoke that app");
+      throw new Error(data.detail || "Could not make the address");
     }
     load();
   } catch (err) {
     btn.disabled = false;
-    btn.textContent = "Revoke";
-    els.fresh.innerHTML = `<div class="alert">${esc(err.message)}</div>`;
+    btn.textContent = "Make my address";
+    els.box.innerHTML += `<div class="alert">${esc(err.message)}</div>`;
   }
 }
 
-async function create() {
-  els.add.disabled = true;
-  els.add.textContent = "Making…";
-  els.fresh.innerHTML = "";
+async function regenerate(btn) {
+  btn.disabled = true;
+  btn.textContent = "Regenerating…";
   try {
-    const res = await fetch(`${BACKEND_URL}/api/mcp/apps`, {
+    const res = await fetch(`${BACKEND_URL}/api/mcp/link`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${await token()}` },
-      body: JSON.stringify({ name: els.name.value.trim() }),
+      headers: { Authorization: `Bearer ${await token()}` },
     });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.detail || "Could not make an address");
-
-    els.fresh.innerHTML = `
-      <div class="conn-new">
-        <b>Address for ${esc(data.name)}</b>
-        <div class="conn-address" id="connAddress">${esc(data.address)}</div>
-        <button type="button" class="tb" id="connCopy">Copy</button>
-      </div>`;
-    els.fresh.querySelector("#connCopy").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(data.address);
-        els.fresh.querySelector("#connCopy").textContent = "Copied";
-      } catch (_) {
-        els.fresh.querySelector("#connCopy").textContent = "Select and copy";
-      }
-    });
-    els.name.value = "";
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.detail || "Could not regenerate the address");
+    }
     load();
   } catch (err) {
-    els.fresh.innerHTML = `<div class="alert">${esc(err.message)}</div>`;
-  } finally {
-    els.add.disabled = false;
-    els.add.textContent = "Make an address";
+    btn.disabled = false;
+    btn.textContent = "Regenerate";
+    const note = document.getElementById("connRegenNote");
+    if (note) note.innerHTML = `<span class="alert">${esc(err.message)}</span>`;
+  }
+}
+
+async function toggleApp(key, blocked, btn) {
+  btn.disabled = true;
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/mcp/apps/${encodeURIComponent(key)}/${blocked ? "allow" : "revoke"}`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${await token()}` },
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.detail || "Could not change that app");
+    }
+    load();
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = blocked ? "Allow" : "Revoke";
+    els.list.insertAdjacentHTML("beforeend", `<div class="alert">${esc(err.message)}</div>`);
   }
 }

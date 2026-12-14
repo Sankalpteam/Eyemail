@@ -2416,7 +2416,7 @@
     if (!el) return;
     try {
       const token = await currentUser.getIdToken();
-      const res = await fetch(`${BACKEND_URL}/api/mcp/apps`, { headers: { Authorization: `Bearer ${token}` } });
+      const res = await fetch(`${BACKEND_URL}/api/mcp/link`, { headers: { Authorization: `Bearer ${token}` } });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) return;
       const n = (data.apps || []).length;

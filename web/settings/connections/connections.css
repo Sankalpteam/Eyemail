@@ -14,3 +14,6 @@
 .conn-address{word-break:break-all;font-family:ui-monospace,"Azeret Mono",monospace;font-size:11.5px;
               background:var(--surface);border:1px solid var(--border);border-radius:8px;
               padding:8px 9px;margin:0 0 8px;color:var(--text-2)}
+
+.conn-row .tb{margin-right:8px}
+.conn-address{user-select:all}
