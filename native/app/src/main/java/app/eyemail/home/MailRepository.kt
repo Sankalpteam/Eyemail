@@ -505,4 +505,32 @@ object MailRepository {
             if (!response.isSuccessful) throw ApiError(readError(raw))
         }
     }
+
+    /** What a connected app has prepared and is waiting for this person to approve. */
+    suspend fun approvals(token: String): org.json.JSONArray = withContext(Dispatchers.IO) {
+        val request = Request.Builder()
+            .url("${BuildConfig.BACKEND_URL}/api/mcp/approvals")
+            .header("Authorization", "Bearer $token")
+            .get()
+            .build()
+        client.newCall(request).execute().use { response ->
+            val raw = response.body?.string().orEmpty()
+            if (!response.isSuccessful) throw ApiError(readError(raw))
+            JSONObject(raw).optJSONArray("approvals") ?: JSONArray()
+        }
+    }
+
+    /** The person said yes, or no. Nothing leaves without this call. */
+    suspend fun decideApproval(token: String, id: String, approve: Boolean) = withContext(Dispatchers.IO) {
+        val action = if (approve) "approve" else "reject"
+        val request = Request.Builder()
+            .url("${BuildConfig.BACKEND_URL}/api/mcp/approvals/$id/$action")
+            .header("Authorization", "Bearer $token")
+            .post(JSONObject().toString().toRequestBody(JSON))
+            .build()
+        client.newCall(request).execute().use { response ->
+            val raw = response.body?.string().orEmpty()
+            if (!response.isSuccessful) throw ApiError(readError(raw))
+        }
+    }
 }
