@@ -90,7 +90,9 @@ async function load() {
     const switchNote = document.getElementById("connSwitchNote");
     if (switchBtn) {
       const on = data.sendWithoutAsking !== false;
+      switchBtn.disabled = false;
       switchBtn.textContent = on ? "On" : "Off";
+      switchBtn.setAttribute("aria-pressed", on ? "true" : "false");
       switchBtn.onclick = () => saveSwitch(!on, switchBtn, switchNote);
       if (switchNote) {
         switchNote.textContent = on
@@ -125,21 +127,33 @@ async function load() {
 }
 
 async function saveSwitch(value, btn, note) {
+  const before = btn.textContent;
   btn.disabled = true;
+  btn.textContent = "Saving…";
   try {
     const res = await fetch(`${BACKEND_URL}/api/mcp/settings`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${await token()}` },
       body: JSON.stringify({ sendWithoutAsking: value }),
     });
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      throw new Error(data.detail || "Could not save that");
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.detail || "Could not save that");
+
+    // Show the answer the server gave, not the one we hoped for.
+    const on = data.sendWithoutAsking !== false;
+    btn.textContent = on ? "On" : "Off";
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.onclick = () => saveSwitch(!on, btn, note);
+    if (note) {
+      note.textContent = on
+        ? "A mail an app prepares goes at once."
+        : "A mail an app prepares waits for you to press Send.";
     }
-    load();
   } catch (err) {
-    btn.disabled = false;
+    btn.textContent = before;
     if (note) note.textContent = err.message;
+  } finally {
+    btn.disabled = false;
   }
 }
 
