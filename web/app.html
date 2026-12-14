@@ -572,7 +572,6 @@
           </button>
           <div class="title-wrap">
             <h1 id="folderTitle">Inbox</h1>
-            <button class="tb danger hidden" id="emptyTrashBtn" title="Delete everything in Trash">Empty trash</button>
             <p id="mailCount">0 messages</p>
           </div>
           <button class="iconbtn" id="refreshBtn" title="Refresh">
@@ -606,6 +605,8 @@
 
       <div class="bulkbar hidden" id="bulkBar">
         <div class="acts">
+          <button class="tb danger" id="emptyTrashBtn" data-only="trash"
+                  title="Delete everything in Trash">Empty trash</button>
           <button class="tb" data-bulk="read">Mark read</button>
           <button class="tb" data-bulk="unread">Unread</button>
           <button class="tb" data-bulk="star">Star</button>
@@ -1564,6 +1565,7 @@
     }
     const empty = document.getElementById("emptyTrashBtn");
     if (empty) empty.classList.toggle("hidden", currentFolder !== "trash");
+    updateBulkBar();
   }
 
   function updateUnreadBadge() {
