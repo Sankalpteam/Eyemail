@@ -559,6 +559,7 @@
   <!-- ================= shell ================= -->
   <div class="shell">
     <section class="panel list" id="listPane">
+      <div id="approvalBar" class="hidden"></div>
       <div class="quota-banner hidden" id="quotaBanner">
         <span id="quotaText">Your mailbox is nearly full</span>
         <button type="button" id="quotaFixBtn">Free up space</button>
@@ -980,9 +981,11 @@
 <div class="toastwrap" id="toastWrap"></div>
 
 <link rel="stylesheet" href="settings/connections/connections.css" />
+<link rel="stylesheet" href="approvals/approvals.css" />
 <script type="module">
   import { auth, db, BACKEND_URL } from "./firebase-config.js";
   import { mount as mountConnections } from "./settings/connections/connections.js";
+  import { init as initApprovals, refresh as refreshApprovals } from "./approvals/approvals.js";
   import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import { collection, doc, query, orderBy, onSnapshot, updateDoc, deleteDoc, writeBatch, limit, addDoc, getDocs, getDoc, where }
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -1218,6 +1221,7 @@
     loadProfile(user);
 
     startMailStream(user);
+    initApprovals(user, document.getElementById("approvalBar"));
 
     // The browser can throw a tab away while the person is writing. The words are kept, but
     // the window they were in is gone, so say where to find them instead of letting them
