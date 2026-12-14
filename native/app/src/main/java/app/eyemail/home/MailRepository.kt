@@ -464,27 +464,12 @@ object MailRepository {
             }
         }
 
-    /** The apps connected to this mailbox. Never an address: those are shown once. */
-    suspend fun connections(token: String): org.json.JSONArray = withContext(Dispatchers.IO) {
+    /** The one address this person gives to apps, who has used it, and what is blocked. */
+    suspend fun connectionLink(token: String): JSONObject = withContext(Dispatchers.IO) {
         val request = Request.Builder()
-            .url("${BuildConfig.BACKEND_URL}/api/mcp/apps")
+            .url("${BuildConfig.BACKEND_URL}/api/mcp/link")
             .header("Authorization", "Bearer $token")
             .get()
-            .build()
-        client.newCall(request).execute().use { response ->
-            val raw = response.body?.string().orEmpty()
-            if (!response.isSuccessful) throw ApiError(readError(raw))
-            JSONObject(raw).optJSONArray("apps") ?: JSONArray()
-        }
-    }
-
-    /** Make an address for one app. The answer carries the address, once. */
-    suspend fun connectApp(token: String, name: String): JSONObject = withContext(Dispatchers.IO) {
-        val body = JSONObject().put("name", name).toString().toRequestBody(JSON)
-        val request = Request.Builder()
-            .url("${BuildConfig.BACKEND_URL}/api/mcp/apps")
-            .header("Authorization", "Bearer $token")
-            .post(body)
             .build()
         client.newCall(request).execute().use { response ->
             val raw = response.body?.string().orEmpty()
@@ -493,10 +478,25 @@ object MailRepository {
         }
     }
 
-    /** Cut one app off. Its address stops working at that moment. */
-    suspend fun revokeApp(token: String, appId: String) = withContext(Dispatchers.IO) {
+    /** Make the address, or regenerate it, which disconnects every app at once. */
+    suspend fun makeLink(token: String): JSONObject = withContext(Dispatchers.IO) {
         val request = Request.Builder()
-            .url("${BuildConfig.BACKEND_URL}/api/mcp/apps/$appId/revoke")
+            .url("${BuildConfig.BACKEND_URL}/api/mcp/link")
+            .header("Authorization", "Bearer $token")
+            .post(JSONObject().toString().toRequestBody(JSON))
+            .build()
+        client.newCall(request).execute().use { response ->
+            val raw = response.body?.string().orEmpty()
+            if (!response.isSuccessful) throw ApiError(readError(raw))
+            JSONObject(raw)
+        }
+    }
+
+    /** Stop one app by the name it announced, or let it back in. */
+    suspend fun setAppBlocked(token: String, key: String, blocked: Boolean) = withContext(Dispatchers.IO) {
+        val action = if (blocked) "revoke" else "allow"
+        val request = Request.Builder()
+            .url("${BuildConfig.BACKEND_URL}/api/mcp/apps/$key/$action")
             .header("Authorization", "Bearer $token")
             .post(JSONObject().toString().toRequestBody(JSON))
             .build()

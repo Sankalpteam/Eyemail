@@ -1,21 +1,19 @@
 package app.eyemail.settings.connections
 
-/** One app that has been given an address to this mailbox. */
+/** One app that has used this person's address, by the name it announced. */
 data class ConnectedApp(
-    val id: String,
+    val key: String,
     val name: String,
-    val createdAt: String,
     val lastUsedAt: String,
     val uses: Int,
+    val blocked: Boolean,
 )
 
 /** What the Connections screen is showing at this moment. */
 data class ConnectionsState(
+    val address: String = "",
     val apps: List<ConnectedApp> = emptyList(),
     val loading: Boolean = false,
-    val error: String = "",
-    /** The address just made. Shown once, then cleared when the screen closes. */
-    val newAddress: String = "",
-    val newAddressName: String = "",
     val working: Boolean = false,
+    val error: String = "",
 )

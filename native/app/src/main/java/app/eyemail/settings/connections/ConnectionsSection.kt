@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,16 +27,15 @@ import app.eyemail.settings.SmallButton
 import kotlinx.coroutines.launch
 
 /**
- * Connections, the same screen as the web.
+ * Connections, the same words as the web.
  *
- * The address for an app is shown once and never again: the server keeps a fingerprint,
- * not the address, so a database read cannot hand out a working one. That is why this
- * screen offers "make a new one" instead of showing an old one.
+ * One address per person. The person never types an app's name: an app says who it is when
+ * it connects, and that is what this list shows. Regenerate cuts every app at once; Revoke
+ * stops one of them by name.
  */
 @Composable
 fun ConnectionsSection(modifier: Modifier = Modifier) {
     var state by remember { mutableStateOf(ConnectionsState()) }
-    var name by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
 
     fun load() {
@@ -49,20 +47,30 @@ fun ConnectionsSection(modifier: Modifier = Modifier) {
                     state = state.copy(loading = false, error = "Sign in again.")
                     return@launch
                 }
-                val list = MailRepository.connections(token)
-                val apps = (0 until list.length()).mapNotNull { i ->
-                    val item = list.optJSONObject(i) ?: return@mapNotNull null
+                val data = MailRepository.connectionLink(token)
+                val blocked = data.optJSONArray("blocked")
+                val blockedKeys = buildSet {
+                    if (blocked != null) for (i in 0 until blocked.length()) add(blocked.optString(i, ""))
+                }
+                val list = data.optJSONArray("apps")
+                val apps = (0 until (list?.length() ?: 0)).mapNotNull { i ->
+                    val item = list?.optJSONObject(i) ?: return@mapNotNull null
+                    val key = item.optString("key", "")
                     ConnectedApp(
-                        id = item.optString("id", ""),
-                        name = item.optString("name", "Connected app"),
-                        createdAt = item.optString("createdAt", ""),
+                        key = key,
+                        name = item.optString("name", "Unknown app"),
                         lastUsedAt = item.optString("lastUsedAt", ""),
                         uses = item.optInt("uses", 0),
+                        blocked = blockedKeys.contains(key),
                     )
                 }
-                state = state.copy(apps = apps, loading = false)
+                state = state.copy(
+                    address = data.optString("address", ""),
+                    apps = apps,
+                    loading = false,
+                )
             } catch (e: Exception) {
-                state = state.copy(loading = false, error = e.message ?: "Could not read the connected apps.")
+                state = state.copy(loading = false, error = e.message ?: "Could not read the connection.")
             }
         }
     }
@@ -71,16 +79,72 @@ fun ConnectionsSection(modifier: Modifier = Modifier) {
 
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
-            "An assistant you already use can read this mailbox and prepare mail, after you " +
-                "give it an address here. Each app gets its own address, and revoking one cuts only that one.",
+            "This is the one address you give to an assistant. Anything you connect with it can " +
+                "read this mailbox and prepare mail. Regenerating the address disconnects everything at once.",
             fontSize = 12.sp,
             lineHeight = 17.sp,
             color = Ey.Text2,
         )
         Spacer(Modifier.height(12.dp))
 
-        if (state.loading && state.apps.isEmpty()) {
+        if (state.loading && state.address.isBlank()) {
             Text("Reading...", fontSize = 12.sp, color = Ey.Text3)
+        }
+
+        if (state.address.isBlank() && !state.loading) {
+            SmallButton(text = "Make my address", enabled = !state.working) {
+                scope.launch {
+                    state = state.copy(working = true, error = "")
+                    try {
+                        MailRepository.makeLink(SessionKeeper.validToken())
+                        state = state.copy(working = false)
+                        load()
+                    } catch (e: Exception) {
+                        state = state.copy(working = false, error = e.message ?: "Could not make the address.")
+                    }
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            Text("No address yet, so nothing can connect.", fontSize = 11.5.sp, color = Ey.Text3)
+        } else if (state.address.isNotBlank()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Ey.Surface2, RoundedCornerShape(10.dp))
+                    .padding(12.dp),
+            ) {
+                Text(state.address, fontSize = 11.sp, color = Ey.Text2)
+                Spacer(Modifier.height(8.dp))
+                SmallButton(text = "Regenerate", enabled = !state.working) {
+                    scope.launch {
+                        state = state.copy(working = true, error = "")
+                        try {
+                            MailRepository.makeLink(SessionKeeper.validToken())
+                            state = state.copy(working = false)
+                            load()
+                        } catch (e: Exception) {
+                            state = state.copy(
+                                working = false,
+                                error = e.message ?: "Could not regenerate the address.",
+                            )
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "Regenerating makes a new address and disconnects every app at once. " +
+                    "The old address stops working that second.",
+                fontSize = 10.5.sp,
+                lineHeight = 15.sp,
+                color = Ey.Text3,
+            )
+        }
+
+        Spacer(Modifier.height(14.dp))
+
+        if (!state.loading && state.apps.isEmpty() && state.error.isBlank()) {
+            Text("No app has used this address yet.", fontSize = 12.sp, color = Ey.Text3)
         }
 
         state.apps.forEach { app ->
@@ -94,31 +158,29 @@ fun ConnectionsSection(modifier: Modifier = Modifier) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(app.name, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = Ey.Text)
                     Text(
-                        if (app.uses > 0) {
-                            "Used ${app.uses} time" + (if (app.uses == 1) "" else "s") +
-                                if (app.lastUsedAt.isNotBlank()) ", last " + app.lastUsedAt.take(16).replace("T", " ") else ""
-                        } else {
-                            "Connected " + app.createdAt.take(10) + ", not used yet"
-                        },
+                        (if (app.uses > 0) "used " + app.uses + " time" + (if (app.uses == 1) "" else "s") else "seen once") +
+                            (if (app.lastUsedAt.isNotBlank()) ", last " + app.lastUsedAt.take(16).replace("T", " ") else "") +
+                            (if (app.blocked) " · blocked" else ""),
                         fontSize = 11.sp,
                         color = Ey.Text3,
                     )
                 }
                 SmallButton(
-                    text = "Revoke",
+                    text = if (app.blocked) "Allow" else "Revoke",
                     enabled = !state.working,
                     onClick = {
                         scope.launch {
                             state = state.copy(working = true, error = "")
                             try {
-                                val token = SessionKeeper.validToken()
-                                MailRepository.revokeApp(token, app.id)
+                                MailRepository.setAppBlocked(
+                                    SessionKeeper.validToken(), app.key, !app.blocked,
+                                )
                                 state = state.copy(working = false)
                                 load()
                             } catch (e: Exception) {
                                 state = state.copy(
                                     working = false,
-                                    error = e.message ?: "Could not revoke that app.",
+                                    error = e.message ?: "Could not change that app.",
                                 )
                             }
                         }
@@ -127,75 +189,8 @@ fun ConnectionsSection(modifier: Modifier = Modifier) {
             }
         }
 
-        if (!state.loading && state.apps.isEmpty() && state.error.isBlank()) {
-            Text(
-                "No app is connected. Nothing can read this mailbox but you.",
-                fontSize = 12.sp,
-                color = Ey.Text3,
-            )
-        }
-
-        Spacer(Modifier.height(12.dp))
-        OutlinedTextField(
-            value = name,
-            onValueChange = { name = it },
-            label = { Text("Name of the app, e.g. ChatGPT", fontSize = 11.5.sp) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(Modifier.height(8.dp))
-        SmallButton(
-            text = if (state.working) "Working..." else "Make an address",
-            enabled = !state.working,
-            onClick = {
-                scope.launch {
-                    state = state.copy(working = true, error = "", newAddress = "")
-                    try {
-                        val token = SessionKeeper.validToken()
-                        val answer = MailRepository.connectApp(token, name.trim())
-                        state = state.copy(
-                            working = false,
-                            newAddress = answer.optString("address", ""),
-                            newAddressName = answer.optString("name", ""),
-                        )
-                        name = ""
-                        load()
-                    } catch (e: Exception) {
-                        state = state.copy(working = false, error = e.message ?: "Could not make an address.")
-                    }
-                }
-            },
-        )
-
-        if (state.newAddress.isNotBlank()) {
-            Spacer(Modifier.height(12.dp))
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Ey.Surface2, RoundedCornerShape(10.dp))
-                    .padding(12.dp),
-            ) {
-                Text(
-                    "Address for " + state.newAddressName,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Ey.Text,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(state.newAddress, fontSize = 11.sp, color = Ey.Text2)
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    "This is shown once and is not stored anywhere it could be read back. " +
-                        "Copy it now; if it is lost, make a new one.",
-                    fontSize = 10.5.sp,
-                    lineHeight = 15.sp,
-                    color = Ey.Text3,
-                )
-            }
-        }
-
         if (state.error.isNotBlank()) {
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(6.dp))
             Text(state.error, fontSize = 11.5.sp, color = Ey.Danger)
         }
     }
