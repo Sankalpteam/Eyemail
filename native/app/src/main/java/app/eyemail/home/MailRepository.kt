@@ -446,4 +446,21 @@ object MailRepository {
             JSONObject(raw).optJSONObject("profile") ?: JSONObject()
         }
     }
+
+    /** Ask the server for the DNS records of a domain, or to check them for real. */
+    suspend fun domain(token: String, domain: String, check: Boolean = false): JSONObject =
+        withContext(Dispatchers.IO) {
+            val path = if (check) "/api/domains/check" else "/api/domains/add"
+            val body = JSONObject().put("domain", domain).toString().toRequestBody(JSON)
+            val request = Request.Builder()
+                .url("${BuildConfig.BACKEND_URL}$path")
+                .header("Authorization", "Bearer $token")
+                .post(body)
+                .build()
+            client.newCall(request).execute().use { response ->
+                val raw = response.body?.string().orEmpty()
+                if (!response.isSuccessful) throw ApiError(readError(raw))
+                JSONObject(raw)
+            }
+        }
 }
