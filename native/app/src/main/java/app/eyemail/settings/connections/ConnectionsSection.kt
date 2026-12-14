@@ -129,8 +129,7 @@ fun ConnectionsSection(modifier: Modifier = Modifier) {
                             )
                         }
                     }
-                }
-            })
+                })
             Spacer(Modifier.height(6.dp))
             Text(
                 "Regenerating makes a new address and disconnects every app at once. " +
@@ -139,6 +138,7 @@ fun ConnectionsSection(modifier: Modifier = Modifier) {
                 lineHeight = 15.sp,
                 color = Ey.Text3,
             )
+        }
         }
 
         Spacer(Modifier.height(14.dp))
