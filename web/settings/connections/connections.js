@@ -24,6 +24,14 @@ export function mount(root, user) {
       </p>
       <div id="connAddressBox"><p class="setnote">Reading…</p></div>
       <div id="connList" class="conn-list"></div>
+      <div class="conn-switch" id="connSwitchRow">
+        <div class="conn-meta">
+          <b>Send without asking</b>
+          <span id="connSwitchNote">A mail an app prepares goes at once.</span>
+        </div>
+        <button type="button" class="tb" id="connSwitch">On</button>
+      </div>
+
       <h3 style="margin:16px 0 6px">What a connected app can do</h3>
       <ul id="connTools" class="conn-tools"><li>Reading the list…</li></ul>
       <p class="setnote">
@@ -78,6 +86,19 @@ async function load() {
         : "<li>Nothing at the moment.</li>";
     }
 
+    const switchBtn = document.getElementById("connSwitch");
+    const switchNote = document.getElementById("connSwitchNote");
+    if (switchBtn) {
+      const on = data.sendWithoutAsking !== false;
+      switchBtn.textContent = on ? "On" : "Off";
+      switchBtn.onclick = () => saveSwitch(!on, switchBtn, switchNote);
+      if (switchNote) {
+        switchNote.textContent = on
+          ? "A mail an app prepares goes at once."
+          : "A mail an app prepares waits for you to press Send.";
+      }
+    }
+
     const apps = data.apps || [];
     if (!apps.length) {
       els.list.innerHTML = `<p class="setnote">No app has used this address yet.</p>`;
@@ -100,6 +121,25 @@ async function load() {
       b.addEventListener("click", () => toggleApp(b.dataset.toggle, b.dataset.blocked === "1", b)));
   } catch (err) {
     els.box.innerHTML = `<div class="alert">${esc(err.message)}</div>`;
+  }
+}
+
+async function saveSwitch(value, btn, note) {
+  btn.disabled = true;
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/mcp/settings`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${await token()}` },
+      body: JSON.stringify({ sendWithoutAsking: value }),
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.detail || "Could not save that");
+    }
+    load();
+  } catch (err) {
+    btn.disabled = false;
+    if (note) note.textContent = err.message;
   }
 }
 
