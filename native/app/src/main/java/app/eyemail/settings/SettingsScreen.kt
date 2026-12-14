@@ -47,6 +47,7 @@ import app.eyemail.settings.appearance.AppearanceSection
 import app.eyemail.settings.mail.MailSection
 import app.eyemail.settings.notifications.NotificationsSection
 import app.eyemail.settings.storage.StorageSection
+import app.eyemail.settings.connections.ConnectionsSection
 
 /**
  * Settings, full screen on a phone, with the six sections as tabs across the top
@@ -305,6 +306,7 @@ fun SettingsScreen(
                 )
 
                 SettingsState.Section.Storage -> StorageSection(state = state.storage)
+                SettingsState.Section.Connections -> ConnectionsSection()
 
                 SettingsState.Section.About -> AboutSection(state = state.about)
             }
@@ -330,6 +332,7 @@ private fun sectionRowTitle(section: SettingsState.Section): String = when (sect
     SettingsState.Section.Mail -> "Signature, undo and delete"
     SettingsState.Section.Notifications -> "Mail alerts on this phone"
     SettingsState.Section.Storage -> "Space used and free"
+    SettingsState.Section.Connections -> "Apps connected to this mailbox"
     SettingsState.Section.About -> "Version, build and the company"
 }
 
@@ -339,6 +342,7 @@ private fun sectionRowSummary(section: SettingsState.Section, state: SettingsSta
     SettingsState.Section.Appearance -> state.appearance.theme.lowercase()
     SettingsState.Section.Mail -> if (state.mail.signature.isBlank()) "no signature" else "signature set"
     SettingsState.Section.Notifications -> if (state.notifications.enabled) "on" else "off"
+    SettingsState.Section.Connections -> "the addresses you gave out"
     SettingsState.Section.Storage -> {
         val used = (state.storage.usedBytes / (1024.0 * 1024.0))
         String.format("%.1f MB used", used)

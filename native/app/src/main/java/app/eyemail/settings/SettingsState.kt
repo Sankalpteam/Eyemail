@@ -27,6 +27,7 @@ data class SettingsState(
         Mail("Mail"),
         Notifications("Notifications"),
         Storage("Storage"),
+        Connections("Connections"),
         About("About"),
     }
 }
