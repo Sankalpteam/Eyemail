@@ -24,9 +24,11 @@ export function mount(root, user) {
       </p>
       <div id="connAddressBox"><p class="setnote">Reading…</p></div>
       <div id="connList" class="conn-list"></div>
+      <h3 style="margin:16px 0 6px">What a connected app can do</h3>
+      <ul id="connTools" class="conn-tools"><li>Reading the list…</li></ul>
       <p class="setnote">
-        Nothing else is allowed. A connected app cannot delete mail, empty Trash, change your
-        settings or close your account, and a mail it prepares waits in Drafts until you send it.
+        Nothing else. It cannot delete mail, empty Trash, change your settings or close your
+        account, and a mail it prepares waits for you to press Send.
       </p>`;
     els = {
       box: root.querySelector("#connAddressBox"),
@@ -66,6 +68,14 @@ async function load() {
           every app at once. The old address stops working that second.</p>`;
       els.box.querySelector("#connCopy").addEventListener("click", () => copy(data.address));
       els.box.querySelector("#connRegen").addEventListener("click", (e) => regenerate(e.target));
+    }
+
+    const tools = data.tools || [];
+    const toolsBox = document.getElementById("connTools");
+    if (toolsBox) {
+      toolsBox.innerHTML = tools.length
+        ? tools.map((t) => `<li>${esc(String(t).replace(/_/g, " "))}</li>`).join("")
+        : "<li>Nothing at the moment.</li>";
     }
 
     const apps = data.apps || [];
