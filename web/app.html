@@ -2352,11 +2352,43 @@
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.detail || "Failed to add domain");
       box.innerHTML = data.domainInfo.dnsRecords.map((r) =>
-        `<div class="dnsrow"><b>${escapeHtml(r.type)}</b> ${escapeHtml(r.host)}<code>${escapeHtml(r.value)}</code></div>`).join("");
+        `<div class="dnsrow"><b>${escapeHtml(r.type)}</b> ${escapeHtml(r.host)}<code>${escapeHtml(r.value)}</code></div>`).join("")
+        // A record list with no way to check it is a list nobody can act on. The button
+        // looks the records up for real and says which one is still missing.
+        + `<div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+             <button type="button" class="tb" id="domainCheckBtn">Check records</button>
+             <span id="domainCheckState" style="font-size:11.5px;color:var(--text-3)"></span>
+           </div>`;
+      document.getElementById("domainCheckBtn").addEventListener("click", () => checkDomain());
+      window.__domainToCheck = document.getElementById("domainInput").value.trim();
     } catch (err) {
       box.innerHTML = `<div class="alert">${escapeHtml(err.message)}</div>`;
     }
   });
+
+  async function checkDomain() {
+    const state = document.getElementById("domainCheckState");
+    const domain = window.__domainToCheck || "";
+    if (!domain) return;
+    state.textContent = "Looking up the records...";
+    try {
+      const token = await currentUser.getIdToken();
+      const res = await fetch(`${BACKEND_URL}/api/domains/check`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+        body: JSON.stringify({ domain }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Could not check the domain");
+      if (data.verified) {
+        state.textContent = "Verified. Mail from this mailbox now leaves as " + domain + ". " + (data.note || "");
+      } else {
+        state.textContent = "Still missing: " + (data.missing || []).join(", ") + ". DNS can take a few minutes.";
+      }
+    } catch (err) {
+      state.textContent = err.message;
+    }
+  }
 
   /* ---------- settings ---------- */
   const settingsModal = document.getElementById("settingsModal");
