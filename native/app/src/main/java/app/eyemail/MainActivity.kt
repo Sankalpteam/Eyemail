@@ -39,6 +39,11 @@ import app.eyemail.authentication.login.LoginScreen
 import app.eyemail.authentication.signup.SignUpScreen
 
 class MainActivity : ComponentActivity() {
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        intent.getStringExtra("mailId")?.takeIf { it.isNotBlank() }?.let { app.eyemail.home.PendingOpen.mailId = it }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // The splash reads the theme, so it is installed before anything is drawn.
         // Nothing is held back: the moment the first frame is ready, Android swaps its own
@@ -51,6 +56,9 @@ class MainActivity : ComponentActivity() {
         app.eyemail.settings.notifications.NotificationPermission.init(this)
         app.eyemail.home.Notifier.init(this)
         app.eyemail.push.PushRegistrar.init(this)
+        // A tap on a notification says which mail it was about. Keep it until the mailbox is
+        // drawn, then open that one instead of the top of the list.
+        intent?.getStringExtra("mailId")?.takeIf { it.isNotBlank() }?.let { app.eyemail.home.PendingOpen.mailId = it }
 
         // Push is offered to the server at start and on every return to the app. The
         // registrar is idempotent and retries, so one failure is never the last word.

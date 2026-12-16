@@ -319,6 +319,20 @@ class HomeViewModel : ViewModel() {
         }
     }
 
+    /** Open the mail a notification pointed at, once the list holds it. */
+    fun openPending() {
+        val wanted = PendingOpen.mailId
+        if (wanted.isBlank()) return
+        val found = _state.value.mails.firstOrNull { it.id == wanted }
+        if (found != null) {
+            PendingOpen.mailId = ""
+            open(found)
+            return
+        }
+        // Not loaded yet: the id stays until the list arrives, and the screen asks again.
+        if (!_state.value.loading) load()
+    }
+
     fun open(mail: Mail) {
         // The copy is what the reader draws, so a refresh cannot pull it out from under
         // the person while they are reading.

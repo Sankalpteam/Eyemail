@@ -113,6 +113,11 @@ fun HomeScreen(
     // Entering the mailbox checks whose mail this is before showing anything.
     androidx.compose.runtime.LaunchedEffect(Unit) { viewModel.ensureAccount() }
 
+    // A notification tap names a mail. Once the list is drawn, that one is opened.
+    androidx.compose.runtime.LaunchedEffect(state.mails.size) {
+        if (PendingOpen.mailId.isNotBlank() && state.mails.isNotEmpty()) viewModel.openPending()
+    }
+
     // A mail that arrived while the app was in the background is already in the phone's
     // notification list. Coming back to the app without reloading meant the person tapped
     // that alert and found a list that did not have the mail in it yet.

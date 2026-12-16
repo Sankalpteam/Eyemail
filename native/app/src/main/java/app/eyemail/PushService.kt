@@ -40,10 +40,10 @@ class PushService : FirebaseMessagingService() {
         val body = message.notification?.body
             ?: message.data["body"]
             ?: "New mail"
-        show(title, body)
+        show(title, body, message.data["mailId"] ?: "")
     }
 
-    private fun show(title: String, body: String) {
+    private fun show(title: String, body: String, mailId: String = "") {
         // The channel is made again here on purpose: this service can run before the app
         // screen has ever been opened, and a missing channel loses the notification.
         PushRegistrar.ensureChannel(applicationContext)
@@ -56,6 +56,8 @@ class PushService : FirebaseMessagingService() {
 
         val open = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            // Which mail this is about, so the tap opens that one and not just the app.
+            if (mailId.isNotBlank()) putExtra("mailId", mailId)
         }
         val pending = PendingIntent.getActivity(
             this, 0, open,
