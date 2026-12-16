@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<meta name="description" content="Allow a connected app to read your Eyemail mailbox." />
+<link rel="icon" type="image/png" sizes="48x48" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-48.png" />
+<link rel="icon" type="image/png" sizes="32x32" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-180.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<title>Allow an app — Eyemail</title>
+<style>
+  :root{--bg:#eef1f4;--surface:#fff;--text:#101a2b;--text-2:#4a5a6a;--text-3:#8494a3;--accent:#1857b8;--border:#e2e8ee;--danger:#b23b3b}
+  @media (prefers-color-scheme: dark){:root{--bg:#0d141d;--surface:#131c26;--text:#eaf0f5;--text-2:#a4b4c2;--text-3:#6f8290;--accent:#6fa8ff;--border:#22303d;--danger:#ff8b8b}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif}
+  .wrap{max-width:520px;margin:0 auto;padding:34px 20px 60px}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+  .brand img{width:30px;height:30px;border-radius:8px}
+  .brand b{font-size:15px;letter-spacing:-.01em}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px}
+  h1{font-size:20px;line-height:1.25;letter-spacing:-.02em;margin:0 0 6px}
+  .sub{font-size:13px;color:var(--text-3);margin:0 0 18px}
+  .app{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;margin:0 0 16px}
+  .app .dot{width:30px;height:30px;border-radius:8px;background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--accent)}
+  .app .who b{display:block;font-size:13.5px}
+  .app .who span{display:block;font-size:11.5px;color:var(--text-3)}
+  h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3);margin:18px 0 8px}
+  ul{margin:0;padding-left:18px}
+  li{font-size:13px;color:var(--text-2);margin-bottom:5px}
+  .no{margin:14px 0 0;font-size:12.5px;color:var(--text-3)}
+  .acts{display:flex;gap:10px;margin-top:20px}
+  button{font:inherit;font-weight:600;border-radius:10px;padding:11px 16px;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+  button.go{flex:1;background:var(--accent);border-color:var(--accent);color:#fff}
+  button:disabled{opacity:.55;cursor:default}
+  .note{margin-top:14px;font-size:12px;color:var(--text-3)}
+  .err{margin-top:14px;font-size:12.5px;color:var(--danger)}
+  .foot{margin-top:22px;font-size:11.5px;color:var(--text-3);text-align:center}
+  .foot a{color:var(--accent);text-decoration:none;margin:0 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <img src="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-96.png" alt="" />
+    <b>Eyemail</b>
+  </div>
+
+  <div class="card">
+    <h1 id="headline">Allow this app to read your mailbox?</h1>
+    <p class="sub" id="subline">Nothing is shared until you press Allow.</p>
+
+    <div class="app">
+      <div class="dot" id="appInitial">A</div>
+      <div class="who">
+        <b id="appName">An app</b>
+        <span id="appWho">wants to connect to your Eyemail mailbox</span>
+      </div>
+    </div>
+
+    <h2>It will be able to</h2>
+    <ul>
+      <li>Read your mail, search it, and see your folders and your space</li>
+      <li>Move mail to Trash, mark it read, and put a label on it</li>
+      <li>Send mail, and reply, from your address</li>
+    </ul>
+
+    <h2>It will not be able to</h2>
+    <ul>
+      <li>Delete a mail for good, or empty Trash</li>
+      <li>Change your settings, your password, or your plan</li>
+      <li>Close your account, or read any other mailbox</li>
+    </ul>
+    <p class="no">Those limits are in the server, so asking differently does not get around them.</p>
+
+    <div class="acts">
+      <button type="button" id="deny">Do not allow</button>
+      <button type="button" class="go" id="allow">Allow</button>
+    </div>
+    <p class="note" id="note">You can stop this app at any time in Settings, Connections.</p>
+    <p class="err" id="err" hidden></p>
+  </div>
+
+  <p class="foot">
+    <a href="../">About the connector</a>
+    <a href="../../settings/privacy-policy/">Privacy</a>
+    <a href="../../settings/terms-of-use/">Terms</a>
+  </p>
+</div>
+
+<script>
+  // The service answers the OAuth endpoints, not the static site. One place to change when
+  // mcp.eyemail.in points at the service.
+  const BACKEND = "https://eyemail-backend.onrender.com";
+
+  // The app that sent the person here names itself in the query. Nothing is trusted from it
+  // beyond what is shown: the server checks the client id and the redirect address again.
+  const params = new URLSearchParams(location.search);
+  const clientName = (params.get("client_name") || "").trim().slice(0, 60);
+  const clientId = params.get("client_id") || "";
+  const state = params.get("state") || "";
+  const redirectUri = params.get("redirect_uri") || "";
+
+  const nameEl = document.getElementById("appName");
+  const initialEl = document.getElementById("appInitial");
+  const whoEl = document.getElementById("appWho");
+  const errEl = document.getElementById("err");
+  const allowBtn = document.getElementById("allow");
+  const denyBtn = document.getElementById("deny");
+
+  if (clientName) {
+    nameEl.textContent = clientName;
+    initialEl.textContent = clientName.charAt(0).toUpperCase();
+  }
+
+  function fail(message) {
+    errEl.hidden = false;
+    errEl.textContent = message;
+    allowBtn.disabled = true;
+    denyBtn.disabled = true;
+  }
+
+  // Without a client and a place to return to, there is nothing to allow.
+  if (!clientId || !redirectUri) {
+    fail("This page was opened without an app. Start again from the app you want to connect.");
+  }
+
+  allowBtn.addEventListener("click", async () => {
+    allowBtn.disabled = true;
+    denyBtn.disabled = true;
+    allowBtn.textContent = "Allowing…";
+    try {
+      const res = await fetch(`${BACKEND}/mcp/oauth/authorize`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ client_id: clientId, redirect_uri: redirectUri, state, allow: true }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.redirect) throw new Error(data.detail || "Could not allow that app.");
+      location.href = data.redirect;
+    } catch (err) {
+      allowBtn.textContent = "Allow";
+      allowBtn.disabled = false;
+      denyBtn.disabled = false;
+      errEl.hidden = false;
+      errEl.textContent = err.message || "Could not allow that app.";
+    }
+  });
+
+  denyBtn.addEventListener("click", async () => {
+    allowBtn.disabled = true;
+    denyBtn.disabled = true;
+    try {
+      const res = await fetch(`${BACKEND}/mcp/oauth/authorize`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ client_id: clientId, redirect_uri: redirectUri, state, allow: false }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (data.redirect) location.href = data.redirect;
+      else whoEl.textContent = "Nothing was allowed.";
+    } catch (err) {
+      errEl.hidden = false;
+      errEl.textContent = "Could not reach the server.";
+    }
+  });
+</script>
+</body>
+</html>
