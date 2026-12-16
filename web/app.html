@@ -1018,7 +1018,7 @@
   import { auth, db, BACKEND_URL } from "./firebase-config.js";
   import { mount as mountConnections } from "./settings/connections/connections.js";
   import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { collection, doc, query, orderBy, onSnapshot, updateDoc, deleteDoc, writeBatch, limit, addDoc, getDocs, getDoc, where }
+  import { collection, doc, query, orderBy, onSnapshot, updateDoc, deleteDoc, writeBatch, limit, addDoc, getDocs, getDoc, setDoc, where }
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   /* ---------- state ---------- */
@@ -1259,6 +1259,7 @@
     document.getElementById("userNameLabel").textContent = prefs.displayName || user.displayName || user.email.split("@")[0];
     document.getElementById("userInitials").textContent = initials(prefs.displayName || user.displayName || user.email);
     loadProfile(user);
+    loadContacts();
 
     startMailStream(user);
 
@@ -2067,11 +2068,52 @@
   const composeAlert = document.getElementById("composeAlert");
   const DRAFT_KEY = "eyemail_draft";
 
+  let contacts = [];
+
+  async function loadContacts() {
+    if (!currentUser) return;
+    try {
+      const snap = await getDocs(collection(db, "users", currentUser.uid, "contacts"));
+      contacts = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) }))
+        .filter((c) => c.email)
+        .sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+    } catch (_) {
+      contacts = [];
+    }
+    fillContacts();
+  }
+
+  /** Keep an address we wrote to, so the next time it can be typed by name. */
+  async function rememberContacts(addresses) {
+    if (!currentUser) return;
+    const list = [...new Set(addresses.map((a) => String(a || "").trim().toLowerCase()).filter((a) => a.includes("@")))];
+    for (const email of list) {
+      if (contacts.some((c) => c.email === email)) continue;
+      const name = email.split("@")[0].replace(/[._-]+/g, " ");
+      try {
+        await setDoc(doc(db, "users", currentUser.uid, "contacts", email), { name, email, savedAt: new Date().toISOString() }, { merge: true });
+        contacts.push({ id: email, name, email });
+      } catch (_) {}
+    }
+    fillContacts();
+  }
+
   function fillContacts() {
-    const set = new Set();
-    allEmails.forEach((m) => { if (m.from) set.add(m.from); if (m.to) set.add(m.to); });
-    document.getElementById("contactList").innerHTML = [...set].slice(0, 60)
-      .map((e) => `<option value="${escapeHtml(e)}"></option>`).join("");
+    const seen = new Set();
+    const rows = [];
+    contacts.forEach((c) => {
+      if (!c.email || seen.has(c.email)) return;
+      seen.add(c.email);
+      rows.push(`<option value="${escapeHtml(c.email)}">${escapeHtml(c.name || "")}</option>`);
+    });
+    allEmails.forEach((m) => {
+      [m.from, m.to].filter(Boolean).forEach((e) => {
+        if (seen.has(e)) return;
+        seen.add(e);
+        rows.push(`<option value="${escapeHtml(e)}"></option>`);
+      });
+    });
+    document.getElementById("contactList").innerHTML = rows.slice(0, 80).join("");
   }
 
   function openCompose(to = "", subject = "", body = "", title = "New message", cc = "", bcc = "") {
@@ -2348,6 +2390,11 @@
         parseAddrs(document.getElementById("composeCc").value),
         parseAddrs(document.getElementById("composeBcc").value)
       );
+      rememberContacts([
+        document.getElementById("composeTo").value,
+        document.getElementById("composeCc").value,
+        document.getElementById("composeBcc").value,
+      ].flatMap((v) => parseAddrs(v)));
       localStorage.removeItem(DRAFT_KEY);
       if (draftDocId) {
         try { await deleteDoc(doc(db, "users", currentUser.uid, "emails", draftDocId)); } catch (_) {}
