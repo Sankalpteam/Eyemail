@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /app.html
+Disallow: /connector/
 
 Sitemap: https://eyemail.indoworkspace.in/sitemap.xml
 
