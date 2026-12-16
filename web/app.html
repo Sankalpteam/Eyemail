@@ -472,6 +472,18 @@
     .field-row input.otp{max-width:100%}
     .field-row .tb{flex:0 0 auto}
   }
+
+  @media print{
+    .rail,.listpane,.topbar,.toolbar,.bulkbar,.rail-label,.user,.storage,.searchbar,.filters,
+    .topbar .actions,.reader-menu,.reader-back,.modal,.scrim{display:none !important}
+    body,html{background:#fff !important;color:#000 !important}
+    .app,.main,.panel.reader,#readerPane{display:block !important;width:100% !important;
+      max-width:none !important;height:auto !important;overflow:visible !important;
+      border:0 !important;box-shadow:none !important;background:#fff !important}
+    .body-scroll{overflow:visible !important;height:auto !important;padding:0 !important}
+    .prose{color:#000 !important}
+    a{color:#000 !important;text-decoration:underline}
+  }
 </style>
 </head>
 <body>
@@ -671,6 +683,7 @@
           <button class="tb" id="forwardBtn">Forward</button>
           <button class="tb" id="starBtn">Star</button>
           <button class="tb" id="labelBtn">Label</button>
+          <button class="tb" id="printBtn">Print</button>
           <div class="spacer"></div>
           <button class="tb danger" id="deleteBtn">Trash</button>
           <button class="tb reader-back" id="backToListBtn" title="Back" aria-label="Back"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg></button>
@@ -1609,6 +1622,15 @@
     b.classList.toggle("hidden", n === 0);
   }
 
+
+
+  /* ---------- print ---------- */
+  document.getElementById("printBtn")?.addEventListener("click", () => {
+    // Nothing to print unless a mail is on screen. The panel itself says so.
+    const open = document.getElementById("mailDetail");
+    if (!open || open.classList.contains("hidden")) { toast("Open a mail first"); return; }
+    window.print();
+  });
 
   /* ---------- plans ---------- */
   async function loadPlans() {
