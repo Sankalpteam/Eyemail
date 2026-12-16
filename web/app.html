@@ -773,6 +773,11 @@
           <span class="setrow-s" id="rowSumStorage"></span>
           <span class="setrow-a">&#8250;</span>
         </button>
+        <button type="button" class="setrow" data-open="plans">
+          <span class="setrow-t"><b>Your plan, and paying for a bigger one</b><i>Plans</i></span>
+          <span class="setrow-s" id="rowSumPlans"></span>
+          <span class="setrow-a">&#8250;</span>
+        </button>
         <button type="button" class="setrow" data-open="connections">
           <span class="setrow-t"><b>Apps connected to this mailbox</b><i>Connections</i></span>
           <span class="setrow-s" id="rowSumConnections"></span>
@@ -913,6 +918,27 @@
           </div>
         </section>
 
+        <section class="setpane hidden" data-pane="plans">
+          <h3>Plans</h3>
+          <p class="setnote" style="margin-top:0">Your plan is on the account. Paying for a bigger one is a
+            single payment, and the plan changes the moment the payment is confirmed.</p>
+          <div class="setting" style="display:block">
+            <div style="margin-bottom:10px"><b>Now</b><span id="planNow">reading…</span></div>
+          </div>
+          <div class="setting" style="display:block">
+            <div><b>Free</b><span>1 GB, 50 outside mails a day, 20 recipients a message</span></div>
+          </div>
+          <div class="setting" style="display:block">
+            <div><b>₹49 a month</b><span>2 GB, 150 outside mails a day, 30 recipients a message</span></div>
+            <button type="button" class="tb" id="buyBasic" style="margin-top:8px">Set up now</button>
+          </div>
+          <div class="setting" style="display:block">
+            <div><b>₹99 a month</b><span>5 GB, 500 outside mails a day, your own domain</span></div>
+            <button type="button" class="tb" id="buyBusiness" style="margin-top:8px">Set up now</button>
+          </div>
+          <p class="setnote" id="planNote"></p>
+        </section>
+
         <section class="setpane hidden" data-pane="connections">
           <h3>Connections</h3>
           <div id="connectionsRoot"></div>
@@ -980,6 +1006,7 @@
 <div class="toastwrap" id="toastWrap"></div>
 
 <link rel="stylesheet" href="settings/connections/connections.css" />
+<script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
 <script type="module">
   import { auth, db, BACKEND_URL } from "./firebase-config.js";
   import { mount as mountConnections } from "./settings/connections/connections.js";
@@ -1569,6 +1596,52 @@
     const b = document.getElementById("unreadBadge");
     b.textContent = pageIsFull ? `${n}+` : String(n);
     b.classList.toggle("hidden", n === 0);
+  }
+
+
+  /* ---------- plans ---------- */
+  async function loadPlans() {
+    const nowEl = document.getElementById("planNow");
+    const noteEl = document.getElementById("planNote");
+    const rowEl = document.getElementById("rowSumPlans");
+    if (!nowEl) return;
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/billing/status`, {
+        headers: { Authorization: `Bearer ${await currentUser.getIdToken()}` },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Could not read your plan");
+      const plan = String(data.plan || "free");
+      const word = plan === "business" ? "₹99 plan" : plan === "basic" ? "₹49 plan" : "Free plan";
+      nowEl.textContent = data.planEndsAt ? `${word}, until ${String(data.planEndsAt).slice(0, 10)}` : word;
+      if (rowEl) rowEl.textContent = word;
+      if (noteEl && !data.configured) noteEl.textContent = "Payments are not switched on yet, so the buttons do nothing today.";
+    } catch (err) {
+      nowEl.textContent = "Could not read your plan";
+      if (rowEl) rowEl.textContent = "";
+    }
+  }
+
+  async function startPayment(plan) {
+    const noteEl = document.getElementById("planNote");
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/billing/order`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${await currentUser.getIdToken()}` },
+        body: JSON.stringify({ plan }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Could not start the payment");
+      if (!data.sessionId) throw new Error("The payment could not be started");
+      if (window.Cashfree) {
+        const cashfree = window.Cashfree({ mode: data.env === "production" ? "production" : "sandbox" });
+        cashfree.checkout({ paymentSessionId: data.sessionId, redirectTarget: "_self" });
+      } else {
+        throw new Error("The payment page did not load. Reload and try again.");
+      }
+    } catch (err) {
+      if (noteEl) noteEl.textContent = err.message || "Could not start the payment";
+    }
   }
 
   /* ---------- selection / bulk ---------- */
@@ -2524,7 +2597,14 @@
   }
 
   document.querySelectorAll(".setrow").forEach((row) =>
-    row.addEventListener("click", () => openSettingsSection(row.dataset.open)));
+    row.addEventListener("click", () => {
+      openSettingsSection(row.dataset.open);
+      // The plan is read from the server when the pane opens, so the figure is never stale.
+      if (row.dataset.open === "plans") loadPlans();
+    }));
+
+  document.getElementById("buyBasic")?.addEventListener("click", () => startPayment("basic"));
+  document.getElementById("buyBusiness")?.addEventListener("click", () => startPayment("business"));
   document.getElementById("setBackBtn").addEventListener("click", () => {
     const inSection = document.getElementById("setRows").classList.contains("hidden");
     if (inSection) showSettingsList();
