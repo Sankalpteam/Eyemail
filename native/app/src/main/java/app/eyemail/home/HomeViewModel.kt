@@ -333,6 +333,18 @@ class HomeViewModel : ViewModel() {
         if (!_state.value.loading) load()
     }
 
+    /** The saved addresses, read once and after every send. */
+    fun loadContacts() {
+        viewModelScope.launch {
+            try {
+                val rows = MailRepository.contacts(token())
+                _state.update { it.copy(contacts = rows) }
+            } catch (_) {
+                // A list that cannot be read is no list; writing still works.
+            }
+        }
+    }
+
     fun open(mail: Mail) {
         // The copy is what the reader draws, so a refresh cannot pull it out from under
         // the person while they are reading.
@@ -415,6 +427,10 @@ class HomeViewModel : ViewModel() {
         viewModelScope.launch {
             try {
                 MailRepository.send(token(), to, subject, body, cc)
+                (listOf(to) + cc).map { it.trim() }.filter { it.contains("@") }.forEach { addr ->
+                    try { MailRepository.saveContact(token(), addr) } catch (_: Exception) {}
+                }
+                loadContacts()
                 load()
                 loadProfile()
                 sending = false

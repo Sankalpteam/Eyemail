@@ -2,6 +2,7 @@ package app.eyemail.home
 
 /** Which folder is open, what is being searched, and what came back. */
 data class HomeState(
+    val contacts: List<Pair<String, String>> = emptyList(),
     val folder: String = "inbox",
     val mails: List<Mail> = emptyList(),
     val query: String = "",

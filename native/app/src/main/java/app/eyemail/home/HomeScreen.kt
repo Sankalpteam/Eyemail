@@ -240,6 +240,7 @@ fun HomeScreen(
             initialSubject = composeSubject,
             initialBody = composeBody,
             initialCc = composeCc,
+            contacts = state.contacts,
             busy = composeBusy,
             error = composeError,
             onCancel = {

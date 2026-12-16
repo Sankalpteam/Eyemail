@@ -44,6 +44,7 @@ fun ComposePane(
     onCancel: () -> Unit,
     error: String = "",
     busy: Boolean = false,
+    contacts: List<Pair<String, String>> = emptyList(),
     modifier: Modifier = Modifier,
 ) {
     val undoSeconds = SettingsStore.undoSeconds()
@@ -103,6 +104,26 @@ fun ComposePane(
         Spacer(Modifier.height(14.dp))
 
         ComposeField("To", to, { to = it }, "name@example.com", KeyboardType.Email, ImeAction.Next)
+        // What the account already knows, offered as you type a name.
+        val matches = contacts.filter { (name, email) ->
+            val typed = to.trim().lowercase()
+            to.count { it == '@' } == 0 && (typed.isBlank() ||
+                name.lowercase().contains(typed) || email.lowercase().contains(typed))
+        }.take(4)
+        if (matches.isNotEmpty()) {
+            androidx.compose.foundation.layout.Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp),
+            ) {
+                matches.forEach { (name, email) ->
+                    app.eyemail.settings.SmallButton(
+                        text = if (name.isBlank()) email else name,
+                        onClick = { to = email },
+                        enabled = !busy,
+                    )
+                }
+            }
+        }
         Spacer(Modifier.height(10.dp))
         ComposeField("Cc", cc, { cc = it }, "comma separated, optional", KeyboardType.Email, ImeAction.Next)
         Spacer(Modifier.height(10.dp))

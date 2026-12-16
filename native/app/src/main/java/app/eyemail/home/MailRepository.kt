@@ -464,6 +464,38 @@ object MailRepository {
             }
         }
 
+    /** Every address this account has saved, as name to address. */
+    suspend fun contacts(token: String): List<Pair<String, String>> = withContext(Dispatchers.IO) {
+        val request = Request.Builder()
+            .url("${BuildConfig.BACKEND_URL}/api/contacts")
+            .header("Authorization", "Bearer $token")
+            .get()
+            .build()
+        client.newCall(request).execute().use { response ->
+            val raw = response.body?.string().orEmpty()
+            if (!response.isSuccessful) throw ApiError(readError(raw))
+            val rows = JSONObject(raw).optJSONArray("contacts") ?: JSONArray()
+            (0 until rows.length()).mapNotNull { i ->
+                val o = rows.optJSONObject(i) ?: return@mapNotNull null
+                val email = o.optString("email", "")
+                if (email.isBlank()) null else o.optString("name", "") to email
+            }
+        }
+    }
+
+    /** Remember one address, so it can be typed by name next time. */
+    suspend fun saveContact(token: String, email: String, name: String = "") = withContext(Dispatchers.IO) {
+        val body = JSONObject().put("email", email).put("name", name)
+        val request = Request.Builder()
+            .url("${BuildConfig.BACKEND_URL}/api/contacts")
+            .header("Authorization", "Bearer $token")
+            .post(body.toString().toRequestBody(JSON))
+            .build()
+        client.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) throw ApiError(readError(response.body?.string().orEmpty()))
+        }
+    }
+
     /** The plan on the account, and whether payments are switched on. */
     suspend fun billingStatus(token: String): JSONObject = withContext(Dispatchers.IO) {
         val request = Request.Builder()
