@@ -339,7 +339,7 @@ class HomeViewModel : ViewModel() {
             try {
                 val rows = MailRepository.contacts(token())
                 _state.update { it.copy(contacts = rows) }
-            } catch (_) {
+            } catch (e: Exception) {
                 // A list that cannot be read is no list; writing still works.
             }
         }
