@@ -25,6 +25,8 @@ class HomeViewModel : ViewModel() {
 
     init {
         ensureAccount()
+        // The saved addresses are needed the first time someone writes, not only after a send.
+        loadContacts()
     }
 
     /**
