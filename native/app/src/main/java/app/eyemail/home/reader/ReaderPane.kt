@@ -27,6 +27,7 @@ import androidx.compose.material.icons.automirrored.outlined.ReplyAll
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Label
+import androidx.compose.material.icons.outlined.Print
 import androidx.compose.material.icons.outlined.Report
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.Icon
@@ -58,6 +59,7 @@ fun ReaderPane(
     onLabel: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -96,6 +98,11 @@ fun ReaderPane(
                 icon = Icons.Outlined.Delete,
                 label = "Trash",
                 onClick = onTrash,
+            )
+            IconChip(
+                icon = Icons.Outlined.Print,
+                label = "Print",
+                onClick = { MailPrinter.print(context, mail) },
             )
             IconChip(
                 icon = Icons.AutoMirrored.Outlined.Reply,
