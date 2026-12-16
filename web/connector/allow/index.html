@@ -84,11 +84,11 @@
     <p class="no">Those limits are in the server, so asking differently does not get around them.</p>
 
     <div class="acts">
-      <button type="button" class="go" id="allow">Allow</button>
-      <button type="button" id="deny">Do not allow</button>
+      <button type="button" class="go" id="allow" hidden>Allow</button>
+      <button type="button" id="deny" hidden>Do not allow</button>
       <a class="linkbtn go" id="signin" href="../../auth/login.html" hidden>Sign in to continue</a>
     </div>
-    <p class="note" id="note">You can stop this app at any time in Settings, Connections.</p>
+    <p class="note" id="note">Checking your sign in…</p>
     <p class="err" id="err" hidden></p>
   </div>
 
@@ -118,6 +118,7 @@
   const initialEl = document.getElementById("appInitial");
   const whoEl = document.getElementById("appWho");
   const errEl = document.getElementById("err");
+  const noteEl = document.getElementById("note");
   const allowBtn = document.getElementById("allow");
   const denyBtn = document.getElementById("deny");
   const signinLink = document.getElementById("signin");
@@ -131,16 +132,17 @@
   function fail(message) {
     errEl.hidden = false;
     errEl.textContent = message;
-    allowBtn.disabled = true;
-    denyBtn.disabled = true;
+    allowBtn.hidden = true;
+    denyBtn.hidden = true;
   }
 
   if (!clientId || !redirectUri) {
     fail("This page was opened without an app. Start again from the app you want to connect.");
   }
 
-  // The person has to be signed in, because Allow is an act of the account holder. The sign in
-  // is the mailbox's own, and it returns to this page once it is done.
+  // Allow is an act of the account holder, so nothing is offered until the sign in is known.
+  // The buttons used to be visible before the sign in resolved, and a quick press went out
+  // without a token, which the server refused with "Sign in to allow an app".
   let idToken = "";
   window.__setToken = (token, email) => {
     idToken = token || "";
@@ -150,7 +152,12 @@
     }
     const signedIn = Boolean(idToken);
     allowBtn.hidden = !signedIn;
+    denyBtn.hidden = !signedIn;
     signinLink.hidden = signedIn;
+    noteEl.hidden = false;
+    noteEl.textContent = signedIn
+      ? "You can stop this app at any time in Settings, Connections."
+      : "Sign in with your Eyemail account to allow this app.";
     if (!signedIn) {
       const here = encodeURIComponent(location.pathname + location.search);
       signinLink.href = `../../auth/login.html?next=${here}`;
@@ -158,6 +165,12 @@
   };
 
   async function send(allow) {
+    if (!idToken) {
+      // No token means no press: say what to do instead of letting the server refuse it.
+      errEl.hidden = false;
+      errEl.textContent = "Sign in with your Eyemail account first.";
+      return;
+    }
     allowBtn.disabled = true;
     denyBtn.disabled = true;
     const label = allowBtn.textContent;
@@ -167,7 +180,7 @@
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
+          Authorization: `Bearer ${idToken}`,
         },
         body: JSON.stringify({
           client_id: clientId,
@@ -208,8 +221,12 @@
         window.__setToken("", "");
         return;
       }
-      const token = await user.getIdToken();
-      window.__setToken(token, user.email || "");
+      try {
+        const token = await user.getIdToken();
+        window.__setToken(token, user.email || "");
+      } catch (err) {
+        window.__setToken("", user.email || "");
+      }
     });
   } catch (err) {
     // Without the sign in the page can still explain itself, and it says what is missing.
