@@ -281,11 +281,19 @@
   // moment Firebase has a user, which is before we know whether a mailbox exists.
   let checkingSignIn = false;
 
+  // Where to go after signing in. A page that sent the person here may name the place, and
+  // only a path on this site is honoured, so the sign in cannot be used to send anyone away.
+  function afterSignIn() {
+    const next = new URLSearchParams(location.search).get("next") || "";
+    if (next.startsWith("/") && !next.startsWith("//")) return next;
+    return "../app.html";
+  }
+
   // Already signed in, and no link to open: the mailbox is where they belong.
   onAuthStateChanged(auth, (user) => {
     if (!user || checkingSignIn) return;
     if (readToken()) return;          // the link below handles its own sign in
-    window.location.href = "../app.html";
+    window.location.href = afterSignIn();
   });
 
   (async function consumeToken() {
@@ -314,7 +322,7 @@
           return;
         }
       } catch (_) {}
-      window.location.href = "../app.html";
+      window.location.href = afterSignIn();
     } catch (err) {
       checkingSignIn = false;
       showAlert(err.code === "auth/invalid-custom-token"
@@ -376,7 +384,7 @@
       } catch (_) {
         // The check itself failed; let the mailbox decide rather than locking anyone out.
       }
-      window.location.href = "../app.html";
+      window.location.href = afterSignIn();
     } catch (err) {
       checkingSignIn = false;
       // Hide the password again after a failure, so it is not left readable on screen.

@@ -33,11 +33,12 @@
   li{font-size:13px;color:var(--text-2);margin-bottom:5px}
   .no{margin:14px 0 0;font-size:12.5px;color:var(--text-3)}
   .acts{display:flex;gap:10px;margin-top:20px}
-  button{font:inherit;font-weight:600;border-radius:10px;padding:11px 16px;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text)}
-  button.go{flex:1;background:var(--accent);border-color:var(--accent);color:#fff}
+  button, .linkbtn{font:inherit;font-weight:600;border-radius:10px;padding:11px 16px;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);text-decoration:none;text-align:center;display:inline-block}
+  button.go, .linkbtn.go{flex:1;background:var(--accent);border-color:var(--accent);color:#fff}
   button:disabled{opacity:.55;cursor:default}
   .note{margin-top:14px;font-size:12px;color:var(--text-3)}
   .err{margin-top:14px;font-size:12.5px;color:var(--danger)}
+  .whoami{margin:0 0 14px;font-size:12.5px;color:var(--text-3)}
   .foot{margin-top:22px;font-size:11.5px;color:var(--text-3);text-align:center}
   .foot a{color:var(--accent);text-decoration:none;margin:0 6px}
 </style>
@@ -52,6 +53,7 @@
   <div class="card">
     <h1 id="headline">Allow this app to read your mailbox?</h1>
     <p class="sub" id="subline">Nothing is shared until you press Allow.</p>
+    <p class="whoami" id="whoami" hidden></p>
 
     <div class="app">
       <div class="dot" id="appInitial">A</div>
@@ -79,6 +81,7 @@
     <div class="acts">
       <button type="button" id="deny">Do not allow</button>
       <button type="button" class="go" id="allow">Allow</button>
+      <a class="linkbtn go" id="signin" href="../../auth/login.html" hidden>Sign in to continue</a>
     </div>
     <p class="note" id="note">You can stop this app at any time in Settings, Connections.</p>
     <p class="err" id="err" hidden></p>
@@ -101,8 +104,10 @@
   const params = new URLSearchParams(location.search);
   const clientName = (params.get("client_name") || "").trim().slice(0, 60);
   const clientId = params.get("client_id") || "";
-  const state = params.get("state") || "";
   const redirectUri = params.get("redirect_uri") || "";
+  const state = params.get("state") || "";
+  const challenge = params.get("code_challenge") || "";
+  const challengeMethod = params.get("code_challenge_method") || "S256";
 
   const nameEl = document.getElementById("appName");
   const initialEl = document.getElementById("appInitial");
@@ -110,6 +115,8 @@
   const errEl = document.getElementById("err");
   const allowBtn = document.getElementById("allow");
   const denyBtn = document.getElementById("deny");
+  const signinLink = document.getElementById("signin");
+  const whoamiEl = document.getElementById("whoami");
 
   if (clientName) {
     nameEl.textContent = clientName;
@@ -123,50 +130,86 @@
     denyBtn.disabled = true;
   }
 
-  // Without a client and a place to return to, there is nothing to allow.
   if (!clientId || !redirectUri) {
     fail("This page was opened without an app. Start again from the app you want to connect.");
   }
 
-  allowBtn.addEventListener("click", async () => {
+  // The person has to be signed in, because Allow is an act of the account holder. The sign in
+  // is the mailbox's own, and it returns to this page once it is done.
+  let idToken = "";
+  window.__setToken = (token, email) => {
+    idToken = token || "";
+    if (email) {
+      whoamiEl.hidden = false;
+      whoamiEl.textContent = `Signed in as ${email}`;
+    }
+    const signedIn = Boolean(idToken);
+    allowBtn.hidden = !signedIn;
+    signinLink.hidden = signedIn;
+    if (!signedIn) {
+      const here = encodeURIComponent(location.pathname + location.search);
+      signinLink.href = `../../auth/login.html?next=${here}`;
+    }
+  };
+
+  async function send(allow) {
     allowBtn.disabled = true;
     denyBtn.disabled = true;
-    allowBtn.textContent = "Allowing…";
+    const label = allowBtn.textContent;
+    if (allow) allowBtn.textContent = "Allowing…";
     try {
       const res = await fetch(`${BACKEND}/mcp/oauth/authorize`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ client_id: clientId, redirect_uri: redirectUri, state, allow: true }),
+        headers: {
+          "Content-Type": "application/json",
+          ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
+        },
+        body: JSON.stringify({
+          client_id: clientId,
+          redirect_uri: redirectUri,
+          state,
+          allow,
+          code_challenge: challenge,
+          code_challenge_method: challengeMethod,
+        }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.redirect) throw new Error(data.detail || "Could not allow that app.");
       location.href = data.redirect;
     } catch (err) {
-      allowBtn.textContent = "Allow";
+      allowBtn.textContent = label;
       allowBtn.disabled = false;
       denyBtn.disabled = false;
       errEl.hidden = false;
-      errEl.textContent = err.message || "Could not allow that app.";
+      errEl.textContent = err.message || "Could not reach the server.";
     }
-  });
+  }
 
-  denyBtn.addEventListener("click", async () => {
-    allowBtn.disabled = true;
-    denyBtn.disabled = true;
-    try {
-      const res = await fetch(`${BACKEND}/mcp/oauth/authorize`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ client_id: clientId, redirect_uri: redirectUri, state, allow: false }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (data.redirect) location.href = data.redirect;
-      else whoEl.textContent = "Nothing was allowed.";
-    } catch (err) {
-      errEl.hidden = false;
-      errEl.textContent = "Could not reach the server.";
-    }
-  });
+  allowBtn.addEventListener("click", () => send(true));
+  denyBtn.addEventListener("click", () => send(false));
+</script>
+
+<script type="module">
+  // The mailbox sign in, on the same origin, so an open session is picked up without asking.
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { firebaseConfig } from "../../firebase-config.js";
+
+  try {
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.__setToken("", "");
+        return;
+      }
+      const token = await user.getIdToken();
+      window.__setToken(token, user.email || "");
+    });
+  } catch (err) {
+    // Without the sign in the page can still explain itself, and it says what is missing.
+    window.__setToken("", "");
+  }
 </script>
 </body>
 </html>
