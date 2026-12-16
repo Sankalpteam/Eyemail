@@ -545,7 +545,6 @@
       <div class="storage-top"><span>Storage</span><b id="storageText">reading…</b></div>
       <div class="bar"><i id="storageBar"></i></div>
       <p class="storagenote" id="storageNote"></p>
-      <div class="plan"><span class="pill" id="planPill">FREE PLAN</span><span id="planIncluded">1 GB included</span></div>
       <div class="pwr-rail">Powered by <b>Indo Workspace</b></div>
     </div>
 
@@ -1215,13 +1214,9 @@
         : planName === "business" ? "Business plan storage" : "Storage";
       const noteEl = document.getElementById("storagePlanNote");
       if (noteEl) noteEl.textContent = planWord;
-      const pillEl = document.getElementById("planPill");
       const planLabel = planName === "basic" ? "₹49 PLAN" : planName === "business" ? "₹99 PLAN" : "FREE PLAN";
-      if (pillEl) pillEl.textContent = planLabel;
       const rowPlanEl = document.getElementById("billingPlan");
       if (rowPlanEl) rowPlanEl.textContent = planLabel;
-      const incEl2 = document.getElementById("planIncluded");
-      if (incEl2) incEl2.textContent = sizeLabel(setLimit) + " included";
       const limitEl = document.getElementById("storageLimitNote");
       if (limitEl) limitEl.textContent = sizeLabel(setLimit);
       paintStorage();
@@ -1617,7 +1612,6 @@
   async function loadPlans() {
     const nowEl = document.getElementById("billingNow");
     const noteEl = document.getElementById("billingNote");
-    const rowEl = document.getElementById("planPill");
     if (!nowEl) return;
     try {
       const res = await fetch(`${BACKEND_URL}/api/billing/status`, {
@@ -1629,15 +1623,11 @@
       const word = plan === "business" ? "₹99 plan" : plan === "basic" ? "₹49 plan" : "Free plan";
       nowEl.textContent = data.planEndsAt ? `${word}, until ${String(data.planEndsAt).slice(0, 10)}` : word;
       const word2 = plan === "free" ? "FREE PLAN" : plan === "basic" ? "₹49 PLAN" : "₹99 PLAN";
-      if (rowEl) rowEl.textContent = word2;
       const railPlanEl = document.getElementById("billingPlan");
       if (railPlanEl) railPlanEl.textContent = word2;
-      const incEl = document.getElementById("planIncluded");
-      if (incEl) incEl.textContent = plan === "business" ? "5 GB included" : plan === "basic" ? "2 GB included" : "1 GB included";
       if (noteEl && !data.configured) noteEl.textContent = "Payments are not switched on yet, so the buttons do nothing today.";
     } catch (err) {
       nowEl.textContent = "Could not read your plan";
-      if (rowEl) rowEl.textContent = "FREE PLAN";
     }
   }
 
