@@ -464,6 +464,35 @@ object MailRepository {
             }
         }
 
+    /** The plan on the account, and whether payments are switched on. */
+    suspend fun billingStatus(token: String): JSONObject = withContext(Dispatchers.IO) {
+        val request = Request.Builder()
+            .url("${BuildConfig.BACKEND_URL}/api/billing/status")
+            .header("Authorization", "Bearer $token")
+            .get()
+            .build()
+        client.newCall(request).execute().use { response ->
+            val raw = response.body?.string().orEmpty()
+            if (!response.isSuccessful) throw ApiError(readError(raw))
+            JSONObject(raw)
+        }
+    }
+
+    /** Ask the server to start a payment for a plan. */
+    suspend fun billingOrder(token: String, plan: String): JSONObject = withContext(Dispatchers.IO) {
+        val body = JSONObject().put("plan", plan)
+        val request = Request.Builder()
+            .url("${BuildConfig.BACKEND_URL}/api/billing/order")
+            .header("Authorization", "Bearer $token")
+            .post(body.toString().toRequestBody(JSON))
+            .build()
+        client.newCall(request).execute().use { response ->
+            val raw = response.body?.string().orEmpty()
+            if (!response.isSuccessful) throw ApiError(readError(raw))
+            JSONObject(raw)
+        }
+    }
+
     /** The one address this person gives to apps, who has used it, and what is blocked. */
     suspend fun connectionLink(token: String): JSONObject = withContext(Dispatchers.IO) {
         val request = Request.Builder()

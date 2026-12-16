@@ -1,5 +1,7 @@
 package app.eyemail.settings
 
+import app.eyemail.settings.billing.BillingState
+
 import app.eyemail.settings.account.AccountState
 import app.eyemail.settings.about.AboutState
 import app.eyemail.settings.appearance.AppearanceState
@@ -18,6 +20,7 @@ data class SettingsState(
     val notifications: NotificationsState = NotificationsState(),
     val storage: StorageState = StorageState(),
     val about: AboutState = AboutState(),
+    val billing: BillingState = BillingState(),
     val loading: Boolean = false,
     val error: String = "",
 ) {
@@ -28,6 +31,7 @@ data class SettingsState(
         Notifications("Notifications"),
         Storage("Storage"),
         Connections("Connections"),
+        Billing("Billing"),
         About("About"),
     }
 }

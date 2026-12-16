@@ -176,6 +176,48 @@ class SettingsViewModel(
         _state.update { it.copy(appearance = it.appearance.copy(density = value)) }
     }
 
+
+    /** The plan on the account, read when the Billing page opens. */
+    fun refreshBilling() {
+        val token = AuthSessionStore.token() ?: return
+        viewModelScope.launch {
+            try {
+                val data = MailRepository.billingStatus(token)
+                _state.update {
+                    it.copy(billing = it.billing.copy(
+                        plan = data.optString("plan", "free"),
+                        endsAt = data.optString("planEndsAt", ""),
+                        configured = data.optBoolean("configured", false),
+                        error = "",
+                    ))
+                }
+            } catch (e: Exception) {
+                _state.update { it.copy(billing = it.billing.copy(error = e.message ?: "Could not read your plan.")) }
+            }
+        }
+    }
+
+    /** Ask for a payment. The plan itself is switched on by the provider, not here. */
+    fun buyPlan(plan: String) {
+        val token = AuthSessionStore.token() ?: return
+        viewModelScope.launch {
+            _state.update { it.copy(billing = it.billing.copy(busy = true, error = "")) }
+            try {
+                MailRepository.billingOrder(token, plan)
+                _state.update {
+                    it.copy(billing = it.billing.copy(
+                        busy = false,
+                        error = "The payment page is ready. Finish it there, and the plan changes by itself.",
+                    ))
+                }
+            } catch (e: Exception) {
+                _state.update {
+                    it.copy(billing = it.billing.copy(busy = false, error = e.message ?: "Could not start the payment."))
+                }
+            }
+        }
+    }
+
     fun setSignature(value: String) {
         SettingsStore.setSignature(value)
         _state.update { it.copy(mail = it.mail.copy(signature = value)) }

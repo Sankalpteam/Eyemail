@@ -1,5 +1,7 @@
 package app.eyemail.settings
 
+import app.eyemail.settings.billing.BillingSection
+
 import android.annotation.SuppressLint
 import android.view.ViewGroup
 import android.webkit.WebView
@@ -137,7 +139,11 @@ fun SettingsScreen(
 
         // Each section keeps its own scroll position, and opening a section starts at the top.
         val scroll = rememberScrollState()
-        LaunchedEffect(state.section) { scroll.scrollTo(0) }
+        LaunchedEffect(state.section) {
+            scroll.scrollTo(0)
+            // The plan is read from the server when its page opens, so the figure is current.
+            if (state.section == SettingsState.Section.Billing) settingsViewModel.refreshBilling()
+        }
 
         // A page is drawn on its own, never inside the scrolling list: a web view inside a
         // scrolling column gets no height of its own and shows nothing.
@@ -308,6 +314,11 @@ fun SettingsScreen(
                 SettingsState.Section.Storage -> StorageSection(state = state.storage)
                 SettingsState.Section.Connections -> ConnectionsSection()
 
+                SettingsState.Section.Billing -> BillingSection(
+                    state = state.billing,
+                    onBuy = settingsViewModel::buyPlan,
+                )
+
                 SettingsState.Section.About -> AboutSection(state = state.about)
             }
 
@@ -333,6 +344,7 @@ private fun sectionRowTitle(section: SettingsState.Section): String = when (sect
     SettingsState.Section.Notifications -> "Mail alerts on this phone"
     SettingsState.Section.Storage -> "Space used and free"
     SettingsState.Section.Connections -> "Apps connected to this mailbox"
+    SettingsState.Section.Billing -> "Your plan, and paying for a bigger one"
     SettingsState.Section.About -> "Version, build and the company"
 }
 
@@ -343,6 +355,7 @@ private fun sectionRowSummary(section: SettingsState.Section, state: SettingsSta
     SettingsState.Section.Mail -> if (state.mail.signature.isBlank()) "no signature" else "signature set"
     SettingsState.Section.Notifications -> if (state.notifications.enabled) "on" else "off"
     SettingsState.Section.Connections -> "the addresses you gave out"
+    SettingsState.Section.Billing -> state.billing.label
     SettingsState.Section.Storage -> {
         val used = (state.storage.usedBytes / (1024.0 * 1024.0))
         String.format("%.1f MB used", used)
