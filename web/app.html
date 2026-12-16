@@ -300,6 +300,7 @@
   .modal-body{padding:16px;overflow-y:auto}
   /* One fixed frame, so switching section never resizes the window */
   .modal-card.settings{width:min(760px,100%);height:min(620px,88vh);display:flex;flex-direction:column}
+  #billingModal .modal-body{flex:1;min-height:0;overflow-y:auto}
   .settings-body{display:grid;grid-template-columns:1fr;min-height:0;flex:1}
   .setrow-t{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1;text-align:left}
   .setrow-t b{font:600 12.5px/1.2 inherit;color:var(--text)}
@@ -736,7 +737,7 @@
 <!-- domain modal -->
 
 <div class="modal hidden" id="billingModal">
-  <div class="modal-card">
+  <div class="modal-card settings">
     <div class="mh">Billing<button id="closeBillingBtn" type="button">&times;</button></div>
     <div class="modal-body">
       <p>Your plan is on the account. Paying for a bigger one is a single payment, and the plan
@@ -2525,7 +2526,8 @@
 
   // Clicking the empty space around a window closes it, like the x button.
   // mousedown, not click, so a drag that starts inside does not close it.
-  [settingsModal, domainModal, labelModal, document.getElementById("shortcutModal")]
+  [settingsModal, domainModal, labelModal, document.getElementById("shortcutModal"),
+   document.getElementById("billingModal")]
     .filter(Boolean)
     .forEach((overlay) => {
       overlay.addEventListener("mousedown", (e) => {
