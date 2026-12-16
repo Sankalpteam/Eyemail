@@ -526,6 +526,10 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/></svg>
         <span>Custom domain</span>
       </button>
+      <button class="nav-item" id="openBillingBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6 15h4"/></svg>
+        <span>Billing</span>
+      </button>
       <button class="nav-item" id="openSettingsBtn">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.5-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4Z"/></svg>
         <span>Settings</span>
@@ -538,7 +542,7 @@
       <div class="storage-top"><span>Storage</span><b id="storageText">reading…</b></div>
       <div class="bar"><i id="storageBar"></i></div>
       <p class="storagenote" id="storageNote"></p>
-      <div class="plan"><span class="pill">FREE PLAN</span><span>1 GB included</span></div>
+      <div class="plan"><span class="pill" id="planPill">FREE PLAN</span><span id="planIncluded">1 GB included</span></div>
       <div class="pwr-rail">Powered by <b>Indo Workspace</b></div>
     </div>
 
@@ -728,6 +732,32 @@
 </div>
 
 <!-- domain modal -->
+
+<div class="modal hidden" id="billingModal">
+  <div class="modal-card">
+    <div class="mh">Billing<button id="closeBillingBtn" type="button">&times;</button></div>
+    <div class="modal-body">
+      <p>Your plan is on the account. Paying for a bigger one is a single payment, and the plan
+        changes the moment the payment is confirmed.</p>
+      <div class="setting" style="display:block">
+        <div style="margin-bottom:6px"><b>Now</b><span id="billingNow">reading…</span></div>
+      </div>
+      <div class="setting" style="display:block">
+        <div><b>Free</b><span>1 GB, 50 outside mails a day, 20 recipients a message</span></div>
+      </div>
+      <div class="setting" style="display:block">
+        <div><b>₹49 a month</b><span>2 GB, 150 outside mails a day, 30 recipients a message</span></div>
+        <button type="button" class="tb" id="buyBasic" style="margin-top:8px">Set up now</button>
+      </div>
+      <div class="setting" style="display:block">
+        <div><b>₹99 a month</b><span>5 GB, 500 outside mails a day, your own domain</span></div>
+        <button type="button" class="tb" id="buyBusiness" style="margin-top:8px">Set up now</button>
+      </div>
+      <p class="setnote" id="billingNote"></p>
+    </div>
+  </div>
+</div>
+
 <div class="modal hidden" id="domainModal">
   <div class="modal-card">
     <div class="mh">Connect a custom domain<button id="closeDomainBtn" type="button">&times;</button></div>
@@ -771,11 +801,6 @@
         <button type="button" class="setrow" data-open="storage">
           <span class="setrow-t"><b>Space used and free</b><i>Storage</i></span>
           <span class="setrow-s" id="rowSumStorage"></span>
-          <span class="setrow-a">&#8250;</span>
-        </button>
-        <button type="button" class="setrow" data-open="plans">
-          <span class="setrow-t"><b>Your plan, and paying for a bigger one</b><i>Plans</i></span>
-          <span class="setrow-s" id="rowSumPlans"></span>
           <span class="setrow-a">&#8250;</span>
         </button>
         <button type="button" class="setrow" data-open="connections">
@@ -916,27 +941,6 @@
             <p class="setnote"><span id="storagePlanNote">Storage</span>: <span id="storageLimitNote">1 GB</span> of mail. Deleting a mail frees its space; emptying Trash is what
             actually gives it back, and Trash is cleared automatically after 30 days.</p>
           </div>
-        </section>
-
-        <section class="setpane hidden" data-pane="plans">
-          <h3>Plans</h3>
-          <p class="setnote" style="margin-top:0">Your plan is on the account. Paying for a bigger one is a
-            single payment, and the plan changes the moment the payment is confirmed.</p>
-          <div class="setting" style="display:block">
-            <div style="margin-bottom:10px"><b>Now</b><span id="planNow">reading…</span></div>
-          </div>
-          <div class="setting" style="display:block">
-            <div><b>Free</b><span>1 GB, 50 outside mails a day, 20 recipients a message</span></div>
-          </div>
-          <div class="setting" style="display:block">
-            <div><b>₹49 a month</b><span>2 GB, 150 outside mails a day, 30 recipients a message</span></div>
-            <button type="button" class="tb" id="buyBasic" style="margin-top:8px">Set up now</button>
-          </div>
-          <div class="setting" style="display:block">
-            <div><b>₹99 a month</b><span>5 GB, 500 outside mails a day, your own domain</span></div>
-            <button type="button" class="tb" id="buyBusiness" style="margin-top:8px">Set up now</button>
-          </div>
-          <p class="setnote" id="planNote"></p>
         </section>
 
         <section class="setpane hidden" data-pane="connections">
@@ -1208,6 +1212,10 @@
         : planName === "business" ? "Business plan storage" : "Storage";
       const noteEl = document.getElementById("storagePlanNote");
       if (noteEl) noteEl.textContent = planWord;
+      const pillEl = document.getElementById("planPill");
+      if (pillEl) pillEl.textContent = planName === "basic" ? "₹49 PLAN" : planName === "business" ? "₹99 PLAN" : "FREE PLAN";
+      const incEl2 = document.getElementById("planIncluded");
+      if (incEl2) incEl2.textContent = sizeLabel(setLimit) + " included";
       const limitEl = document.getElementById("storageLimitNote");
       if (limitEl) limitEl.textContent = sizeLabel(setLimit);
       paintStorage();
@@ -1601,9 +1609,9 @@
 
   /* ---------- plans ---------- */
   async function loadPlans() {
-    const nowEl = document.getElementById("planNow");
-    const noteEl = document.getElementById("planNote");
-    const rowEl = document.getElementById("rowSumPlans");
+    const nowEl = document.getElementById("billingNow");
+    const noteEl = document.getElementById("billingNote");
+    const rowEl = document.getElementById("planPill");
     if (!nowEl) return;
     try {
       const res = await fetch(`${BACKEND_URL}/api/billing/status`, {
@@ -1614,16 +1622,18 @@
       const plan = String(data.plan || "free");
       const word = plan === "business" ? "₹99 plan" : plan === "basic" ? "₹49 plan" : "Free plan";
       nowEl.textContent = data.planEndsAt ? `${word}, until ${String(data.planEndsAt).slice(0, 10)}` : word;
-      if (rowEl) rowEl.textContent = word;
+      if (rowEl) rowEl.textContent = (plan === "free" ? "FREE PLAN" : plan === "basic" ? "₹49 PLAN" : "₹99 PLAN");
+      const incEl = document.getElementById("planIncluded");
+      if (incEl) incEl.textContent = plan === "business" ? "5 GB included" : plan === "basic" ? "2 GB included" : "1 GB included";
       if (noteEl && !data.configured) noteEl.textContent = "Payments are not switched on yet, so the buttons do nothing today.";
     } catch (err) {
       nowEl.textContent = "Could not read your plan";
-      if (rowEl) rowEl.textContent = "";
+      if (rowEl) rowEl.textContent = "FREE PLAN";
     }
   }
 
   async function startPayment(plan) {
-    const noteEl = document.getElementById("planNote");
+    const noteEl = document.getElementById("billingNote");
     try {
       const res = await fetch(`${BACKEND_URL}/api/billing/order`, {
         method: "POST",
@@ -2603,6 +2613,12 @@
       if (row.dataset.open === "plans") loadPlans();
     }));
 
+  document.getElementById("openBillingBtn").addEventListener("click", () => {
+    document.getElementById("billingModal").classList.remove("hidden");
+    loadPlans();
+  });
+  document.getElementById("closeBillingBtn").addEventListener("click", () =>
+    document.getElementById("billingModal").classList.add("hidden"));
   document.getElementById("buyBasic")?.addEventListener("click", () => startPayment("basic"));
   document.getElementById("buyBusiness")?.addEventListener("click", () => startPayment("business"));
   document.getElementById("setBackBtn").addEventListener("click", () => {
