@@ -1647,6 +1647,26 @@
 
 
 
+
+  /* ---------- business signup handover ---------- */
+  (function finishBusinessSignup() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("setup") !== "domain") return;
+    let domain = "";
+    try { domain = sessionStorage.getItem("eyemail_signup_domain") || ""; } catch (_) {}
+    setTimeout(async () => {
+      const modal = document.getElementById("domainModal");
+      if (!modal) return;
+      modal.classList.remove("hidden");
+      await loadDomains();
+      if (domain) {
+        const input = document.getElementById("domainInput");
+        if (input && !input.value) input.value = domain;
+      }
+      try { sessionStorage.removeItem("eyemail_signup_domain"); } catch (_) {}
+    }, 1200);
+  })();
+
   /* ---------- print ---------- */
   document.getElementById("printBtn")?.addEventListener("click", () => {
     // Nothing to print unless a mail is on screen. The panel itself says so.

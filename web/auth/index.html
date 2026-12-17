@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="application-name" content="Eyemail" />
+<meta name="robots" content="noindex" />
+<title>Create an account — Eyemail</title>
+<style>
+  :root{--bg:#eef1f4;--surface:#fff;--text:#101a2b;--text-2:#4a5a6a;--text-3:#8494a3;
+    --accent:#1857b8;--border:#e2e8ee}
+  @media (prefers-color-scheme: dark){:root{--bg:#0d141d;--surface:#131c26;--text:#eaf0f5;
+    --text-2:#a4b4c2;--text-3:#6f8290;--accent:#6fa8ff;--border:#22303d}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font:15px/1.6 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif}
+  .wrap{max-width:760px;margin:0 auto;padding:64px 22px 80px}
+  h1{font-size:25px;letter-spacing:-.02em;margin:0 0 6px}
+  .sub{color:var(--text-2);margin:0 0 26px;font-size:13.5px}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:640px){.cards{grid-template-columns:1fr}}
+  a.card{display:block;background:var(--surface);border:1px solid var(--border);border-radius:16px;
+    padding:20px;text-decoration:none;color:var(--text);transition:border-color .15s ease,transform .15s ease}
+  a.card:hover{border-color:var(--accent);transform:translateY(-1px)}
+  a.card b{display:block;font-size:15.5px;margin-bottom:4px}
+  a.card span{display:block;font-size:12.5px;color:var(--text-2);line-height:1.55}
+  a.card em{display:block;margin-top:12px;font-style:normal;font-size:11px;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--accent);font-weight:700}
+  .foot{margin-top:22px;font-size:12.5px;color:var(--text-3)}
+  .foot a{color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Create an account</h1>
+  <p class="sub">Two kinds of mailbox. Pick the one that fits, because the address, the plan and the domain all follow it.</p>
+
+  <div class="cards">
+    <a class="card" href="personal/">
+      <b>Personal</b>
+      <span>An address on eyemail.in for yourself. One gigabyte, no card, no plan to pick.</span>
+      <em>Free</em>
+    </a>
+    <a class="card" href="business/">
+      <b>Business</b>
+      <span>Your own domain, mail on it, and a plan. Set up once, at signup.</span>
+      <em>Paid</em>
+    </a>
+  </div>
+
+  <p class="foot">Already have a mailbox? <a href="../login.html">Sign in</a></p>
+</div>
+</body>
+</html>
