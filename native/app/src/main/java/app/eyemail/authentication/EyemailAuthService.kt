@@ -185,6 +185,7 @@ object EyemailAuthService {
         idToken: String,
         termsVersion: String,
         termsAcceptedAt: String,
+        accountType: String = "personal",
     ) {
         val body = JSONObject()
             .put("username", username)
@@ -193,6 +194,8 @@ object EyemailAuthService {
             // What was accepted, and when: the server keeps it with the profile.
             .put("terms_version", termsVersion)
             .put("terms_accepted_at", termsAcceptedAt)
+            // The kind of mailbox decides whether a plan and a domain exist at all.
+            .put("account_type", accountType)
         post("/api/auth/register-mailbox", body, idToken)
     }
 

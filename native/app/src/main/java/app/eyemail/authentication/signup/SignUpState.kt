@@ -2,6 +2,8 @@ package app.eyemail.authentication.signup
 
 /** The form, then the code. Both steps live in this one state. */
 data class SignUpState(
+    // "personal" or "business". Chosen on the first step, and it decides the rest.
+    val accountType: String = "personal",
     val name: String = "",
     val username: String = "",
     val recovery: String = "",

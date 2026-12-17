@@ -31,6 +31,11 @@ class SignUpViewModel : ViewModel() {
         _state.value = SignUpState()
     }
 
+    fun setAccountType(kind: String) {
+        val clean = if (kind == "business") "business" else "personal"
+        _state.update { it.copy(accountType = clean, error = "") }
+    }
+
     fun onName(value: String) = _state.update { it.copy(name = value, error = "") }
 
     fun onUsername(value: String) = _state.update {
@@ -120,6 +125,7 @@ class SignUpViewModel : ViewModel() {
                     termsAcceptedAt = current.termsAcceptedAt.ifBlank {
                         java.time.Instant.now().toString()
                     },
+                    accountType = current.accountType,
                 )
                 // A fresh sign in, so the session carries a refresh token. Without it the
                 // new account would stop working an hour later, with no way to renew.

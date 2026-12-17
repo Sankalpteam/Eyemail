@@ -1,6 +1,9 @@
 package app.eyemail.authentication.signup
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -115,6 +118,23 @@ fun SignUpScreen(
             Spacer(Modifier.height(24.dp))
 
             if (state.step == SignUpState.Step.Form) {
+                // Two kinds, chosen before anything else is typed.
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    KindChip("Personal", state.accountType == "personal") { viewModel.setAccountType("personal") }
+                    KindChip("Business", state.accountType == "business") { viewModel.setAccountType("business") }
+                }
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    if (state.accountType == "business") {
+                        "A business mailbox has its own domain and a plan. It is never free."
+                    } else {
+                        "A personal mailbox on eyemail.in. One gigabyte, no plan to pick."
+                    },
+                    fontSize = 11.sp,
+                    color = app.eyemail.Ey.Text3,
+                )
+                Spacer(Modifier.height(14.dp))
+
                 EyField(
                     label = "Full name",
                     value = state.name,
@@ -233,4 +253,19 @@ fun SignUpScreen(
             FooterCredit()
         }
     }
+}
+
+@Composable
+private fun KindChip(text: String, selected: Boolean, onClick: () -> Unit) {
+    Text(
+        text,
+        fontSize = 12.sp,
+        fontWeight = FontWeight.SemiBold,
+        color = if (selected) app.eyemail.Ey.Accent else app.eyemail.Ey.Text2,
+        modifier = Modifier
+            .clip(RoundedCornerShape(99.dp))
+            .background(if (selected) app.eyemail.Ey.AccentSoft else app.eyemail.Ey.Surface2)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+    )
 }
