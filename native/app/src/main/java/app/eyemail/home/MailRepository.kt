@@ -534,6 +534,24 @@ object MailRepository {
         }
     }
 
+    /** Every domain this account has added, with its records and its state. */
+    suspend fun domains(token: String): List<JSONObject> = withContext(Dispatchers.IO) {
+        val request = Request.Builder()
+            .url("${BuildConfig.BACKEND_URL}/api/domains")
+            .header("Authorization", "Bearer $token")
+            .get()
+            .build()
+        client.newCall(request).execute().use { response ->
+            val raw = response.body?.string().orEmpty()
+            if (!response.isSuccessful) {
+                if (response.code == 401) app.eyemail.authentication.SessionExpired.announce()
+                throw ApiError(readError(raw))
+            }
+            val rows = JSONObject(raw).optJSONArray("domains") ?: JSONArray()
+            (0 until rows.length()).mapNotNull { i -> rows.optJSONObject(i) }
+        }
+    }
+
     /** Give a domain back, so it can be added again by anyone, including its owner. */
     suspend fun removeDomain(token: String, domain: String) = withContext(Dispatchers.IO) {
         val body = JSONObject().put("domain", domain).toString().toRequestBody(JSON)

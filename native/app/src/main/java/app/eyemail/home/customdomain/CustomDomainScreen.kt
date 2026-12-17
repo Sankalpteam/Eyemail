@@ -49,7 +49,25 @@ fun CustomDomainScreen(modifier: Modifier = Modifier) {
     var status by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var verified by remember { mutableStateOf(false) }
+    var saved by remember { mutableStateOf<List<Triple<String, Boolean, List<Triple<String, String, String>>>>>(emptyList()) }
     val scope = rememberCoroutineScope()
+
+    fun loadSaved() {
+        scope.launch {
+            try {
+                val rows = app.eyemail.home.MailRepository.domains(SessionKeeper.validToken())
+                saved = rows.map { row ->
+                    val name = row.optString("domain", "")
+                    val ok = row.optBoolean("verified", false)
+                    Triple(name, ok, readRecords(row.optJSONArray("dnsRecords")))
+                }
+            } catch (e: Exception) {
+                saved = emptyList()
+            }
+        }
+    }
+
+    androidx.compose.runtime.LaunchedEffect(Unit) { loadSaved() }
 
     fun run(check: Boolean) {
         if (domain.isBlank() || busy) return
@@ -67,6 +85,7 @@ fun CustomDomainScreen(modifier: Modifier = Modifier) {
                     data.optJSONObject("domainInfo")?.optJSONArray("dnsRecords")
                 records = readRecords(list)
                 if (!check) {
+                    loadSaved()
                     status = "Add these records at your DNS provider, then press Check records."
                 } else {
                     verified = data.optBoolean("verified", false)
@@ -96,6 +115,32 @@ fun CustomDomainScreen(modifier: Modifier = Modifier) {
             color = Ey.Text2,
         )
         Spacer(Modifier.height(12.dp))
+
+        if (saved.isNotEmpty()) {
+            saved.forEach { (name, ok, savedRecords) ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 6.dp)
+                        .background(Ey.Surface2, RoundedCornerShape(10.dp))
+                        .clickable {
+                            domain = name
+                            records = savedRecords
+                            verified = ok
+                            status = if (ok) "$name is verified." else "$name is waiting for its records."
+                        }
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                ) {
+                    Text(name, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = Ey.Text)
+                    Text(
+                        if (ok) "verified" else "waiting for DNS",
+                        fontSize = 10.5.sp,
+                        color = if (ok) Ey.Accent else Ey.Text3,
+                    )
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+        }
 
         OutlinedTextField(
             value = domain,

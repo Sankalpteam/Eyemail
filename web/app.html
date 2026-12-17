@@ -789,7 +789,12 @@
         <input id="domainInput" type="text" required placeholder="yourdomain.in" style="text-transform:lowercase" />
         <button type="submit">Get DNS</button>
       </form>
+      <div id="domainListWrap">
+        <div class="setnote" id="domainListEmpty" style="display:none">No domain on this account yet.</div>
+        <div id="domainList"></div>
+      </div>
       <div class="dnsbox hidden" id="dnsResultBox"></div>
+
     </div>
   </div>
 </div>
@@ -1641,32 +1646,6 @@
 
 
 
-
-  // Removing a domain gives it back, so it can be added again by anyone, including its owner.
-  document.getElementById("domainRemoveBtn")?.addEventListener("click", async () => {
-    const name = document.getElementById("domainInput").value.trim().toLowerCase();
-    if (!name) { toast("Type the domain you want to remove"); return; }
-    if (!window.confirm(`Remove ${name} from this account? Mail to it will stop arriving.`)) return;
-    const btn = document.getElementById("domainRemoveBtn");
-    btn.disabled = true;
-    try {
-      const token = await currentUser.getIdToken();
-      const res = await fetch(`${BACKEND_URL}/api/domains/remove`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ domain: name }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || `Could not remove the domain (HTTP ${res.status}).`);
-      toast(`${name} removed`);
-      document.getElementById("domainInput").value = "";
-      document.getElementById("dnsResultBox").innerHTML = "";
-    } catch (err) {
-      toast(err.message);
-    } finally {
-      btn.disabled = false;
-    }
-  });
 
   /* ---------- print ---------- */
   document.getElementById("printBtn")?.addEventListener("click", () => {
@@ -2647,9 +2626,87 @@
 
   document.getElementById("addAddressBtn")?.addEventListener("click", addAddress);
 
+
+  /* The domains already saved on this account. Without this the window opened empty every
+     time, so a domain added yesterday looked as if it had never been added. */
+  async function loadDomains() {
+    const list = document.getElementById("domainList");
+    const empty = document.getElementById("domainListEmpty");
+    if (!list) return;
+    list.innerHTML = `<div class="setnote">Reading your domains...</div>`;
+    try {
+      const token = await currentUser.getIdToken();
+      const res = await fetch(`${BACKEND_URL}/api/domains`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json().catch(() => ({}));
+      const rows = data.domains || [];
+      window.__domains = rows;
+      empty.style.display = rows.length ? "none" : "block";
+      list.innerHTML = rows.map((d) => `
+        <div class="dnsrow" style="align-items:center">
+          <b>${escapeHtml(d.domain)}</b>
+          <span class="setnote" style="margin:0;color:${d.verified ? "var(--accent)" : "var(--text-3)"}">
+            ${d.verified ? "verified" : "waiting for DNS"}
+          </span>
+          <span style="display:flex;gap:6px;margin-left:auto">
+            <button type="button" class="tb" data-show="${escapeHtml(d.domain)}">Records</button>
+            <button type="button" class="tb danger" data-del="${escapeHtml(d.domain)}">Remove</button>
+          </span>
+        </div>`).join("");
+      list.querySelectorAll("[data-show]").forEach((btn) => {
+        btn.addEventListener("click", () => showRecords(btn.getAttribute("data-show")));
+      });
+      list.querySelectorAll("[data-del]").forEach((btn) => {
+        btn.addEventListener("click", () => removeDomain(btn.getAttribute("data-del")));
+      });
+    } catch (err) {
+      list.innerHTML = `<div class="alert">${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  /** One domain's records, with the check beside them. */
+  function showRecords(domain) {
+    const box = document.getElementById("dnsResultBox");
+    const data = (window.__domains || []).find((d) => d.domain === domain);
+    box.classList.remove("hidden");
+    window.__domainToCheck = domain;
+    const records = (data && data.dnsRecords) || [];
+    box.innerHTML = records.map((r) =>
+      `<div class="dnsrow"><b>${escapeHtml(r.type)}</b> ${escapeHtml(r.host)}<code>${escapeHtml(r.value)}</code>
+         <span class="setnote" style="margin:0">${r.status === "found" ? "found" : "waiting"}</span></div>`).join("")
+      + `<div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+           <button type="button" class="tb" id="domainCheckBtn">Check records</button>
+           <span id="domainCheckState" style="font-size:11.5px;color:var(--text-3)"></span>
+         </div>`;
+    document.getElementById("domainCheckBtn").addEventListener("click", () => checkDomain());
+  }
+
+  async function removeDomain(domain) {
+    if (!window.confirm(`Remove ${domain} from this account? Mail to it stops arriving.`)) return;
+    try {
+      const token = await currentUser.getIdToken();
+      const res = await fetch(`${BACKEND_URL}/api/domains/remove`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ domain }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || `Could not remove it (HTTP ${res.status}).`);
+      document.getElementById("dnsResultBox").classList.add("hidden");
+      toast(`${domain} removed`);
+      await loadDomains();
+    } catch (err) {
+      toast(err.message);
+    }
+  }
+
   /* ---------- domain ---------- */
   const domainModal = document.getElementById("domainModal");
-  document.getElementById("openDomainBtn").addEventListener("click", () => domainModal.classList.remove("hidden"));
+  document.getElementById("openDomainBtn").addEventListener("click", () => {
+    domainModal.classList.remove("hidden");
+    loadDomains();
+  });
   document.getElementById("closeDomainBtn").addEventListener("click", () => domainModal.classList.add("hidden"));
 
   document.getElementById("domainForm").addEventListener("submit", async (e) => {
@@ -2672,11 +2729,12 @@
         // looks the records up for real and says which one is still missing.
         + `<div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
              <button type="button" class="tb" id="domainCheckBtn">Check records</button>
-             <button type="button" class="tb danger" id="domainRemoveBtn">Remove domain</button>
              <span id="domainCheckState" style="font-size:11.5px;color:var(--text-3)"></span>
            </div>`;
       document.getElementById("domainCheckBtn").addEventListener("click", () => checkDomain());
       window.__domainToCheck = document.getElementById("domainInput").value.trim();
+      document.getElementById("domainInput").value = "";
+      await loadDomains();
     } catch (err) {
       box.innerHTML = `<div class="alert">${escapeHtml(err.message)}</div>`;
     }
