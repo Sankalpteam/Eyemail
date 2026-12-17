@@ -329,6 +329,7 @@ object MailRepository {
         body: String,
         cc: List<String> = emptyList(),
         bcc: List<String> = emptyList(),
+        fromAddress: String = "",
     ): Unit =
         withContext(Dispatchers.IO) {
             val payload = JSONObject()
@@ -337,6 +338,7 @@ object MailRepository {
                 .put("body", body)
                 .put("cc", org.json.JSONArray(cc))
                 .put("bcc", org.json.JSONArray(bcc))
+                .put("fromAddress", fromAddress)
             val request = Request.Builder()
                 .url("${BuildConfig.BACKEND_URL}/api/send-email")
                 .header("Authorization", "Bearer $token")
@@ -473,6 +475,62 @@ object MailRepository {
                 throw ApiError(readError(raw))
             }
             JSONObject(raw).optJSONObject("profile") ?: JSONObject()
+        }
+    }
+
+    /** Every address this account can send from and receive on. */
+    suspend fun addresses(token: String): List<Pair<String, String>> = withContext(Dispatchers.IO) {
+        val request = Request.Builder()
+            .url("${BuildConfig.BACKEND_URL}/api/addresses")
+            .header("Authorization", "Bearer $token")
+            .get()
+            .build()
+        client.newCall(request).execute().use { response ->
+            val raw = response.body?.string().orEmpty()
+            if (!response.isSuccessful) {
+                if (response.code == 401) app.eyemail.authentication.SessionExpired.announce()
+                throw ApiError(readError(raw))
+            }
+            val rows = JSONObject(raw).optJSONArray("addresses") ?: JSONArray()
+            (0 until rows.length()).mapNotNull { i ->
+                val o = rows.optJSONObject(i) ?: return@mapNotNull null
+                val address = o.optString("address", "")
+                if (address.isBlank()) null else address to o.optString("kind", "mailbox")
+            }
+        }
+    }
+
+    /** Add an address on a verified domain, or an alias on ours. */
+    suspend fun addAddress(token: String, address: String) = withContext(Dispatchers.IO) {
+        val body = JSONObject().put("address", address).toString().toRequestBody(JSON)
+        val request = Request.Builder()
+            .url("${BuildConfig.BACKEND_URL}/api/addresses/add")
+            .header("Authorization", "Bearer $token")
+            .post(body)
+            .build()
+        client.newCall(request).execute().use { response ->
+            val raw = response.body?.string().orEmpty()
+            if (!response.isSuccessful) {
+                if (response.code == 401) app.eyemail.authentication.SessionExpired.announce()
+                throw ApiError(readError(raw))
+            }
+        }
+    }
+
+    /** Give one address back. */
+    suspend fun removeAddress(token: String, address: String) = withContext(Dispatchers.IO) {
+        val body = JSONObject().put("address", address).toString().toRequestBody(JSON)
+        val request = Request.Builder()
+            .url("${BuildConfig.BACKEND_URL}/api/addresses/remove")
+            .header("Authorization", "Bearer $token")
+            .post(body)
+            .build()
+        client.newCall(request).execute().use { response ->
+            val raw = response.body?.string().orEmpty()
+            if (!response.isSuccessful) {
+                if (response.code == 401) app.eyemail.authentication.SessionExpired.announce()
+                throw ApiError(readError(raw))
+            }
         }
     }
 

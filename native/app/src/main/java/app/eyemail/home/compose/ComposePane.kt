@@ -41,11 +41,12 @@ fun ComposePane(
     initialBody: String = "",
     initialCc: List<String> = emptyList(),
     initialBcc: List<String> = emptyList(),
-    onSend: (to: String, subject: String, body: String, cc: List<String>, bcc: List<String>) -> Unit,
+    onSend: (to: String, subject: String, body: String, cc: List<String>, bcc: List<String>, fromAddress: String) -> Unit,
     onCancel: () -> Unit,
     error: String = "",
     busy: Boolean = false,
     contacts: List<Pair<String, String>> = emptyList(),
+    addresses: List<Pair<String, String>> = emptyList(),
     modifier: Modifier = Modifier,
 ) {
     val undoSeconds = SettingsStore.undoSeconds()
@@ -65,6 +66,7 @@ fun ComposePane(
     var to by remember { mutableStateOf(kept?.to ?: initialTo) }
     var cc by remember { mutableStateOf(kept?.cc ?: initialCc.joinToString(", ")) }
     var bcc by remember { mutableStateOf(kept?.bcc ?: initialBcc.joinToString(", ")) }
+    var fromAddress by remember { mutableStateOf(addresses.firstOrNull()?.first ?: "") }
     var subject by remember { mutableStateOf(kept?.subject ?: initialSubject) }
     // The signature is added when the mail is sent, never into the box. Putting it in
     // the box made an empty mail look written, so Send was enabled with nothing to say.
@@ -92,6 +94,7 @@ fun ComposePane(
             withSignature(body),
             cc.split(",", ";").map { it.trim() }.filter { it.contains("@") },
             bcc.split(",", ";").map { it.trim() }.filter { it.contains("@") },
+            fromAddress,
         )
     }
 
@@ -105,6 +108,24 @@ fun ComposePane(
     ) {
         Text("New mail", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Ey.Text)
         Spacer(Modifier.height(14.dp))
+
+        if (addresses.size > 1) {
+            var chosenFrom by remember { mutableStateOf(addresses.first().first) }
+            androidx.compose.foundation.layout.Row(
+                modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp),
+            ) {
+                addresses.take(3).forEach { (address, _) ->
+                    app.eyemail.settings.SmallButton(
+                        text = address,
+                        onClick = { chosenFrom = address },
+                        enabled = chosenFrom != address,
+                    )
+                }
+            }
+            // Kept where the send can read it.
+            fromAddress = chosenFrom
+        }
 
         ComposeField("To", to, { to = it }, "name@example.com", KeyboardType.Email, ImeAction.Next)
         // What the account already knows, offered as you type a name.
@@ -179,6 +200,7 @@ fun ComposePane(
                             withSignature(body),
                             cc.split(",", ";").map { it.trim() }.filter { it.contains("@") },
                             bcc.split(",", ";").map { it.trim() }.filter { it.contains("@") },
+                            fromAddress,
                         )
                     } else {
                         waiting = undoSeconds

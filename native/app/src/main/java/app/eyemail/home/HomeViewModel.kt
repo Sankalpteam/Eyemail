@@ -27,6 +27,7 @@ class HomeViewModel : ViewModel() {
         ensureAccount()
         // The saved addresses are needed the first time someone writes, not only after a send.
         loadContacts()
+        loadAddresses()
     }
 
     /**
@@ -347,6 +348,18 @@ class HomeViewModel : ViewModel() {
         }
     }
 
+    /** Every address this account owns, read with the mailbox. */
+    fun loadAddresses() {
+        viewModelScope.launch {
+            try {
+                val rows = MailRepository.addresses(token())
+                _state.update { it.copy(addresses = rows) }
+            } catch (e: Exception) {
+                // A list that cannot be read is no list; writing still works as the main one.
+            }
+        }
+    }
+
     fun open(mail: Mail) {
         // The copy is what the reader draws, so a refresh cannot pull it out from under
         // the person while they are reading.
@@ -418,6 +431,7 @@ class HomeViewModel : ViewModel() {
         body: String,
         cc: List<String> = emptyList(),
         bcc: List<String> = emptyList(),
+        fromAddress: String = "",
         onDone: (String?) -> Unit,
     ) {
         // The button is disabled while sending, but the guard belongs here too: a double
@@ -429,7 +443,7 @@ class HomeViewModel : ViewModel() {
         sending = true
         viewModelScope.launch {
             try {
-                MailRepository.send(token(), to, subject, body, cc, bcc)
+                MailRepository.send(token(), to, subject, body, cc, bcc, fromAddress)
                 (listOf(to) + cc).map { it.trim() }.filter { it.contains("@") }.forEach { addr ->
                     try { MailRepository.saveContact(token(), addr) } catch (_: Exception) {}
                 }

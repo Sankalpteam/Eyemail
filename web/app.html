@@ -484,6 +484,9 @@
     .prose{color:#000 !important}
     a{color:#000 !important;text-decoration:underline}
   }
+
+  .compose-select{width:100%;padding:9px 10px;border:1px solid var(--border-strong);
+    border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -719,6 +722,9 @@
   </div>
   <form id="composeForm">
     <div class="cfld"><span class="lbl">To</span>
+      <label class="fl">From</label>
+      <select id="composeFrom" class="compose-select"></select>
+      <label class="fl">To</label>
       <input id="composeTo" type="email" required placeholder="name@gmail.com or user@eyemail.in" list="contactList" />
       <datalist id="contactList"></datalist>
     </div>
@@ -875,6 +881,16 @@
             </div>
             <p class="setnote" id="recoveryStatus"></p>
           </div>
+          <div class="setting" style="flex-direction:column;align-items:stretch;gap:8px">
+            <div><b>Your addresses</b><span>Any address here can receive, and can be chosen as the sender when you write</span></div>
+            <div id="addressList" style="display:flex;flex-direction:column;gap:6px"></div>
+            <div class="field-row">
+              <input id="newAddressInput" type="email" placeholder="sales@yourdomain.in" />
+              <button type="button" class="tb" id="addAddressBtn">Add address</button>
+            </div>
+            <p class="setnote" id="addressStatus"></p>
+          </div>
+
           <div class="setting">
             <div><b>Password</b><span>We mail you a reset link, we never show or store your password</span></div>
             <button type="button" class="tb" id="changePasswordBtn">Send reset link</button>
@@ -1273,6 +1289,7 @@
     document.getElementById("userInitials").textContent = initials(prefs.displayName || user.displayName || user.email);
     loadProfile(user);
     loadContacts();
+    loadAddresses();
 
     startMailStream(user);
 
@@ -2370,6 +2387,12 @@
     return String(raw || "").split(/[,;\s]+/).map((x) => x.trim().toLowerCase()).filter(Boolean);
   }
 
+  /** The address chosen in the composer, or empty so the server decides. */
+  function fromAddress() {
+    const select = document.getElementById("composeFrom");
+    return select && select.value ? select.value : "";
+  }
+
   async function sendMail(to, subject, body, cc = [], bcc = []) {
     // Only refuse on a figure we have actually read. A stale number must not stop a person
     // who just emptied Trash in another tab; the server checks again and answers 507.
@@ -2380,7 +2403,7 @@
     const res = await fetch(`${BACKEND_URL}/api/send-email`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
-      body: JSON.stringify({ to, subject, body, cc, bcc })
+      body: JSON.stringify({ to, subject, body, cc, bcc, fromAddress: fromAddress() })
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
@@ -2527,6 +2550,102 @@
     const m = allEmails.find((x) => x.id === selectedEmailId);
     if (m) renderLabelPicker(m); else document.getElementById("labelPicker").innerHTML = "";
   });
+
+
+  /* ---------- addresses ---------- */
+  let myAddresses = [];
+
+  async function loadAddresses() {
+    if (!currentUser) return;
+    try {
+      const token = await currentUser.getIdToken();
+      const res = await fetch(`${BACKEND_URL}/api/addresses`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json().catch(() => ({}));
+      myAddresses = data.addresses || [];
+    } catch (_) {
+      myAddresses = [];
+    }
+    renderAddresses();
+    renderFromChoices();
+  }
+
+  function renderAddresses() {
+    const box = document.getElementById("addressList");
+    if (!box) return;
+    if (!myAddresses.length) {
+      box.innerHTML = `<span class="setnote">No addresses yet.</span>`;
+      return;
+    }
+    box.innerHTML = myAddresses.map((a) => `
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="mono" style="font-size:11.5px;flex:1">${escapeHtml(a.address)}</span>
+        <span class="setnote" style="margin:0">${a.kind === "mailbox" ? "sign in" : "alias"}</span>
+        ${a.kind === "mailbox" ? "" : `<button type="button" class="tb" data-remove-address="${escapeHtml(a.address)}">Remove</button>`}
+      </div>`).join("");
+    box.querySelectorAll("[data-remove-address]").forEach((btn) => {
+      btn.addEventListener("click", () => removeAddress(btn.getAttribute("data-remove-address")));
+    });
+  }
+
+  /** The From menu in the composer: only addresses this account owns. */
+  function renderFromChoices() {
+    const select = document.getElementById("composeFrom");
+    if (!select) return;
+    const chosen = select.value;
+    select.innerHTML = myAddresses
+      .map((a) => `<option value="${escapeHtml(a.address)}">${escapeHtml(a.address)}</option>`)
+      .join("");
+    if (chosen && myAddresses.some((a) => a.address === chosen)) select.value = chosen;
+  }
+
+  async function addAddress() {
+    const input = document.getElementById("newAddressInput");
+    const status = document.getElementById("addressStatus");
+    const address = input.value.trim().toLowerCase();
+    if (!address.includes("@")) { status.textContent = "Type a complete address."; return; }
+    const btn = document.getElementById("addAddressBtn");
+    btn.disabled = true;
+    status.textContent = "";
+    try {
+      const token = await currentUser.getIdToken();
+      const res = await fetch(`${BACKEND_URL}/api/addresses/add`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ address }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || `Could not add it (HTTP ${res.status}).`);
+      input.value = "";
+      status.textContent = `${address} added`;
+      await loadAddresses();
+    } catch (err) {
+      status.textContent = err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function removeAddress(address) {
+    const status = document.getElementById("addressStatus");
+    try {
+      const token = await currentUser.getIdToken();
+      const res = await fetch(`${BACKEND_URL}/api/addresses/remove`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ address }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || `Could not remove it (HTTP ${res.status}).`);
+      status.textContent = `${address} removed`;
+      await loadAddresses();
+    } catch (err) {
+      status.textContent = err.message;
+    }
+  }
+
+  document.getElementById("addAddressBtn")?.addEventListener("click", addAddress);
 
   /* ---------- domain ---------- */
   const domainModal = document.getElementById("domainModal");

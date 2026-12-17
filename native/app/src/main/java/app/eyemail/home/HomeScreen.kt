@@ -241,6 +241,7 @@ fun HomeScreen(
             initialBody = composeBody,
             initialCc = composeCc,
             contacts = state.contacts,
+            addresses = state.addresses,
             busy = composeBusy,
             error = composeError,
             onCancel = {
@@ -253,10 +254,10 @@ fun HomeScreen(
                 composeBody = ""
                 composeCc = emptyList()
             },
-            onSend = { to, subject, body, cc, bcc ->
+            onSend = { to, subject, body, cc, bcc, fromAddress ->
                 composeBusy = true
                 composeError = ""
-                viewModel.send(to, subject, body, cc, bcc) { error ->
+                viewModel.send(to, subject, body, cc, bcc, fromAddress) { error ->
                     composeBusy = false
                     if (error == null) {
                         if (composeDraftId.isNotBlank()) {
