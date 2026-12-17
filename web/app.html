@@ -1624,6 +1624,33 @@
 
 
 
+
+  // Removing a domain gives it back, so it can be added again by anyone, including its owner.
+  document.getElementById("domainRemoveBtn")?.addEventListener("click", async () => {
+    const name = document.getElementById("domainInput").value.trim().toLowerCase();
+    if (!name) { toast("Type the domain you want to remove"); return; }
+    if (!window.confirm(`Remove ${name} from this account? Mail to it will stop arriving.`)) return;
+    const btn = document.getElementById("domainRemoveBtn");
+    btn.disabled = true;
+    try {
+      const token = await currentUser.getIdToken();
+      const res = await fetch(`${BACKEND_URL}/api/domains/remove`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ domain: name }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || `Could not remove the domain (HTTP ${res.status}).`);
+      toast(`${name} removed`);
+      document.getElementById("domainInput").value = "";
+      document.getElementById("dnsResultBox").innerHTML = "";
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
   /* ---------- print ---------- */
   document.getElementById("printBtn")?.addEventListener("click", () => {
     // Nothing to print unless a mail is on screen. The panel itself says so.
@@ -2526,6 +2553,7 @@
         // looks the records up for real and says which one is still missing.
         + `<div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
              <button type="button" class="tb" id="domainCheckBtn">Check records</button>
+             <button type="button" class="tb danger" id="domainRemoveBtn">Remove domain</button>
              <span id="domainCheckState" style="font-size:11.5px;color:var(--text-3)"></span>
            </div>`;
       document.getElementById("domainCheckBtn").addEventListener("click", () => checkDomain());

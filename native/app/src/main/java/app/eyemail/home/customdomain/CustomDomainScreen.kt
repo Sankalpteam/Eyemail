@@ -111,6 +111,27 @@ fun CustomDomainScreen(modifier: Modifier = Modifier) {
             Action("Get records", enabled = !busy) { run(false) }
             androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp))
             Action("Check records", enabled = !busy && records.isNotEmpty()) { run(true) }
+            androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp))
+            Action("Remove", enabled = !busy && domain.isNotBlank()) {
+                scope.launch {
+                    busy = true
+                    status = ""
+                    try {
+                        app.eyemail.home.MailRepository.removeDomain(
+                            app.eyemail.authentication.SessionKeeper.validToken(),
+                            domain.trim().lowercase(),
+                        )
+                        records = emptyList()
+                        verified = false
+                        status = "${'$'}{domain.trim().lowercase()} removed. Mail to it stops arriving."
+                        domain = ""
+                    } catch (e: Exception) {
+                        status = e.message ?: "Could not remove the domain."
+                    } finally {
+                        busy = false
+                    }
+                }
+            }
         }
 
         if (status.isNotBlank()) {

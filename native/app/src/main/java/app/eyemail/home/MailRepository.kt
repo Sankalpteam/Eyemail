@@ -476,6 +476,23 @@ object MailRepository {
         }
     }
 
+    /** Give a domain back, so it can be added again by anyone, including its owner. */
+    suspend fun removeDomain(token: String, domain: String) = withContext(Dispatchers.IO) {
+        val body = JSONObject().put("domain", domain).toString().toRequestBody(JSON)
+        val request = Request.Builder()
+            .url("${BuildConfig.BACKEND_URL}/api/domains/remove")
+            .header("Authorization", "Bearer $token")
+            .post(body)
+            .build()
+        client.newCall(request).execute().use { response ->
+            val raw = response.body?.string().orEmpty()
+            if (!response.isSuccessful) {
+                if (response.code == 401) app.eyemail.authentication.SessionExpired.announce()
+                throw ApiError(readError(raw))
+            }
+        }
+    }
+
     /** Ask the server for the DNS records of a domain, or to check them for real. */
     suspend fun domain(token: String, domain: String, check: Boolean = false): JSONObject =
         withContext(Dispatchers.IO) {
