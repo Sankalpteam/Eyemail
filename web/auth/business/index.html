@@ -198,24 +198,24 @@
           <input id="fullName" type="text" required placeholder="Your full name" autocomplete="name" />
         </div>
         <div class="field">
-          <label for="username">Your name at your domain</label>
+          <label for="companyDomain">Your domain</label>
+          <input id="companyDomain" type="text" required placeholder="yourcompany.in"
+                 autocapitalize="none" autocorrect="off" spellcheck="false"
+                 style="text-transform:lowercase" />
+          <p class="hint">The domain you already own, for example yourcompany.in.</p>
+        </div>
+        <div class="field">
+          <label for="username">Your address on it</label>
           <div class="domain">
-            <input id="username" type="text" required minlength="3" maxlength="30" pattern="[A-Za-z0-9._]{3,30}" title="3 to 30 letters, numbers, dots or underscores" placeholder="yourname" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="text-transform:lowercase" />
+            <input id="username" type="text" required minlength="3" maxlength="30" pattern="[A-Za-z0-9._]{3,30}" title="3 to 30 letters, numbers, dots or underscores" placeholder="sales" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="text-transform:lowercase" />
             <span id="addressDomain">@yourcompany.in</span>
           </div>
-          <p id="usernameHint" class="hint">3-30 characters: letters, numbers, dots, underscores.</p>
+          <p id="usernameHint" class="hint">The part before the @. 3 to 30 letters, numbers, dots or underscores.</p>
         </div>
         <div class="field">
           <label for="recoveryEmail">Recovery email</label>
           <input id="recoveryEmail" type="email" required placeholder="you@gmail.com" autocomplete="email" />
           <p class="hint">The code at signup goes here, and password resets later.</p>
-        </div>
-        <div class="field">
-          <label for="companyDomain">Your domain</label>
-          <input id="companyDomain" type="text" required placeholder="yourcompany.in"
-                 autocapitalize="none" autocorrect="off" spellcheck="false"
-                 style="text-transform:lowercase" />
-          <p class="hint">A domain you already own. The records to add appear right after this.</p>
         </div>
         <div class="field">
           <label>Plan</label>
