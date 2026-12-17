@@ -40,7 +40,8 @@ fun ComposePane(
     initialSubject: String = "",
     initialBody: String = "",
     initialCc: List<String> = emptyList(),
-    onSend: (to: String, subject: String, body: String, cc: List<String>) -> Unit,
+    initialBcc: List<String> = emptyList(),
+    onSend: (to: String, subject: String, body: String, cc: List<String>, bcc: List<String>) -> Unit,
     onCancel: () -> Unit,
     error: String = "",
     busy: Boolean = false,
@@ -63,6 +64,7 @@ fun ComposePane(
 
     var to by remember { mutableStateOf(kept?.to ?: initialTo) }
     var cc by remember { mutableStateOf(kept?.cc ?: initialCc.joinToString(", ")) }
+    var bcc by remember { mutableStateOf(kept?.bcc ?: initialBcc.joinToString(", ")) }
     var subject by remember { mutableStateOf(kept?.subject ?: initialSubject) }
     // The signature is added when the mail is sent, never into the box. Putting it in
     // the box made an empty mail look written, so Send was enabled with nothing to say.
@@ -76,7 +78,7 @@ fun ComposePane(
     LaunchedEffect(to, cc, subject, body, waiting) {
         if (waiting > 0) return@LaunchedEffect
         kotlinx.coroutines.delay(800)
-        ComposeDraftStore.save(context, ComposeDraftStore.Draft(to, cc, subject, body))
+        ComposeDraftStore.save(context, ComposeDraftStore.Draft(to, cc, bcc, subject, body))
     }
 
     LaunchedEffect(waiting) {
@@ -89,6 +91,7 @@ fun ComposePane(
             subject.trim(),
             withSignature(body),
             cc.split(",", ";").map { it.trim() }.filter { it.contains("@") },
+            bcc.split(",", ";").map { it.trim() }.filter { it.contains("@") },
         )
     }
 
@@ -126,6 +129,8 @@ fun ComposePane(
         }
         Spacer(Modifier.height(10.dp))
         ComposeField("Cc", cc, { cc = it }, "comma separated, optional", KeyboardType.Email, ImeAction.Next)
+        Spacer(Modifier.height(10.dp))
+        ComposeField("Bcc", bcc, { bcc = it }, "comma separated, optional", KeyboardType.Email, ImeAction.Next)
         Spacer(Modifier.height(10.dp))
         ComposeField("Subject", subject, { subject = it }, "Subject", KeyboardType.Text, ImeAction.Next)
         Spacer(Modifier.height(10.dp))
@@ -173,6 +178,7 @@ fun ComposePane(
                             subject.trim(),
                             withSignature(body),
                             cc.split(",", ";").map { it.trim() }.filter { it.contains("@") },
+                            bcc.split(",", ";").map { it.trim() }.filter { it.contains("@") },
                         )
                     } else {
                         waiting = undoSeconds

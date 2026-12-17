@@ -253,10 +253,10 @@ fun HomeScreen(
                 composeBody = ""
                 composeCc = emptyList()
             },
-            onSend = { to, subject, body, cc ->
+            onSend = { to, subject, body, cc, bcc ->
                 composeBusy = true
                 composeError = ""
-                viewModel.send(to, subject, body, cc) { error ->
+                viewModel.send(to, subject, body, cc, bcc) { error ->
                     composeBusy = false
                     if (error == null) {
                         if (composeDraftId.isNotBlank()) {

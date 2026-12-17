@@ -16,10 +16,12 @@ object ComposeDraftStore {
     private const val KEY_CC = "cc"
     private const val KEY_SUBJECT = "subject"
     private const val KEY_BODY = "body"
+    private const val KEY_BCC = "bcc"
 
     data class Draft(
         val to: String,
         val cc: String,
+        val bcc: String = "",
         val subject: String,
         val body: String,
     ) {
@@ -35,6 +37,7 @@ object ComposeDraftStore {
         val draft = Draft(
             to = p.getString(KEY_TO, "").orEmpty(),
             cc = p.getString(KEY_CC, "").orEmpty(),
+            bcc = p.getString(KEY_BCC, "").orEmpty(),
             subject = p.getString(KEY_SUBJECT, "").orEmpty(),
             body = p.getString(KEY_BODY, "").orEmpty(),
         )
@@ -52,6 +55,7 @@ object ComposeDraftStore {
         prefs(context).edit()
             .putString(KEY_TO, draft.to)
             .putString(KEY_CC, draft.cc)
+            .putString(KEY_BCC, draft.bcc)
             .putString(KEY_SUBJECT, draft.subject)
             .putString(KEY_BODY, draft.body)
             .commit()

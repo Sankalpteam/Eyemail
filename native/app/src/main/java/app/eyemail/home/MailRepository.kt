@@ -328,6 +328,7 @@ object MailRepository {
         subject: String,
         body: String,
         cc: List<String> = emptyList(),
+        bcc: List<String> = emptyList(),
     ): Unit =
         withContext(Dispatchers.IO) {
             val payload = JSONObject()
@@ -335,6 +336,7 @@ object MailRepository {
                 .put("subject", subject)
                 .put("body", body)
                 .put("cc", org.json.JSONArray(cc))
+                .put("bcc", org.json.JSONArray(bcc))
             val request = Request.Builder()
                 .url("${BuildConfig.BACKEND_URL}/api/send-email")
                 .header("Authorization", "Bearer $token")
