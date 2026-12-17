@@ -98,6 +98,12 @@ private val WORKSPACE_ROWS = listOf(
     Row("settings", "Settings", Icons.Filled.Settings),
 )
 
+/** What this mailbox may see in the menu. A domain belongs to a business account only. */
+private fun workspaceRows(state: HomeState): List<Row> {
+    val business = state.accountType.equals("business", ignoreCase = true)
+    return WORKSPACE_ROWS.filter { row -> if (row.key == "domain") business else true }
+}
+
 /**
  * The mailbox. The menu is the web's left panel, opened by the three lines in the
  * corner, because a phone has no room for a rail. Every row is the same row.
@@ -789,7 +795,7 @@ private fun MenuPanel(
             color = Ey.Text3,
             modifier = Modifier.padding(start = 10.dp, top = 14.dp, bottom = 8.dp),
         )
-        WORKSPACE_ROWS.forEach { row ->
+        workspaceRows(state).forEach { row ->
             MenuRow(
                 label = row.label,
                 icon = row.icon,

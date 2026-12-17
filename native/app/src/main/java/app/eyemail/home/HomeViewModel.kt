@@ -118,6 +118,7 @@ class HomeViewModel : ViewModel() {
                 val profile = MailRepository.profile(token())
                 _state.update {
                     it.copy(
+                        accountType = profile.optString("accountType", "personal"),
                         storageUsed = profile.optLong("storageUsedBytes", 0),
                         storageLimit = profile.optLong("storageLimitBytes", 1L shl 30),
                         mailboxMissing = false,

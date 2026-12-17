@@ -176,7 +176,7 @@ fun SettingsScreen(
                         .padding(horizontal = 12.dp)
                         .background(Ey.Surface, RoundedCornerShape(14.dp)),
                 ) {
-                    SettingsState.Section.entries.forEachIndexed { index, section ->
+                    visibleSections(state).forEachIndexed { index, section ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -214,7 +214,7 @@ fun SettingsScreen(
                                 modifier = Modifier.size(18.dp),
                             )
                         }
-                        if (index != SettingsState.Section.entries.lastIndex) {
+                        if (index != visibleSections(state).lastIndex) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -333,6 +333,15 @@ fun SettingsScreen(
         }
     }
 
+    }
+}
+
+
+/** What this mailbox may see. Billing belongs to a business account and to nothing else. */
+private fun visibleSections(state: SettingsState): List<SettingsState.Section> {
+    val business = state.accountType.equals("business", ignoreCase = true)
+    return SettingsState.Section.entries.filter { section ->
+        if (section == SettingsState.Section.Billing) business else true
     }
 }
 

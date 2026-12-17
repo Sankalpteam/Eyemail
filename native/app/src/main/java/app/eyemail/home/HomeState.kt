@@ -2,6 +2,8 @@ package app.eyemail.home
 
 /** Which folder is open, what is being searched, and what came back. */
 data class HomeState(
+    // "personal" or "business". A personal mailbox is never offered a domain.
+    val accountType: String = "personal",
     val addresses: List<Pair<String, String>> = emptyList(),
     val contacts: List<Pair<String, String>> = emptyList(),
     val folder: String = "inbox",

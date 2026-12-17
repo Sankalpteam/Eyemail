@@ -11,6 +11,8 @@ import app.eyemail.settings.storage.StorageState
 
 /** The six sections of the settings screen, each with the values it edits. */
 data class SettingsState(
+    // "personal" or "business". A personal mailbox is never shown a plan.
+    val accountType: String = "personal",
     val section: Section = Section.Account,
     /** Null shows the list. A section here shows that section's own screen. */
     val open: Section? = null,

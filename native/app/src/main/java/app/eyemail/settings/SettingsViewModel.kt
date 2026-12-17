@@ -294,6 +294,7 @@ class SettingsViewModel(
                 val masked = EyemailAuthService.forgotPassword(_state.value.account.email)
                 _state.update {
                     it.copy(
+                        accountType = profile.optString("accountType", "personal"),
                         account = it.account.copy(
                             sendingReset = false,
                             resetNote = "Reset link sent to $masked. Check Inbox and Spam.",
