@@ -388,6 +388,7 @@
           username: pending.email.split("@")[0],
           name: pending.name,
           recovery_email: pending.recovery,
+          account_type: "personal",
           terms_version: TERMS_VERSION,
           terms_accepted_at: termsAcceptedAt || new Date().toISOString(),
         })
