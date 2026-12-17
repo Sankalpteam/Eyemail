@@ -107,7 +107,10 @@ object MailRepository {
         val request = Request.Builder().url(url).header("Authorization", "Bearer $token").get().build()
         client.newCall(request).execute().use { response ->
             val raw = response.body?.string().orEmpty()
-            if (!response.isSuccessful) throw ApiError(readError(raw))
+            if (!response.isSuccessful) {
+                if (response.code == 401) app.eyemail.authentication.SessionExpired.notify()
+                throw ApiError(readError(raw))
+            }
             JSONObject(raw)
         }
     }
@@ -120,14 +123,20 @@ object MailRepository {
             .patch(body)
             .build()
         client.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) throw ApiError(readError(response.body?.string().orEmpty()))
+            if (!response.isSuccessful) {
+                if (response.code == 401) app.eyemail.authentication.SessionExpired.notify()
+                throw ApiError(readError(response.body?.string().orEmpty()))
+            }
         }
     }
 
     private suspend fun delete(url: String, token: String) = withContext(Dispatchers.IO) {
         val request = Request.Builder().url(url).header("Authorization", "Bearer $token").delete().build()
         client.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) throw ApiError(readError(response.body?.string().orEmpty()))
+            if (!response.isSuccessful) {
+                if (response.code == 401) app.eyemail.authentication.SessionExpired.notify()
+                throw ApiError(readError(response.body?.string().orEmpty()))
+            }
         }
     }
 
@@ -220,7 +229,10 @@ object MailRepository {
                 .build()
             client.newCall(request).execute().use { response ->
                 val text = response.body?.string().orEmpty()
-                if (!response.isSuccessful) throw ApiError(readError(text))
+                if (!response.isSuccessful) {
+                if (response.code == 401) app.eyemail.authentication.SessionExpired.notify()
+                throw ApiError(readError(text))
+            }
                 // runQuery answers with an array of results, not one object.
                 JSONArray(text)
             }
@@ -301,7 +313,10 @@ object MailRepository {
             .build()
         withContext(Dispatchers.IO) {
             client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) throw ApiError(readError(response.body?.string().orEmpty()))
+                if (!response.isSuccessful) {
+                if (response.code == 401) app.eyemail.authentication.SessionExpired.notify()
+                throw ApiError(readError(response.body?.string().orEmpty()))
+            }
             }
         }
     }
@@ -380,7 +395,10 @@ object MailRepository {
             .build()
         client.newCall(request).execute().use { response ->
             val raw = response.body?.string().orEmpty()
-            if (!response.isSuccessful) throw ApiError(readError(raw))
+            if (!response.isSuccessful) {
+                if (response.code == 401) app.eyemail.authentication.SessionExpired.notify()
+                throw ApiError(readError(raw))
+            }
             val body = runCatching { JSONObject(raw) }.getOrDefault(JSONObject())
             PushTestResult(
                 tokens = body.optInt("tokens", 0),
@@ -407,7 +425,10 @@ object MailRepository {
             .build()
         client.newCall(request).execute().use { response ->
             val raw = response.body?.string().orEmpty()
-            if (!response.isSuccessful) throw ApiError(readError(raw))
+            if (!response.isSuccessful) {
+                if (response.code == 401) app.eyemail.authentication.SessionExpired.notify()
+                throw ApiError(readError(raw))
+            }
             val body = runCatching { JSONObject(raw) }.getOrDefault(JSONObject())
             LastPush(
                 at = body.optString("at"),
@@ -428,7 +449,10 @@ object MailRepository {
             .build()
         client.newCall(request).execute().use { response ->
             val raw = response.body?.string().orEmpty()
-            if (!response.isSuccessful) throw ApiError(readError(raw))
+            if (!response.isSuccessful) {
+                if (response.code == 401) app.eyemail.authentication.SessionExpired.notify()
+                throw ApiError(readError(raw))
+            }
             runCatching { JSONObject(raw).optInt("deleted", 0) }.getOrDefault(0)
         }
     }
@@ -442,7 +466,10 @@ object MailRepository {
             .build()
         client.newCall(request).execute().use { response ->
             val raw = response.body?.string().orEmpty()
-            if (!response.isSuccessful) throw ApiError(readError(raw))
+            if (!response.isSuccessful) {
+                if (response.code == 401) app.eyemail.authentication.SessionExpired.notify()
+                throw ApiError(readError(raw))
+            }
             JSONObject(raw).optJSONObject("profile") ?: JSONObject()
         }
     }
@@ -459,7 +486,10 @@ object MailRepository {
                 .build()
             client.newCall(request).execute().use { response ->
                 val raw = response.body?.string().orEmpty()
-                if (!response.isSuccessful) throw ApiError(readError(raw))
+                if (!response.isSuccessful) {
+                    if (response.code == 401) app.eyemail.authentication.SessionExpired.notify()
+                    throw ApiError(readError(raw))
+                }
                 JSONObject(raw)
             }
         }
@@ -473,7 +503,10 @@ object MailRepository {
             .build()
         client.newCall(request).execute().use { response ->
             val raw = response.body?.string().orEmpty()
-            if (!response.isSuccessful) throw ApiError(readError(raw))
+            if (!response.isSuccessful) {
+                if (response.code == 401) app.eyemail.authentication.SessionExpired.notify()
+                throw ApiError(readError(raw))
+            }
             val rows = JSONObject(raw).optJSONArray("contacts") ?: JSONArray()
             (0 until rows.length()).mapNotNull { i ->
                 val o = rows.optJSONObject(i) ?: return@mapNotNull null
@@ -492,7 +525,10 @@ object MailRepository {
             .post(body.toString().toRequestBody(JSON))
             .build()
         client.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) throw ApiError(readError(response.body?.string().orEmpty()))
+            if (!response.isSuccessful) {
+                if (response.code == 401) app.eyemail.authentication.SessionExpired.notify()
+                throw ApiError(readError(response.body?.string().orEmpty()))
+            }
         }
     }
 
@@ -505,7 +541,10 @@ object MailRepository {
             .build()
         client.newCall(request).execute().use { response ->
             val raw = response.body?.string().orEmpty()
-            if (!response.isSuccessful) throw ApiError(readError(raw))
+            if (!response.isSuccessful) {
+                if (response.code == 401) app.eyemail.authentication.SessionExpired.notify()
+                throw ApiError(readError(raw))
+            }
             JSONObject(raw)
         }
     }
@@ -520,7 +559,10 @@ object MailRepository {
             .build()
         client.newCall(request).execute().use { response ->
             val raw = response.body?.string().orEmpty()
-            if (!response.isSuccessful) throw ApiError(readError(raw))
+            if (!response.isSuccessful) {
+                if (response.code == 401) app.eyemail.authentication.SessionExpired.notify()
+                throw ApiError(readError(raw))
+            }
             JSONObject(raw)
         }
     }
@@ -534,7 +576,10 @@ object MailRepository {
             .build()
         client.newCall(request).execute().use { response ->
             val raw = response.body?.string().orEmpty()
-            if (!response.isSuccessful) throw ApiError(readError(raw))
+            if (!response.isSuccessful) {
+                if (response.code == 401) app.eyemail.authentication.SessionExpired.notify()
+                throw ApiError(readError(raw))
+            }
             JSONObject(raw)
         }
     }
@@ -548,7 +593,10 @@ object MailRepository {
             .build()
         client.newCall(request).execute().use { response ->
             val raw = response.body?.string().orEmpty()
-            if (!response.isSuccessful) throw ApiError(readError(raw))
+            if (!response.isSuccessful) {
+                if (response.code == 401) app.eyemail.authentication.SessionExpired.notify()
+                throw ApiError(readError(raw))
+            }
             JSONObject(raw)
         }
     }
@@ -563,7 +611,10 @@ object MailRepository {
             .build()
         client.newCall(request).execute().use { response ->
             val raw = response.body?.string().orEmpty()
-            if (!response.isSuccessful) throw ApiError(readError(raw))
+            if (!response.isSuccessful) {
+                if (response.code == 401) app.eyemail.authentication.SessionExpired.notify()
+                throw ApiError(readError(raw))
+            }
         }
     }
 }

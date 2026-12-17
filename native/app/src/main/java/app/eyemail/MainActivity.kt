@@ -56,6 +56,17 @@ class MainActivity : ComponentActivity() {
         app.eyemail.settings.notifications.NotificationPermission.init(this)
         app.eyemail.home.Notifier.init(this)
         app.eyemail.push.PushRegistrar.init(this)
+        // A refused token is the one case where the app must take the person back to the
+        // sign in, instead of leaving every screen saying it could not load.
+        app.eyemail.authentication.SessionExpired.onExpired {
+            runOnUiThread {
+                val intent = android.content.Intent(this, MainActivity::class.java)
+                intent.flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK or
+                    android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK
+                startActivity(intent)
+                finish()
+            }
+        }
         // A tap on a notification says which mail it was about. Keep it until the mailbox is
         // drawn, then open that one instead of the top of the list.
         intent?.getStringExtra("mailId")?.takeIf { it.isNotBlank() }?.let { app.eyemail.home.PendingOpen.mailId = it }
