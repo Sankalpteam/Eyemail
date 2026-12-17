@@ -139,9 +139,10 @@
     .formpane{padding:28px 20px; align-items:flex-start}
   }
 
-  .plans{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 6px}
-  .plan{display:flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:10px;
-    padding:8px 12px;font-size:12.5px;cursor:pointer;background:var(--surface)}
+  .plans{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 6px}
+  .plan{display:flex;align-items:flex-start;gap:7px;border:1px solid var(--border);border-radius:10px;
+    padding:10px 12px;font-size:12.5px;line-height:1.45;cursor:pointer;background:var(--surface);
+    min-height:64px}
   .plan:has(input:checked){border-color:var(--accent)}
   .plan input{accent-color:var(--accent)}
 
@@ -194,10 +195,10 @@
       <form id="signupForm">
         <div class="field">
           <label for="fullName">Full name</label>
-          <input id="fullName" type="text" required placeholder="e.g. Yashwanth P" autocomplete="name" />
+          <input id="fullName" type="text" required placeholder="Your full name" autocomplete="name" />
         </div>
         <div class="field">
-          <label for="username">The address on your domain</label>
+          <label for="username">Your name at your domain</label>
           <div class="domain">
             <input id="username" type="text" required minlength="3" maxlength="30" pattern="[A-Za-z0-9._]{3,30}" title="3 to 30 letters, numbers, dots or underscores" placeholder="yourname" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="text-transform:lowercase" />
             <span id="addressDomain">@yourcompany.in</span>
@@ -205,8 +206,9 @@
           <p id="usernameHint" class="hint">3-30 characters: letters, numbers, dots, underscores.</p>
         </div>
         <div class="field">
-          <label for="recoveryEmail">Recovery email (code at signup, password reset later)</label>
+          <label for="recoveryEmail">Recovery email</label>
           <input id="recoveryEmail" type="email" required placeholder="you@gmail.com" autocomplete="email" />
+          <p class="hint">The code at signup goes here, and password resets later.</p>
         </div>
         <div class="field">
           <label for="companyDomain">Your domain</label>
@@ -218,8 +220,10 @@
         <div class="field">
           <label>Plan</label>
           <div class="plans">
-            <label class="plan"><input type="radio" name="plan" value="basic" /> <b>&#8377;49</b> &middot; 2 GB</label>
-            <label class="plan"><input type="radio" name="plan" value="business" checked /> <b>&#8377;99</b> &middot; 5 GB and your domain</label>
+            <label class="plan"><input type="radio" name="plan" value="basic" />
+              <span><b>&#8377;49</b> a month<br>2 GB storage</span></label>
+            <label class="plan"><input type="radio" name="plan" value="business" checked />
+              <span><b>&#8377;99</b> a month<br>5 GB and your domain</span></label>
           </div>
           <p class="hint">A business mailbox is never free. The plan is paid after the mailbox opens.</p>
         </div>
