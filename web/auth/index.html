@@ -24,8 +24,10 @@
   a.card:hover{border-color:var(--accent);transform:translateY(-1px)}
   a.card b{display:block;font-size:15.5px;margin-bottom:4px}
   a.card span{display:block;font-size:12.5px;color:var(--text-2);line-height:1.55}
-  a.card em{display:block;margin-top:12px;font-style:normal;font-size:11px;letter-spacing:.08em;
-    text-transform:uppercase;color:var(--accent);font-weight:700}
+  a.card .go{display:inline-block;margin-top:14px;font-size:12.5px;font-weight:700;
+    color:#fff;background:var(--accent);border-radius:10px;padding:9px 16px}
+  a.card .tag{display:inline-block;margin-left:8px;font-size:10.5px;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--text-3);font-weight:700}
   .foot{margin-top:22px;font-size:12.5px;color:var(--text-3)}
   .foot a{color:var(--accent);text-decoration:none}
 </style>
@@ -39,16 +41,16 @@
     <a class="card" href="personal/">
       <b>Personal</b>
       <span>An address on eyemail.in for yourself. One gigabyte, no card, no plan to pick.</span>
-      <em>Free</em>
+      <span class="go">Create free mailbox</span><span class="tag">no card</span>
     </a>
     <a class="card" href="business/">
       <b>Business</b>
       <span>Your own domain, mail on it, and a plan. Set up once, at signup.</span>
-      <em>Paid</em>
+      <span class="go">Create business mailbox</span><span class="tag">plan and domain</span>
     </a>
   </div>
 
-  <p class="foot">Already have a mailbox? <a href="../login.html">Sign in</a></p>
+  <p class="foot">Already have a mailbox? <a href="login.html">Sign in</a></p>
 </div>
 </body>
 </html>
