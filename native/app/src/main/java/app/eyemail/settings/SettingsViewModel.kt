@@ -145,6 +145,7 @@ class SettingsViewModel(
                 _state.update {
                     it.copy(
                         loading = false,
+                        accountType = profile.optString("accountType", "personal"),
                         account = it.account.copy(
                             recoveryEmail = profile.optString("recoveryEmail"),
                             displayName = it.account.displayName.ifBlank { profile.optString("name") },
@@ -294,7 +295,6 @@ class SettingsViewModel(
                 val masked = EyemailAuthService.forgotPassword(_state.value.account.email)
                 _state.update {
                     it.copy(
-                        accountType = profile.optString("accountType", "personal"),
                         account = it.account.copy(
                             sendingReset = false,
                             resetNote = "Reset link sent to $masked. Check Inbox and Spam.",
