@@ -138,6 +138,15 @@
     .brandpane{display:none}
     .formpane{padding:28px 20px; align-items:flex-start}
   }
+
+  .stepper{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .stepper .s{display:flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;font-weight:700;color:var(--text-3)}
+  .stepper .s i{width:20px;height:20px;border-radius:50%;background:var(--border);color:var(--text-2);
+    display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px}
+  .stepper .s.on{color:var(--text)}
+  .stepper .s.on i{background:var(--accent);color:#fff}
+  .stepper b{height:1px;flex:1;background:var(--border)}
 </style>
 </head>
 <body>
@@ -166,7 +175,11 @@
 
   <section class="formpane">
     <div class="card">
-      <div class="step"><i class="on" id="dot1">1</i><b></b><i id="dot2">2</i><span id="stepLabel">Details</span></div>
+      <div class="stepper">
+        <span class="s" id="step1"><i>1</i> Details</span>
+        <b></b>
+        <span class="s" id="step2"><i>2</i> Verify</span>
+      </div>
       <h1 id="signupTitle">Create your Eyemail</h1>
       <p class="sub" id="signupSub">Pick your address, add a recovery mail, and you are in.</p>
 
@@ -228,6 +241,8 @@
   const submitBtn = document.getElementById("submitBtn");
   const usernameInput = document.getElementById("username");
   const usernameHint = document.getElementById("usernameHint");
+  const step1 = document.getElementById("step1");
+  const step2 = document.getElementById("step2");
 
   let pending = null;   // { email, password, name, recovery }
 
@@ -349,9 +364,8 @@
       document.getElementById("signupTitle").textContent = "Check your recovery mail";
       document.getElementById("signupSub").textContent =
         `We sent a 6-digit code to ${data.maskedRecoveryEmail}. It expires in 10 minutes.`;
-      document.getElementById("dot1").classList.remove("on");
-      document.getElementById("dot2").classList.add("on");
-      document.getElementById("stepLabel").textContent = "Verify";
+      step1.classList.remove("on");
+      step2.classList.add("on");
       document.getElementById("otpInput").focus();
     } catch (err) {
       showAlert(err.message || "Signup failed", true);
@@ -462,9 +476,8 @@
     document.getElementById("signupFoot").classList.remove("hidden");
     document.getElementById("signupTitle").textContent = "Create your Eyemail";
     document.getElementById("signupSub").textContent = "Pick your address, add a recovery mail, and you are in.";
-    document.getElementById("dot2").classList.remove("on");
-    document.getElementById("dot1").classList.add("on");
-    document.getElementById("stepLabel").textContent = "Details";
+    step2.classList.remove("on");
+    step1.classList.add("on");
   });
 </script>
 </body>
