@@ -17,7 +17,7 @@ object SessionExpired {
     }
 
     /** Called by the repository. Safe to call from any thread. */
-    fun notify() {
+    fun announce() {
         val action = handler ?: return
         // The session is cleared first, so a screen that redraws cannot start another call.
         AuthSessionStore.clear()
