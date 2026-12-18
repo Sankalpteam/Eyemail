@@ -220,7 +220,10 @@
         </div>
         <div class="field">
           <label for="passwordConfirm">Password again</label>
-          <input id="passwordConfirm" type="password" required minlength="6" placeholder="Type it once more" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" />
+          <div class="domain">
+            <input id="passwordConfirm" type="password" required minlength="6" placeholder="Type it once more" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" />
+            <button type="button" id="showPasswordConfirm" class="eye" aria-label="Show password">Show</button>
+          </div>
           <p id="passwordHint" class="hint">Both must match.</p>
         </div>
         <div class="agree">
@@ -291,6 +294,16 @@
   // Show, so a typo in a password is caught here and not at the next sign in.
   const showBtn = document.getElementById("showPassword");
   const passInput = document.getElementById("password");
+  const showBtn2 = document.getElementById("showPasswordConfirm");
+  const passInput2 = document.getElementById("passwordConfirm");
+  if (showBtn2 && passInput2) {
+    showBtn2.addEventListener("click", () => {
+      const showing = passInput2.type === "text";
+      passInput2.type = showing ? "password" : "text";
+      showBtn2.textContent = showing ? "Show" : "Hide";
+    });
+  }
+
   if (showBtn && passInput) {
     showBtn.addEventListener("click", () => {
       const showing = passInput.type === "text";
@@ -458,8 +471,8 @@
         sessionStorage.setItem("eyemail_signup_domain", (document.getElementById("companyDomain")?.value || "").trim().toLowerCase());
         sessionStorage.setItem("eyemail_signup_plan", "business");
       } catch (_) {}
-      // Straight to the admin panel: the domain records, then the addresses, then the plan.
-      window.location.href = "../../business/admin/?setup=domain";
+      // His own mailbox, which opens on the domain step: records first, then addresses.
+      window.location.href = "../../business/client/app.html?setup=domain";
     } catch (err) {
       showAlert(err.message, true);
       btn.disabled = false;
