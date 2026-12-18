@@ -142,6 +142,11 @@
     .brandpane{display:none}
     .formpane{padding:28px 20px; align-items:flex-start}
   }
+  /* Two ways in, side by side, and the one you are on is filled. */
+  .switch2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 20px}
+  .switch2 a{display:block;text-align:center;text-decoration:none;font-size:13px;font-weight:600;
+    padding:10px 8px;border:1px solid var(--border-strong);border-radius:10px;color:var(--text-2)}
+  .switch2 a.on{background:var(--accent);border-color:var(--accent);color:#fff}
 </style>
 </head>
 <body>
@@ -170,6 +175,11 @@
 
   <section class="formpane">
     <div class="card">
+      <div class="switch2">
+        <a class="on" href="login.html">Personal mail</a>
+        <a href="business/login.html">Business mail</a>
+      </div>
+
       <h1>Sign in</h1>
       <p class="sub">Enter your <b>@eyemail.in</b> address and password.</p>
 
