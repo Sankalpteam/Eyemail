@@ -330,6 +330,27 @@
       agreeBox.checked;
     submitBtn.disabled = !ready;
   }
+  // A mismatch is said plainly, and in red, before the button is pressed.
+  function checkMatch() {
+    const first = document.getElementById("password").value;
+    const again = document.getElementById("passwordConfirm").value;
+    const hint = document.getElementById("passwordHint");
+    if (!again) {
+      hint.textContent = "Both must match.";
+      hint.className = "hint";
+      return;
+    }
+    if (first === again) {
+      hint.textContent = "Both match.";
+      hint.className = "hint good";
+    } else {
+      hint.textContent = "These two do not match.";
+      hint.className = "hint bad";
+    }
+  }
+  document.getElementById("password").addEventListener("input", checkMatch);
+  document.getElementById("passwordConfirm").addEventListener("input", checkMatch);
+
   form.addEventListener("input", signupReady);
   form.addEventListener("change", signupReady);
   form.addEventListener("keyup", signupReady);
@@ -381,7 +402,7 @@
       const res = await fetch(`${BACKEND_URL}/api/auth/signup`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, name, recovery_email: recovery, password })
+        body: JSON.stringify({ username, name, recovery_email: recovery, password, auto_address: true })
       });
       const data = await readJson(res, "Could not create the account.");
       if (!res.ok) {
@@ -403,7 +424,7 @@
       otpForm.classList.remove("hidden");
       document.getElementById("signupTitle").textContent = "Check your recovery mail";
       document.getElementById("signupSub").textContent =
-        `We sent a 6-digit code to ${data.maskedRecoveryEmail}. It expires in 10 minutes.`;
+        `Your address is ${data.email}. We sent a 6-digit code to ${data.maskedRecoveryEmail}. It expires in 10 minutes.`;
       step1.classList.remove("on");
       step2.classList.add("on");
       document.getElementById("otpInput").focus();
