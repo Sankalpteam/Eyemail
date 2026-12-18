@@ -237,7 +237,7 @@
           <label for="otpInput">6-digit code</label>
           <input id="otpInput" class="otp" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="000000" autocomplete="one-time-code" />
         </div>
-        <button id="verifyBtn" type="submit" class="btn">Verify &amp; open my mailbox</button>
+        <button id="verifyBtn" type="submit" class="btn">Verify &amp; open my panel</button>
         <div class="links">
           <button type="button" id="resendBtn">Resend code</button>
           <button type="button" id="backBtn" class="muted">Change details</button>
@@ -482,12 +482,12 @@
         sessionStorage.setItem("eyemail_signup_domain", (document.getElementById("companyDomain")?.value || "").trim().toLowerCase());
         sessionStorage.setItem("eyemail_signup_plan", "business");
       } catch (_) {}
-      // His own mailbox, which opens on the domain step: records first, then addresses.
-      window.location.href = "../../business/client/app.html?setup=domain";
+      // The two doors, where he chooses: his own panel first, the mailbox beside it.
+      window.location.href = "../../business/";
     } catch (err) {
       showAlert(err.message, true);
       btn.disabled = false;
-      btn.textContent = "Verify & open my mailbox";
+      btn.textContent = "Verify & open my panel";
     }
   });
 
