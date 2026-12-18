@@ -308,15 +308,6 @@
     });
   }
 
-  // Show, so a typo in a password is caught here and not at the next sign in.
-  const showBtn = document.getElementById("showPassword");
-  const passInput = document.getElementById("password");
-  showBtn.addEventListener("click", () => {
-    const showing = passInput.type === "text";
-    passInput.type = showing ? "password" : "text";
-    showBtn.textContent = showing ? "Show" : "Hide";
-  });
-
   // The version of the terms the page links to, so what was accepted can be named later.
   const TERMS_VERSION = "2026-11-27";
   let termsAcceptedAt = "";
