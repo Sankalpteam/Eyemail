@@ -152,6 +152,9 @@
     padding:9px 6px;border:1px solid var(--border-strong);border-radius:9px;color:var(--text-2)}
   .switch2 a.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .switch2.two{grid-template-columns:1fr 1fr}
+  /* The two choices stay put while the form scrolls under them, so nothing jumps when
+     switching between the two kinds of account. */
+  .switch2{position:sticky; top:0; z-index:6; background:var(--bg); padding:10px 0 12px; margin:0 0 10px}
 </style>
 </head>
 <body>
