@@ -90,7 +90,10 @@
   .domain{
     display:flex; border:1px solid var(--border-strong); border-radius:var(--r-md); overflow:hidden; background:var(--surface);
   }
-  .domain input{border:0; border-radius:0; box-shadow:none !important}
+  .domain input{border:0; border-radius:0; box-shadow:none !important; flex:1 1 auto; min-width:0}
+  .domain .eye{flex:0 0 auto; align-self:stretch; border-left:1px solid var(--border-strong);
+    background:transparent; color:var(--accent); font:inherit; font-size:12.5px; font-weight:600;
+    padding:0 12px; cursor:pointer}
   .domain span{
     display:grid; place-items:center; padding:0 13px; background:var(--surface-3); color:var(--text-2);
     font:600 12.5px/1 "Plus Jakarta Sans",sans-serif; border-left:1px solid var(--border);
@@ -154,7 +157,6 @@
   .stepper .s.on{color:var(--text)}
   .stepper .s.on i{background:var(--accent);color:#fff}
   .stepper b{height:1px;flex:1;background:var(--border)}
-  .eye{font:inherit;font-size:12.5px;font-weight:600;color:var(--accent);background:none;border:0;
     padding:0 10px;cursor:pointer}
 </style>
 </head>
@@ -189,7 +191,7 @@
         <b></b>
         <span class="s" id="step2"><i>2</i> Verify</span>
       </div>
-      <h1 id="signupTitle">Create your Eyemail</h1>
+      <h1 id="signupTitle">Create your business mail</h1>
       <p class="sub" id="signupSub">Pick your address, add a recovery mail, and you are in.</p>
 
       <div id="alertBox" class="alert err hidden"></div>
@@ -230,7 +232,7 @@
           <input id="signupAgree" type="checkbox" />
           <label for="signupAgree">I agree to the <a href="../../business/client/settings/terms-of-use/" target="_blank" rel="noopener">Terms of Use</a> and the <a href="../../business/client/settings/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a>.</label>
         </div>
-        <button id="submitBtn" type="submit" class="btn" disabled>Create Eyemail account</button>
+        <button id="submitBtn" type="submit" class="btn" disabled>Create your business mail</button>
       </form>
 
       <form id="otpForm" class="hidden">
@@ -420,7 +422,7 @@
     } catch (err) {
       showAlert(err.message || "Signup failed", true);
     } finally {
-      submitBtn.textContent = "Create Eyemail account";
+      submitBtn.textContent = "Create your business mail";
       signupReady();
     }
   });
@@ -529,7 +531,7 @@
     otpForm.classList.add("hidden");
     form.classList.remove("hidden");
     document.getElementById("signupFoot").classList.remove("hidden");
-    document.getElementById("signupTitle").textContent = "Create your Eyemail";
+    document.getElementById("signupTitle").textContent = "Create your business mail";
     document.getElementById("signupSub").textContent = "Pick your address, add a recovery mail, and you are in.";
     step2.classList.remove("on");
     step1.classList.add("on");
