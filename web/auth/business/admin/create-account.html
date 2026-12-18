@@ -232,12 +232,12 @@
         <div class="field">
           <label for="password">Password</label>
           <input id="password" type="password" required minlength="6" placeholder="Minimum 6 characters" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" />
-          <p class="hint"><button type="button" id="showPassword" class="plainbtn">Show password</button></p>
+          <p class="hint"><button type="button" id="showPassword" class="plainbtn" onclick="(function(b){var i=document.getElementById('password');var s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'Hide password':'Show password';})(this)">Show password</button></p>
         </div>
         <div class="field">
           <label for="passwordConfirm">Password again</label>
           <input id="passwordConfirm" type="password" required minlength="6" placeholder="Type it once more" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" />
-          <p class="hint"><button type="button" id="showPasswordConfirm" class="plainbtn">Show password</button> &nbsp; <span id="passwordHint">Both must match.</span></p>
+          <p class="hint"><button type="button" id="showPasswordConfirm" class="plainbtn" onclick="(function(b){var i=document.getElementById('passwordConfirm');var s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'Hide password':'Show password';})(this)">Show password</button> &nbsp; <span id="passwordHint">Both must match.</span></p>
         </div>
         <div class="agree">
           <input id="signupAgree" type="checkbox" />
