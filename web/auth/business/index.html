@@ -460,7 +460,7 @@
         sessionStorage.setItem("eyemail_signup_domain", (document.getElementById("companyDomain")?.value || "").trim().toLowerCase());
         sessionStorage.setItem("eyemail_signup_plan", (document.querySelector('input[name="plan"]:checked')?.value || "business"));
       } catch (_) {}
-      window.location.href = "../../app.html?setup=domain";
+      window.location.href = "../../business/app.html?setup=domain";
     } catch (err) {
       showAlert(err.message, true);
       btn.disabled = false;
