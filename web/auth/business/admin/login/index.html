@@ -31,6 +31,11 @@
   .foot a{color:var(--accent);text-decoration:none}
   .plain{background:none;border:0;padding:0;margin:0 0 14px;color:var(--accent);font:inherit;
     font-size:12.5px;font-weight:600;cursor:pointer;text-decoration:underline;width:auto}
+  /* The same three ways in as the other sign in pages, so nobody is stranded here. */
+  .switch2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 0 20px}
+  .switch2 a{display:block;text-align:center;text-decoration:none;font-size:12px;font-weight:600;
+    padding:9px 6px;border:1px solid var(--border);border-radius:9px;color:var(--text-2)}
+  .switch2 a.on{background:var(--accent);border-color:var(--accent);color:#fff}
 </style>
 </head>
 <body>
@@ -38,6 +43,12 @@
   <div class="brand">
     <img src="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-96.png" alt="" />
     <b>Eyemail</b>
+  </div>
+
+  <div class="switch2">
+    <a href="../../../login.html">Personal mail</a>
+    <a href="../../login.html">Business mail</a>
+    <a class="on" href="index.html">Admin login</a>
   </div>
 
   <h1>Admin sign in</h1>
