@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="robots" content="noindex" />
-<title>Limits — Eyemail Admin</title>
+<title>Accounts — Eyemail Admin</title>
 <link rel="icon" type="image/png" sizes="48x48" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-48.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -49,7 +49,7 @@
 <body>
 <div class="top"><div class="in">
   <a class="back" href="../">&#8592; Admin</a>
-  <b>Limits</b>
+  <b>Accounts</b>
   <span id="who">—</span>
   <button id="signOut" type="button">Sign out</button>
 </div></div>
@@ -79,12 +79,15 @@
     const res = await fetch(`${BACKEND}/api/admin/abuse`, { headers: { Authorization: `Bearer ${await token()}` } });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.detail || "This account may not see limits.");
-    const rows = (data.accounts || []).map(a => `<tr><td><code>${a.address}</code></td><td>${a.sentToday}</td><td>${a.limit}</td></tr>`).join("");
+    const rows = (data.accounts || []).map(r => `<tr><td><code>${r.address}</code></td><td>${r.sentToday}</td><td>${r.limit}</td></tr>`).join("");
     body.className = "";
     body.innerHTML = rows
       ? `<table><tr><th>Address</th><th>Sent today</th><th>Limit</th></tr>${rows}</table>`
       : '<p class="muted">Nothing to show yet.</p>';
-  } catch (e) { body.className = "err"; body.textContent = e.message || "Could not read the limits."; }
+  } catch (e) {
+    body.className = "err";
+    body.textContent = e.message || "This account may not see limits.";
+  }
 </script>
 </body>
 </html>

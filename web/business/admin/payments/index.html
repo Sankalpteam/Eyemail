@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="robots" content="noindex" />
-<title>Payments — Eyemail Admin</title>
+<title>Accounts — Eyemail Admin</title>
 <link rel="icon" type="image/png" sizes="48x48" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-48.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -49,7 +49,7 @@
 <body>
 <div class="top"><div class="in">
   <a class="back" href="../">&#8592; Admin</a>
-  <b>Payments</b>
+  <b>Accounts</b>
   <span id="who">—</span>
   <button id="signOut" type="button">Sign out</button>
 </div></div>
@@ -79,12 +79,15 @@
     const res = await fetch(`${BACKEND}/api/admin/payments`, { headers: { Authorization: `Bearer ${await token()}` } });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.detail || "This account may not see payments.");
-    const rows = (data.orders || []).map(o => `<tr><td><code>${o.id}</code></td><td>${o.address}</td><td>${o.plan}</td><td>${o.status}</td><td>${o.createdAt}</td></tr>`).join("");
+    const rows = (data.orders || []).map(r => `<tr><td><code>${r.id}</code></td><td>${r.address}</td><td>${r.plan}</td><td>${r.status}</td><td>${r.createdAt}</td></tr>`).join("");
     body.className = "";
     body.innerHTML = rows
       ? `<table><tr><th>Order</th><th>Address</th><th>Plan</th><th>Status</th><th>Made</th></tr>${rows}</table>`
       : '<p class="muted">Nothing paid yet.</p>';
-  } catch (e) { body.className = "err"; body.textContent = e.message || "Could not read the payments."; }
+  } catch (e) {
+    body.className = "err";
+    body.textContent = e.message || "This account may not see payments.";
+  }
 </script>
 </body>
 </html>
