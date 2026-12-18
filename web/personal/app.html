@@ -1076,6 +1076,13 @@
   let currentUser = null;
   let allEmails = [];
   let currentFolder = "inbox";
+  // A folder file names its folder in the address, so the mailbox opens on it.
+  {
+    const asked = new URLSearchParams(location.search).get("folder");
+    if (asked && ["inbox", "starred", "sent", "drafts", "spam", "trash"].includes(asked)) {
+      currentFolder = asked;
+    }
+  }
   let searchError = "";
   let currentLabel = null;
   let selectedEmailId = null;
