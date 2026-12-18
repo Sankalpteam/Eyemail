@@ -68,8 +68,17 @@
     flex-direction:row;overflow-x:auto;align-items:center}aside .brand{padding:0 12px 0 4px}
     aside .foot{margin:0 0 0 auto;border:none;padding:0}main{padding:20px 16px 60px}
     .tiles{grid-template-columns:1fr}}
+  .poolhead{display:flex;align-items:center;gap:16px}
+  .poolhead b{font-size:19px}
+  .poolnum{margin-left:auto;text-align:right}
+  .poolnum b{font-size:20px}
+  .poolnum span{display:block;font-size:12px;color:var(--text-3)}
+  .meter{height:12px;border-radius:999px;background:var(--bg);margin:14px 0 8px;overflow:hidden}
+  .meter div{height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .3s}
+  .meter div.full{background:var(--danger)}
 </style>
 </head>
+<body>
 <body>
 <div class="app">
   <aside>
@@ -82,18 +91,26 @@
     <a class="item" href="../abuse/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 8h14"/></svg>Limits</a>
     <div class="foot"><span id="who">—</span><button id="signOut" type="button">Sign out</button></div>
   </aside>
-  <main>
-    <header class="page"><div class="t"><h1>Space</h1><p class="sub">Who is close to their limit.</p></div></header>
-    <div class="tiles"><div class="tile"><b id="n">—</b><span>accounts</span></div><div class="tile"><b>—</b><span>pool</span></div><div class="tile"><b>—</b><span>full</span></div></div>
-    <div class="card"><div id="body" class="muted">Reading…</div></div>
+  <main>    <header class="page"><div class="t"><h1>Space</h1>
+      <p class="sub">The company's one pool, and each person's share of it.</p></div></header>
+    <div class="card" id="poolCard" style="margin-bottom:20px">
+      <div class="poolhead"><div><b id="poolDomain">—</b><span class="muted" id="poolPlan"></span></div>
+        <div class="poolnum"><b id="poolUsed">—</b><span>of <span id="poolLimit">—</span> used</span></div></div>
+      <div class="meter"><div id="meterFill"></div></div>
+      <p class="muted" id="poolNote"></p>
+    </div>
+    <div class="tiles">
+      <div class="tile"><b id="n">—</b><span>people</span></div>
+      <div class="tile"><b id="tUsed">—</b><span>used</span></div>
+      <div class="tile"><b id="tLeft">—</b><span>left</span></div>
+    </div>
+    <div id="body"><p class="muted">Reading…</p></div>
   </main>
 </div>
 <script type="module">
   import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import { auth } from "../../../firebase-config.js";
   const BACKEND = "https://eyemail-backend.onrender.com";
-  // The page must wait for the first answer from Firebase before it asks the server
-  // anything, or it arrives with no token and the server says to sign in.
   let authReady;
   const ready = new Promise((resolve) => { authReady = resolve; });
   onAuthStateChanged(auth, (user) => {
@@ -109,22 +126,62 @@
     if (!user) throw new Error("Sign in with a panel account.");
     return user.getIdToken();
   }
-  const body = document.getElementById("body");
-  try {
-    const res = await fetch(`${BACKEND}/api/admin/space`, { headers: { Authorization: `Bearer ${await token()}` } });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.detail || "This account may not see space.");
-    const rows = (data.accounts || []).map(r => `<tr><td><code>${r.address}</code></td><td>${r.used}</td><td>${r.limit}</td></tr>`).join("");
-    const n = document.getElementById("n");
-    if (n) n.textContent = (data.accounts || []).length;
-    body.className = "";
-    body.innerHTML = rows
-      ? `<table><tr><th>Address</th><th>Used</th><th>Limit</th></tr>${rows}</table>`
-      : '<p class="muted">Nothing to show yet.</p>';
-  } catch (e) {
-    body.className = "err";
-    body.textContent = e.message || "This account may not see space.";
+
+  const esc = (v) => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  function size(n) {
+    const v = Number(n || 0);
+    if (v >= 1073741824) return (v / 1073741824).toFixed(2) + " GB";
+    if (v >= 1048576) return (v / 1048576).toFixed(1) + " MB";
+    if (v >= 1024) return (v / 1024).toFixed(1) + " KB";
+    return v + " B";
   }
+
+  async function load() {
+    const list = document.getElementById("body");
+    try {
+      const res = await fetch(`${BACKEND}/api/orgs/storage`, { headers: { Authorization: `Bearer ${await token()}` } });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "This account may not see the space.");
+
+      if (!data.isOwner) {
+        document.getElementById("poolCard").hidden = true;
+        document.querySelector(".tiles").hidden = true;
+        list.innerHTML = `<div class="card"><p class="muted">Your own space: <b>${size(data.usedBytes)}</b> used.
+          The company total is the owner's to see.</p></div>`;
+        return;
+      }
+
+      document.getElementById("poolDomain").textContent = data.domain || "No domain yet";
+      document.getElementById("poolPlan").textContent = data.plan === "pending" ? "plan not paid yet" : data.plan;
+      document.getElementById("poolUsed").textContent = size(data.usedBytes);
+      document.getElementById("poolLimit").textContent = size(data.limitBytes);
+      const pct = data.limitBytes ? Math.min(100, Math.round((data.usedBytes / data.limitBytes) * 100)) : 0;
+      document.getElementById("meterFill").style.width = pct + "%";
+      document.getElementById("meterFill").className = pct >= 90 ? "full" : "";
+      document.getElementById("poolNote").textContent = data.limitBytes
+        ? pct + "% of the company pool is used."
+        : "No pool size yet. It comes with the plan.";
+
+      const rows = data.members || [];
+      document.getElementById("n").textContent = rows.length;
+      document.getElementById("tUsed").textContent = size(data.usedBytes);
+      document.getElementById("tLeft").textContent = size(Math.max(0, data.limitBytes - data.usedBytes));
+
+      list.innerHTML = rows.length
+        ? `<div class="card"><table><tr><th>Address</th><th>Role</th><th>Used</th></tr>${rows
+            .sort((a, b) => b.usedBytes - a.usedBytes)
+            .map(r => `<tr><td><code>${esc(r.address)}</code></td><td>${esc(r.role)}</td><td>${size(r.usedBytes)}</td></tr>`)
+            .join("")}</table></div>`
+        : '<div class="card"><p class="muted">Nobody else yet. Add people on the People screen.</p></div>';
+    } catch (e) {
+      const msg = String(e.message || "Could not read the space.");
+      list.innerHTML = /business account/i.test(msg)
+        ? `<div class="card"><p class="muted">A domain comes first. Add the one you own on the
+             <a href="../domains/">Domains</a> screen.</p></div>`
+        : `<div class="card"><p class="err">${esc(msg)}</p></div>`;
+    }
+  }
+  load();
 </script>
 </body>
 </html>
