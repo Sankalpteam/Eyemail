@@ -214,49 +214,30 @@
 
       <form id="signupForm">
         <div class="field">
-          <label for="fullName">Full name</label>
-          <input id="fullName" type="text" required placeholder="Your full name" autocomplete="name" />
-        </div>
-        <div class="field">
-          <label for="companyDomain">Your domain</label>
-          <input id="companyDomain" type="text" required placeholder="yourcompany.in"
-                 autocapitalize="none" autocorrect="off" spellcheck="false"
-                 style="text-transform:lowercase" />
-          <p class="hint">The domain you already own, for example yourcompany.in.</p>
-        </div>
-        <div class="field">
-          <label for="recoveryEmail">Recovery email</label>
-          <input id="recoveryEmail" type="email" required placeholder="you@gmail.com" autocomplete="email" />
-          <p class="hint">The code at signup goes here, and password resets later.</p>
+          <label for="emailId">Your email ID</label>
+          <input id="emailId" type="email" required placeholder="yourname@eyemail.in" autocomplete="username"
+                 autocapitalize="none" autocorrect="off" spellcheck="false" style="text-transform:lowercase" />
+          <p class="hint">The Eyemail address you already have. The panel is switched on for it.</p>
         </div>
         <div class="field">
           <label for="password">Password</label>
-          <input id="password" type="password" oninput="(function(){var a=document.getElementById('password').value,b=document.getElementById('passwordConfirm').value,h=document.getElementById('passwordHint');if(!b){h.textContent='Both must match.';h.className='hint';return;}if(a===b){h.textContent='Both match.';h.className='hint good';}else{h.textContent='These two do not match.';h.className='hint bad';}})()" required minlength="6" placeholder="Minimum 6 characters" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" />
-          <p class="hint"><button type="button" id="showPassword" class="plainbtn" onclick="(function(b){var i=document.getElementById('password');var s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'Hide password':'Show password';})(this)">Show password</button></p>
+          <input id="password" type="password" required placeholder="Your password" autocomplete="current-password"
+                 oninput="(function(){var a=document.getElementById('password').value,b=document.getElementById('passwordConfirm').value,h=document.getElementById('passwordHint');if(!b){h.textContent='Both must match.';h.className='hint';return;}if(a===b){h.textContent='Both match.';h.className='hint good';}else{h.textContent='These two do not match.';h.className='hint bad';}})()" />
         </div>
         <div class="field">
           <label for="passwordConfirm">Password again</label>
-          <input id="passwordConfirm" type="password" oninput="(function(){var a=document.getElementById('password').value,b=document.getElementById('passwordConfirm').value,h=document.getElementById('passwordHint');if(!b){h.textContent='Both must match.';h.className='hint';return;}if(a===b){h.textContent='Both match.';h.className='hint good';}else{h.textContent='These two do not match.';h.className='hint bad';}})()" required minlength="6" placeholder="Type it once more" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" />
-          <p class="hint"><button type="button" id="showPasswordConfirm" class="plainbtn" onclick="(function(b){var i=document.getElementById('passwordConfirm');var s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'Hide password':'Show password';})(this)">Show password</button> &nbsp; <span id="passwordHint">Both must match.</span></p>
+          <input id="passwordConfirm" type="password" required placeholder="Type it once more" autocomplete="current-password"
+                 oninput="(function(){var a=document.getElementById('password').value,b=document.getElementById('passwordConfirm').value,h=document.getElementById('passwordHint');if(!b){h.textContent='Both must match.';h.className='hint';return;}if(a===b){h.textContent='Both match.';h.className='hint good';}else{h.textContent='These two do not match.';h.className='hint bad';}})()" />
+          <p class="hint"><span id="passwordHint">Both must match.</span></p>
         </div>
         <div class="agree">
           <input id="signupAgree" type="checkbox" onchange="(function(c){var b=document.getElementById('submitBtn');if(b){b.disabled=!c.checked;}})(this)" />
           <label for="signupAgree">I agree to the <a href="../../../business/client/settings/terms-of-use/" target="_blank" rel="noopener">Terms of Use</a> and the <a href="../../../business/client/settings/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a></label>
         </div>
-        <button id="submitBtn" type="button" class="btn" disabled onclick="(async function(b){var g=function(i){return document.getElementById(i)};var a=g('alertBox');var say=function(t,bad){a.textContent=t;a.className='alert '+(bad?'err':'ok');a.classList.remove('hidden');};if(!g('signupAgree').checked){say('Tick the box to agree to the Terms of Use and the Privacy Policy.',true);return;}var name=g('fullName').value.trim();var domain=g('companyDomain').value.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/\/$/,'');var recovery=g('recoveryEmail').value.trim().toLowerCase();var password=g('password').value;if(!name||!domain||!recovery||password.length<6){say('Fill every field first.',true);return;}if(password!==g('passwordConfirm').value){say('The two passwords do not match.',true);return;}b.disabled=true;b.textContent='Creating the panel…';say('Working…',false);try{var res=await fetch('https://eyemail-backend.onrender.com/api/admin/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,domain:domain,recovery_email:recovery,password:password})});var data=await res.json().catch(function(){return {}});if(!res.ok){throw new Error(data.detail||'Could not create the panel account.');}say('The panel account is made. Sign in with your domain and password.',false);location.href='login/';}catch(e){say(e.message||'Could not reach the server.',true);b.disabled=false;b.textContent='Create admin account';}})(this)">Create admin account</button>
+        <button id="submitBtn" type="button" class="btn" disabled onclick="(async function(b){var g=function(i){return document.getElementById(i)};var a=g('alertBox');var say=function(t,bad){a.textContent=t;a.className='alert '+(bad?'err':'ok');a.classList.remove('hidden');};if(!g('signupAgree').checked){say('Tick the box to agree to the Terms of Use and the Privacy Policy.',true);return;}var email=g('emailId').value.trim().toLowerCase();var password=g('password').value;if(!email||password.length<6){say('Enter your address and your password.',true);return;}if(password!==g('passwordConfirm').value){say('The two passwords do not match.',true);return;}b.disabled=true;b.textContent='Switching the panel on…';say('Working…',false);try{var mod=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');var cfg=await import('../../../../firebase-config.js');var cred=await mod.signInWithEmailAndPassword(cfg.auth,email,password);var token=await cred.user.getIdToken();var res=await fetch('https://eyemail-backend.onrender.com/api/admin/enable',{method:'POST',headers:{'Authorization':'Bearer '+token}});var data=await res.json().catch(function(){return {}});if(!res.ok){throw new Error(data.detail||'Could not switch the panel on.');}location.href='./';}catch(e){say((e&&e.message)||'Could not reach the server.',true);b.disabled=false;b.textContent='Create admin account';}})(this)">Create admin account</button>
       </form>
 
-      <form id="otpForm" class="hidden">
-        <div class="field">
-          <label for="otpInput">6-digit code</label>
-          <input id="otpInput" class="otp" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="000000" autocomplete="one-time-code" />
-        </div>
-        <button id="verifyBtn" type="submit" class="btn">Verify &amp; open my panel</button>
-        <div class="links">
-          <button type="button" id="resendBtn">Resend code</button>
-          <button type="button" id="backBtn" class="muted">Change details</button>
-        </div>
-      </form>
+
 
       <p class="foot" id="signupFoot">Already have one? <a href="login/">Sign in</a></p>
       <p class="pwr">Powered by <b>Indo Workspace</b></p>
@@ -264,236 +245,5 @@
   </section>
 </div>
 
-<script type="module">
-  import { auth, BACKEND_URL, DOMAIN_NAME } from "../../firebase-config.js";
-  import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-  /* The @ beside the address is whatever domain was typed above it. */
-  const suffixOf = () => {
-    const field = document.getElementById("companyDomain");
-    const suffix = document.getElementById("addressDomain");
-    if (!field || !suffix) return;
-    const typed = field.value.trim().toLowerCase();
-    suffix.textContent = "@" + (typed || "yourcompany.in");
-  };
-  document.getElementById("companyDomain")?.addEventListener("input", suffixOf);
-  document.getElementById("companyDomain")?.addEventListener("change", suffixOf);
-  document.getElementById("companyDomain")?.addEventListener("blur", suffixOf);
-  // Autofill fills without a keypress, so the suffix is set once when the page is ready.
-  suffixOf();
-
-  const form = document.getElementById("signupForm");
-  const otpForm = document.getElementById("otpForm");
-  const alertBox = document.getElementById("alertBox");
-  const submitBtn = document.getElementById("submitBtn");
-  // No address field here: the owner's own address is his first name on his domain, and
-  // every other address is made in the admin panel, where he can see them all.
-  function addressName() {
-    const full = (document.getElementById("fullName").value || "").trim().toLowerCase();
-    const first = full.split(/\s+/)[0].replace(/[^a-z0-9._]/g, "");
-    return (first || "admin").slice(0, 30);
-  }
-  function addressFor() {
-    const domain = (document.getElementById("companyDomain").value || "").trim().toLowerCase();
-    return `${addressName()}@${domain}`;
-  }
-  const step1 = document.getElementById("step1");
-  const step2 = document.getElementById("step2");
-
-  let pending = null;   // { email, password, name, recovery }
-
-  const agreeBox = document.getElementById("signupAgree");
-
-  // Show, so a typo in a password is caught here and not at the next sign in.
-  const showBtn = document.getElementById("showPassword");
-  const passInput = document.getElementById("password");
-  const showBtn2 = document.getElementById("showPasswordConfirm");
-  const passInput2 = document.getElementById("passwordConfirm");
-  if (showBtn2 && passInput2) {
-    showBtn2.addEventListener("click", () => {
-      const showing = passInput2.type === "text";
-      passInput2.type = showing ? "password" : "text";
-      showBtn2.textContent = showing ? "Show" : "Hide";
-    });
-  }
-
-  if (showBtn && passInput) {
-    showBtn.addEventListener("click", () => {
-      const showing = passInput.type === "text";
-      passInput.type = showing ? "password" : "text";
-      showBtn.textContent = showing ? "Show" : "Hide";
-    });
-  }
-
-  // The version of the terms the page links to, so what was accepted can be named later.
-  const TERMS_VERSION = "2026-11-27";
-  let termsAcceptedAt = "";
-  agreeBox.addEventListener("change", () => {
-    termsAcceptedAt = agreeBox.checked ? new Date().toISOString() : "";
-  });
-
-  // Grey and unclickable until every field is filled and the box is ticked. The button stays
-  // in place, so a person can see what is still missing instead of hunting for it.
-  function signupReady() {
-    const ready = form.checkValidity() &&
-      document.getElementById("fullName").value.trim() !== "" &&
-      document.getElementById("companyDomain").value.trim().includes(".") &&
-      document.getElementById("recoveryEmail").value.trim() !== "" &&
-      document.getElementById("password").value.length >= 6 &&
-      document.getElementById("passwordConfirm").value === document.getElementById("password").value &&
-      agreeBox.checked;
-    submitBtn.disabled = !ready;
-  }
-  // A mismatch is said plainly, and in red, before the button is pressed.
-  function checkMatch() {
-    const first = document.getElementById("password").value;
-    const again = document.getElementById("passwordConfirm").value;
-    const hint = document.getElementById("passwordHint");
-    if (!again) {
-      hint.textContent = "Both must match.";
-      hint.className = "hint";
-      return;
-    }
-    if (first === again) {
-      hint.textContent = "Both match.";
-      hint.className = "hint good";
-    } else {
-      hint.textContent = "These two do not match.";
-      hint.className = "hint bad";
-    }
-  }
-  document.getElementById("password").addEventListener("input", checkMatch);
-  document.getElementById("passwordConfirm").addEventListener("input", checkMatch);
-
-  form.addEventListener("input", signupReady);
-  form.addEventListener("change", signupReady);
-  form.addEventListener("keyup", signupReady);
-  form.addEventListener("pointerdown", signupReady);
-  agreeBox.addEventListener("change", signupReady);
-  signupReady();
-  // Autofill can fill every field without firing a single event. Look again for a moment.
-  let autofillWatch = 0;
-  const autofillTimer = setInterval(() => {
-    signupReady();
-    if (++autofillWatch > 12) clearInterval(autofillTimer);
-  }, 500);
-  document.addEventListener("visibilitychange", signupReady);
-
-  // A reply is not always JSON: a proxy error page arrives as HTML, and json() then throws
-  // a parse error that says nothing useful to a person.
-  async function readJson(response, fallback) {
-    const raw = await response.text();
-    try {
-      return JSON.parse(raw);
-    } catch (_) {
-      return { detail: fallback };
-    }
-  }
-
-  function showAlert(msg, isError = true) {
-    alertBox.textContent = msg;
-    alertBox.className = `alert ${isError ? "err" : "ok"}`;
-  }
-
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (!agreeBox.checked) {
-      showAlert("Tick the box to agree to the Terms of Use and the Privacy Policy.");
-      return;
-    }
-    alertBox.className = "alert err hidden";
-
-    const name = document.getElementById("fullName").value.trim();
-    const domain = document.getElementById("companyDomain").value.trim().toLowerCase()
-      .replace(/^https?:\/\//, "").replace(/\/$/, "");
-    const recovery = document.getElementById("recoveryEmail").value.trim().toLowerCase();
-    const password = document.getElementById("password").value;
-
-    submitBtn.disabled = true;
-    submitBtn.textContent = "Creating the panel…";
-    showAlert("Working…", false);
-
-    try {
-      // No mailbox is made here and no address is handed out: this is the panel account
-      // for a domain, and the panel sign in asks for the domain and the password.
-      const res = await fetch(`${BACKEND_URL}/api/admin/signup`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, domain, recovery_email: recovery, password }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "Could not create the panel account.");
-
-      // The account is made. The sign in is a separate step, so a sign in that fails here
-      // cannot make the account look as if it was never created.
-      try {
-        await signInWithEmailAndPassword(auth, `admin@${domain}`, password);
-        window.location.href = "../";
-      } catch (signInError) {
-        showAlert("The panel account is made. Sign in with your domain and password.", false);
-        window.location.href = "login/";
-      }
-    } catch (err) {
-      showAlert(err.message || "Could not create the panel account.", true);
-      submitBtn.disabled = false;
-      submitBtn.textContent = "Create admin account";
-    }
-  });
-
-  // Letters in the code box are always a typo, so they are removed as they are typed.
-  document.getElementById("otpInput").addEventListener("input", (e) => {
-    const clean = e.target.value.replace(/\D/g, "").slice(0, 6);
-    if (clean !== e.target.value) e.target.value = clean;
-  });
-
-  document.getElementById("resendBtn").addEventListener("click", async () => {
-    try {
-      const user = auth.currentUser;
-      if (!user) throw new Error("Your session ended. Please sign in again.");
-      const token = await user.getIdToken();
-      const res = await fetch(`${BACKEND_URL}/api/auth/send-signup-otp`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
-        body: JSON.stringify({ recovery_email: pending.recovery })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "Could not resend the code.");
-      const masked = (data.maskedRecoveryEmail || "").trim();
-      showAlert(masked ? `New code sent to ${masked}.` : "A new code has been sent.", false);
-
-      // One code, then a minute: pressing again at once only earns a rate limit.
-      const btn = document.getElementById("resendBtn");
-      let wait = 60;
-      btn.disabled = true;
-      btn.textContent = `Resend in ${wait}s`;
-      const tick = setInterval(() => {
-        wait -= 1;
-        if (wait <= 0) {
-          clearInterval(tick);
-          btn.textContent = "Resend code";
-          btn.disabled = false;
-        } else {
-          btn.textContent = `Resend in ${wait}s`;
-        }
-      }, 1000);
-    } catch (err) {
-      showAlert(err.message, true);
-    }
-  });
-
-  document.getElementById("backBtn").addEventListener("click", async () => {
-    // The sign in made for this half finished account is kept: signing out here meant the
-    // same address could never be tried again, because the account already existed.
-    pending = null;
-    alertBox.className = "alert err hidden";
-    otpForm.classList.add("hidden");
-    form.classList.remove("hidden");
-    document.getElementById("signupFoot").classList.remove("hidden");
-    document.getElementById("signupTitle").textContent = "Create your admin account";
-    document.getElementById("signupSub").textContent = "You sign in as the owner. The records, the mailboxes and the plan come next, inside your panel.";
-    step2.classList.remove("on");
-    step1.classList.add("on");
-  });
-</script>
 </body>
 </html>
