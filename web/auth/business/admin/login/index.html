@@ -57,14 +57,14 @@
   </form>
 
   <p class="foot">
-    Not an admin? <a href="../../../auth/">Sign in to a mailbox</a>
+    Not an admin? <a href="../../">Sign in to a mailbox</a>
   </p>
 </div>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { firebaseConfig } from "../../../firebase-config.js";
+  import { firebaseConfig } from "../../../../firebase-config.js";
 
   const BACKEND = "https://eyemail-backend.onrender.com";
   const form = document.getElementById("loginForm");
@@ -107,7 +107,7 @@
         await signOut(auth);
         throw new Error("That account is not an admin. Use the mailbox sign in instead.");
       }
-      window.location.href = "../";
+      window.location.href = "../../../business/admin/";
     } catch (err) {
       const raw = String(err.message || "");
       fail(
