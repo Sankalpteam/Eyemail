@@ -191,9 +191,9 @@
 
       <form id="loginForm">
         <div class="field">
-          <label for="emailInput">Your domain</label>
-          <input id="emailInput" type="text" autofocus required placeholder="yourcompany.in" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" style="text-transform:lowercase" />
-          <p class="hint">The domain this panel belongs to, not an address.</p>
+          <label for="emailInput">Your Eyemail ID</label>
+          <input id="emailInput" type="text" autofocus required placeholder="yourname@eyemail.in" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" style="text-transform:lowercase" />
+          <p class="hint">The address you switched the panel on for.</p>
         </div>
         <div class="field">
           <div class="row-between">
@@ -301,7 +301,7 @@
   function afterSignIn() {
     const next = new URLSearchParams(location.search).get("next") || "";
     if (next.startsWith("/") && !next.startsWith("//")) return next;
-    return "../../../business/admin/";
+    return "../../../../business/admin/";
   }
 
   // Already signed in, and no link to open: the mailbox is where they belong.
@@ -368,7 +368,7 @@
     // The domain is what the owner knows; the login behind it is admin@<domain>.
     let raw = document.getElementById("emailInput").value.trim().toLowerCase()
       .replace(/^https?:\/\//, "").replace(/\/$/, "");
-    if (!raw.includes("@")) raw = `admin@${raw}`;
+    if (!raw.includes("@")) raw = `admin@${raw}`;   // a bare domain still works
     const password = document.getElementById("passwordInput").value;
 
     loginBtn.disabled = true;
