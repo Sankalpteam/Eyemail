@@ -101,15 +101,20 @@
   import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import { auth } from "../../../firebase-config.js";
   const BACKEND = "https://eyemail-backend.onrender.com";
+  // The page must wait for the first answer from Firebase before it asks the server
+  // anything, or it arrives with no token and the server says to sign in.
+  let authReady;
+  const ready = new Promise((resolve) => { authReady = resolve; });
   onAuthStateChanged(auth, (user) => {
     document.getElementById("who").textContent = user ? user.email : "not signed in";
+    authReady(user);
   });
   document.getElementById("signOut").addEventListener("click", async () => {
     await signOut(auth);
     location.href = "../../auth/business/admin/login/";
   });
   async function token() {
-    const user = auth.currentUser;
+    const user = await ready;
     if (!user) throw new Error("Sign in with a panel account.");
     return user.getIdToken();
   }
