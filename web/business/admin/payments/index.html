@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="robots" content="noindex" />
-<title>Payments — Eyemail Admin</title>
+<title>Space — Eyemail Admin</title>
 <link rel="icon" type="image/png" sizes="48x48" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-48.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -68,8 +68,24 @@
     flex-direction:row;overflow-x:auto;align-items:center}aside .brand{padding:0 12px 0 4px}
     aside .foot{margin:0 0 0 auto;border:none;padding:0}main{padding:20px 16px 60px}
     .tiles{grid-template-columns:1fr}}
+  .poolhead{display:flex;align-items:center;gap:16px}
+  .poolhead b{font-size:19px}
+  .poolnum{margin-left:auto;text-align:right}
+  .poolnum b{font-size:20px}
+  .poolnum span{display:block;font-size:12px;color:var(--text-3)}
+  .meter{height:12px;border-radius:999px;background:var(--bg);margin:14px 0 8px;overflow:hidden}
+  .meter div{height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .3s}
+  .meter div.full{background:var(--danger)}
+  .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:20px}
+  .plan b{font-size:17px}
+  .plan .price{font-size:24px;font-weight:700;margin:6px 0 2px}
+  .plan .price span{font-size:12px;font-weight:500;color:var(--text-3)}
+  .plan.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(24,87,184,.12)}
+  .plan .btn{margin-top:10px;width:100%}
 </style>
 </head>
+<body>
+<body>
 <body>
 <div class="app">
   <aside>
@@ -82,18 +98,27 @@
     <a class="item" href="../abuse/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 8h14"/></svg>Limits</a>
     <div class="foot"><span id="who">—</span><button id="signOut" type="button">Sign out</button></div>
   </aside>
-  <main>
-    <header class="page"><div class="t"><h1>Payments</h1><p class="sub">Orders, and what was paid.</p></div></header>
-    <div class="tiles"><div class="tile"><b id="n">—</b><span>orders</span></div><div class="tile"><b>—</b><span>paid</span></div><div class="tile"><b>—</b><span>waiting</span></div></div>
-    <div class="card"><div id="body" class="muted">Reading…</div></div>
+  <main>    <header class="page"><div class="t"><h1>Payments</h1>
+      <p class="sub">The plan, and what was paid. A plan is switched on by the provider, never by this page.</p></div></header>
+    <div class="card" id="now" style="margin-bottom:20px">
+      <div class="poolhead"><div><b id="planName">—</b><span class="muted" id="planEnds"></span></div>
+        <div class="poolnum"><b id="planState">—</b><span>state</span></div></div>
+      <p class="muted" id="planNote"></p>
+    </div>
+    <div class="plans" id="plans"></div>
+    <div class="tiles">
+      <div class="tile"><b id="n">—</b><span>orders</span></div>
+      <div class="tile"><b id="paid">—</b><span>paid</span></div>
+      <div class="tile"><b id="waiting">—</b><span>waiting</span></div>
+    </div>
+    <div id="body"><p class="muted">Reading…</p></div>
   </main>
 </div>
+<script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
 <script type="module">
   import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import { auth } from "../../../firebase-config.js";
   const BACKEND = "https://eyemail-backend.onrender.com";
-  // The page must wait for the first answer from Firebase before it asks the server
-  // anything, or it arrives with no token and the server says to sign in.
   let authReady;
   const ready = new Promise((resolve) => { authReady = resolve; });
   onAuthStateChanged(auth, (user) => {
@@ -109,26 +134,83 @@
     if (!user) throw new Error("Sign in with a panel account.");
     return user.getIdToken();
   }
-  const body = document.getElementById("body");
-  try {
-    const res = await fetch(`${BACKEND}/api/admin/payments`, { headers: { Authorization: `Bearer ${await token()}` } });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.detail || "This account may not see payments.");
-    const rows = (data.orders || []).map(r => `<tr><td><code>${r.id}</code></td><td>${r.address}</td><td>${r.plan}</td><td>${r.status}</td><td>${r.createdAt}</td></tr>`).join("");
-    const n = document.getElementById("n");
-    if (n) n.textContent = (data.orders || []).length;
-    const os = data.orders || [];
-    const tile = (i, v) => { const el = document.querySelectorAll(".tile b")[i]; if (el) el.textContent = v; };
-    tile(1, os.filter(r => r.status === "paid").length);
-    tile(2, os.filter(r => r.status !== "paid").length);
-    body.className = "";
-    body.innerHTML = rows
-      ? `<table><tr><th>Order</th><th>Address</th><th>Plan</th><th>Status</th><th>Made</th></tr>${rows}</table>`
-      : '<p class="muted">Nothing paid yet.</p>';
-  } catch (e) {
-    body.className = "err";
-    body.textContent = e.message || "This account may not see payments.";
+  const esc = (v) => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+  const PLANS = [
+    { id: "basic", name: "Basic", price: 49, size: "2 GB" },
+    { id: "business", name: "Business", price: 99, size: "5 GB" },
+  ];
+
+  function drawPlans(prices, current) {
+    document.getElementById("plans").innerHTML = PLANS.map(p => `
+      <div class="card plan${current === p.id ? " on" : ""}">
+        <b>${p.name}</b>
+        <div class="price">₹${prices[p.id] ?? p.price}<span>/month</span></div>
+        <p class="muted">${p.size} of storage, and every address on your domain.</p>
+        <button class="btn" type="button" data-buy="${p.id}">${current === p.id ? "Renew" : "Buy"}</button>
+      </div>`).join("");
   }
+
+  async function load() {
+    const list = document.getElementById("body");
+    try {
+      const res = await fetch(`${BACKEND}/api/billing/status`, { headers: { Authorization: `Bearer ${await token()}` } });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "This account may not see payments.");
+
+      document.getElementById("planName").textContent = data.plan || "free";
+      document.getElementById("planState").textContent = data.plan === "pending" ? "not paid" : (data.plan === "free" ? "free" : "active");
+      document.getElementById("planEnds").textContent = data.planEndsAt ? "ends " + data.planEndsAt.slice(0, 10) : "";
+      document.getElementById("planNote").textContent = data.configured
+        ? "Payments are on. A plan starts when the provider confirms the money."
+        : "Payments are not switched on yet on this server.";
+
+      drawPlans(data.prices || {}, data.plan);
+
+      const last = data.last || {};
+      list.innerHTML = last && last.orderId
+        ? `<div class="card"><table><tr><th>Last payment</th><th>Plan</th><th>Amount</th><th>When</th></tr>
+             <tr><td><code>${esc(last.orderId)}</code></td><td>${esc(last.plan)}</td><td>₹${esc(last.amount)}</td><td>${esc((last.at || "").slice(0, 10))}</td></tr></table></div>`
+        : '<div class="card"><p class="muted">Nothing paid yet.</p></div>';
+      document.getElementById("n").textContent = last && last.orderId ? "1" : "0";
+      document.getElementById("paid").textContent = last && last.orderId ? "1" : "0";
+      document.getElementById("waiting").textContent = "0";
+    } catch (e) {
+      list.innerHTML = `<div class="card"><p class="err">${esc(e.message || "Could not read the payments.")}</p></div>`;
+    }
+  }
+
+  document.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-buy]");
+    if (!btn) return;
+    const plan = btn.getAttribute("data-buy");
+    btn.disabled = true;
+    btn.textContent = "Starting…";
+    try {
+      const res = await fetch(`${BACKEND}/api/billing/order`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${await token()}` },
+        body: JSON.stringify({ plan }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "The payment could not be started.");
+      if (typeof Cashfree === "function" && data.sessionId) {
+        const cashfree = Cashfree({ mode: data.env === "production" ? "production" : "sandbox" });
+        await cashfree.checkout({ paymentSessionId: data.sessionId, redirectTarget: "_modal" });
+        await load();
+      } else {
+        throw new Error("The payment window could not open. Try again.");
+      }
+    } catch (err) {
+      const list = document.getElementById("body");
+      list.insertAdjacentHTML("afterbegin", `<div class="card"><p class="err">${esc(err.message || "The payment could not be started.")}</p></div>`);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Buy";
+    }
+  });
+
+  load();
 </script>
 </body>
 </html>
