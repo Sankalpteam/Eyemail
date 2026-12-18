@@ -19,9 +19,21 @@
   a.row:hover{border-color:var(--accent)}
   a.row b{display:block;font-size:14.5px}
   a.row span{display:block;font-size:12.5px;color:var(--text-2)}
+  .top{background:var(--surface);border-bottom:1px solid var(--border)}
+  .top .in{max-width:640px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:12px}
+  .top b{flex:1;font-size:15px}
+  .top span{font-size:12px;color:var(--text-3)}
+  .top button{font:inherit;font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:9px;
+    border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer}
+  .top button:hover{border-color:var(--accent);color:var(--accent)}
 </style>
 </head>
 <body>
+<div class="top"><div class="in">
+  <b>Eyemail Admin</b>
+  <span id="who">—</span>
+  <button id="signOut" type="button">Sign out</button>
+</div></div>
 <div class="wrap">
   <h1>Admin</h1>
   <p class="sub">Operations only. No screen here can open a mailbox.</p>
@@ -31,5 +43,18 @@
   <a class="row" href="payments/"><b>Payments</b><span>Orders, and what was paid.</span></a>
   <a class="row" href="abuse/"><b>Limits</b><span>Mails a day per account.</span></a>
 </div>
+<script type="module">
+  import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { auth } from "../../firebase-config.js";
+
+  onAuthStateChanged(auth, (user) => {
+    document.getElementById("who").textContent = user ? user.email : "not signed in";
+  });
+
+  document.getElementById("signOut").addEventListener("click", async () => {
+    await signOut(auth);
+    location.href = "../../auth/business/admin/login/";
+  });
+</script>
 </body>
 </html>

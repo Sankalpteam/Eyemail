@@ -43,9 +43,8 @@
   <p class="err" id="err" hidden></p>
 </div>
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { firebaseConfig } from "../../firebase-config.js";
+  import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { auth } from "../../firebase-config.js";
 
   const BACKEND = "https://eyemail-backend.onrender.com";
   const path = "/api/admin/accounts";
@@ -58,9 +57,7 @@
     body.innerHTML = "";
   }
 
-  try {
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
+  {
     onAuthStateChanged(auth, async (user) => {
       if (!user) { fail("Sign in with an admin account."); return; }
       try {
@@ -73,8 +70,6 @@
         fail("Could not reach the server.");
       }
     });
-  } catch (e) {
-    fail("This page could not sign in.");
   }
 
   function render(data) {
