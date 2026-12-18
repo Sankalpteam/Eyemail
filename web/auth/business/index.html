@@ -224,7 +224,10 @@
         </div>
         <div class="agree">
           <input id="signupAgree" type="checkbox" />
-          <label for="signupAgree">I agree to the <a href="../../business/client/settings/terms-of-use/" target="_blank" rel="noopener">Terms of Use</a> and the <a href="../../business/client/settings/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a>.</label>
+          <label for="signupAgree">I agree to these:</label>
+          <a href="../../business/client/settings/terms-of-use/" target="_blank" rel="noopener">Terms of Use</a>
+          <span>&middot;</span>
+          <a href="../../business/client/settings/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a>
         </div>
         <button id="submitBtn" type="submit" class="btn" disabled>Create admin account</button>
       </form>
@@ -327,10 +330,10 @@
       agreeBox.checked;
     submitBtn.disabled = !ready;
   }
-  ["fullName", "companyDomain", "recoveryEmail", "password", "passwordConfirm"].forEach((id) => {
-    document.getElementById(id).addEventListener("input", signupReady);
-    document.getElementById(id).addEventListener("change", signupReady);
-  });
+  form.addEventListener("input", signupReady);
+  form.addEventListener("change", signupReady);
+  form.addEventListener("keyup", signupReady);
+  form.addEventListener("pointerdown", signupReady);
   agreeBox.addEventListener("change", signupReady);
   signupReady();
   // Autofill can fill every field without firing a single event. Look again for a moment.
