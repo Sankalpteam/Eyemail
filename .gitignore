@@ -22,3 +22,6 @@ web/auth/login.html
 web/auth/forgot-password.html
 web/auth/personal/index.html
 web/auth/signup.html
+web/auth/business/index.html
+web/auth/business/login.html
+web/auth/business/forgot-password.html
