@@ -210,7 +210,7 @@
             <input id="username" type="text" required minlength="3" maxlength="30" pattern="[A-Za-z0-9._]{3,30}" title="3 to 30 letters, numbers, dots or underscores" placeholder="sales" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="text-transform:lowercase" />
             <span id="addressDomain">@yourcompany.in</span>
           </div>
-          <p id="usernameHint" class="hint">The part before the @. 3 to 30 letters, numbers, dots or underscores.</p>
+          <p id="usernameHint" class="hint">The part before the @. For example sales.</p>
         </div>
         <div class="field">
           <label for="recoveryEmail">Recovery email</label>
@@ -259,6 +259,20 @@
 <script type="module">
   import { auth, BACKEND_URL, DOMAIN_NAME } from "../../firebase-config.js";
   import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+  /* The @ beside the address is whatever domain was typed above it. */
+  const suffixOf = () => {
+    const field = document.getElementById("companyDomain");
+    const suffix = document.getElementById("addressDomain");
+    if (!field || !suffix) return;
+    const typed = field.value.trim().toLowerCase();
+    suffix.textContent = "@" + (typed || "yourcompany.in");
+  };
+  document.getElementById("companyDomain")?.addEventListener("input", suffixOf);
+  document.getElementById("companyDomain")?.addEventListener("change", suffixOf);
+  document.getElementById("companyDomain")?.addEventListener("blur", suffixOf);
+  // Autofill fills without a keypress, so the suffix is set once when the page is ready.
+  suffixOf();
 
   const form = document.getElementById("signupForm");
   const otpForm = document.getElementById("otpForm");
