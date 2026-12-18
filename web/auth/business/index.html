@@ -154,6 +154,8 @@
   .stepper .s.on{color:var(--text)}
   .stepper .s.on i{background:var(--accent);color:#fff}
   .stepper b{height:1px;flex:1;background:var(--border)}
+  .eye{font:inherit;font-size:12.5px;font-weight:600;color:var(--accent);background:none;border:0;
+    padding:0 10px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -205,31 +207,21 @@
           <p class="hint">The domain you already own, for example yourcompany.in.</p>
         </div>
         <div class="field">
-          <label for="username">Your address on it</label>
-          <div class="domain">
-            <input id="username" type="text" required minlength="3" maxlength="30" pattern="[A-Za-z0-9._]{3,30}" title="3 to 30 letters, numbers, dots or underscores" placeholder="sales" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="text-transform:lowercase" />
-            <span id="addressDomain">@yourcompany.in</span>
-          </div>
-          <p id="usernameHint" class="hint">The part before the @. For example sales.</p>
-        </div>
-        <div class="field">
           <label for="recoveryEmail">Recovery email</label>
           <input id="recoveryEmail" type="email" required placeholder="you@gmail.com" autocomplete="email" />
           <p class="hint">The code at signup goes here, and password resets later.</p>
         </div>
         <div class="field">
-          <label>Plan</label>
-          <div class="plans">
-            <label class="plan"><input type="radio" name="plan" value="basic" />
-              <span><b>&#8377;49</b> a month<br>2 GB storage</span></label>
-            <label class="plan"><input type="radio" name="plan" value="business" checked />
-              <span><b>&#8377;99</b> a month<br>5 GB and your domain</span></label>
+          <label for="password">Password</label>
+          <div class="domain">
+            <input id="password" type="password" required minlength="6" placeholder="Minimum 6 characters" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" />
+            <button type="button" id="showPassword" class="eye" aria-label="Show password">Show</button>
           </div>
-          <p class="hint">A business mailbox is never free. The plan is paid after the mailbox opens.</p>
         </div>
         <div class="field">
-          <label for="password">Password</label>
-          <input id="password" type="password" required minlength="6" placeholder="Minimum 6 characters" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" />
+          <label for="passwordConfirm">Password again</label>
+          <input id="passwordConfirm" type="password" required minlength="6" placeholder="Type it once more" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" />
+          <p id="passwordHint" class="hint">Both must match.</p>
         </div>
         <div class="agree">
           <input id="signupAgree" type="checkbox" />
@@ -278,14 +270,43 @@
   const otpForm = document.getElementById("otpForm");
   const alertBox = document.getElementById("alertBox");
   const submitBtn = document.getElementById("submitBtn");
-  const usernameInput = document.getElementById("username");
-  const usernameHint = document.getElementById("usernameHint");
+  // No address field here: the owner's own address is his first name on his domain, and
+  // every other address is made in the admin panel, where he can see them all.
+  function addressName() {
+    const full = (document.getElementById("fullName").value || "").trim().toLowerCase();
+    const first = full.split(/\s+/)[0].replace(/[^a-z0-9._]/g, "");
+    return (first || "admin").slice(0, 30);
+  }
+  function addressFor() {
+    const domain = (document.getElementById("companyDomain").value || "").trim().toLowerCase();
+    return `${addressName()}@${domain}`;
+  }
   const step1 = document.getElementById("step1");
   const step2 = document.getElementById("step2");
 
   let pending = null;   // { email, password, name, recovery }
 
   const agreeBox = document.getElementById("signupAgree");
+
+  // Show, so a typo in a password is caught here and not at the next sign in.
+  const showBtn = document.getElementById("showPassword");
+  const passInput = document.getElementById("password");
+  if (showBtn && passInput) {
+    showBtn.addEventListener("click", () => {
+      const showing = passInput.type === "text";
+      passInput.type = showing ? "password" : "text";
+      showBtn.textContent = showing ? "Show" : "Hide";
+    });
+  }
+
+  // Show, so a typo in a password is caught here and not at the next sign in.
+  const showBtn = document.getElementById("showPassword");
+  const passInput = document.getElementById("password");
+  showBtn.addEventListener("click", () => {
+    const showing = passInput.type === "text";
+    passInput.type = showing ? "password" : "text";
+    showBtn.textContent = showing ? "Show" : "Hide";
+  });
 
   // The version of the terms the page links to, so what was accepted can be named later.
   const TERMS_VERSION = "2026-11-27";
@@ -299,13 +320,14 @@
   function signupReady() {
     const ready = form.checkValidity() &&
       document.getElementById("fullName").value.trim() !== "" &&
-      usernameInput.value.trim() !== "" &&
+      document.getElementById("companyDomain").value.trim().includes(".") &&
       document.getElementById("recoveryEmail").value.trim() !== "" &&
       document.getElementById("password").value.length >= 6 &&
+      document.getElementById("passwordConfirm").value === document.getElementById("password").value &&
       agreeBox.checked;
     submitBtn.disabled = !ready;
   }
-  ["fullName", "username", "recoveryEmail", "password"].forEach((id) => {
+  ["fullName", "companyDomain", "recoveryEmail", "password", "passwordConfirm"].forEach((id) => {
     document.getElementById(id).addEventListener("input", signupReady);
     document.getElementById(id).addEventListener("change", signupReady);
   });
@@ -335,30 +357,6 @@
     alertBox.className = `alert ${isError ? "err" : "ok"}`;
   }
 
-  let checkTimer;
-  usernameInput.addEventListener("input", () => {
-    clearTimeout(checkTimer);
-    const val = usernameInput.value.trim().toLowerCase().split("@")[0];
-    if (val.length < 3) {
-      usernameHint.textContent = "3-30 characters: letters, numbers, dots, underscores.";
-      usernameHint.className = "hint";
-      return;
-    }
-    checkTimer = setTimeout(async () => {
-      try {
-        const res = await fetch(`${BACKEND_URL}/api/check-username/${encodeURIComponent(val)}`);
-        const data = await res.json().catch(() => ({}));
-        if (res.ok && data.available) {
-          usernameHint.textContent = `${val}@${(document.getElementById("companyDomain")?.value || "").trim().toLowerCase()} is yours`;
-          usernameHint.className = "hint good";
-        } else {
-          usernameHint.textContent = data.detail || "That name is taken. Try another.";
-          usernameHint.className = "hint bad";
-        }
-      } catch (_) {}
-    }, 450);
-  });
-
   form.addEventListener("submit", async (e) => {
     if (!agreeBox.checked) {
       e.preventDefault();
@@ -369,7 +367,7 @@
     alertBox.className = "alert err hidden";
 
     const name = document.getElementById("fullName").value.trim();
-    const username = usernameInput.value.trim().toLowerCase().split("@")[0];
+    const username = addressName();
     const recovery = document.getElementById("recoveryEmail").value.trim().toLowerCase();
     const password = document.getElementById("password").value;
 
@@ -458,9 +456,10 @@
 
       try {
         sessionStorage.setItem("eyemail_signup_domain", (document.getElementById("companyDomain")?.value || "").trim().toLowerCase());
-        sessionStorage.setItem("eyemail_signup_plan", (document.querySelector('input[name="plan"]:checked')?.value || "business"));
+        sessionStorage.setItem("eyemail_signup_plan", "business");
       } catch (_) {}
-      window.location.href = "../../business/client/app.html?setup=domain";
+      // Straight to the admin panel: the domain records, then the addresses, then the plan.
+      window.location.href = "../../business/admin/?setup=domain";
     } catch (err) {
       showAlert(err.message, true);
       btn.disabled = false;
