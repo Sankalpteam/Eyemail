@@ -533,6 +533,10 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
         <span>Trash</span>
       </button>
+      <button class="nav-item folder-btn" data-folder="all">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18"/><path d="M3 12h18"/><path d="M3 17h18"/></svg>
+        <span>All mail</span>
+      </button>
     </nav>
 
     <div class="rail-label"><span>Labels</span><button id="addLabelBtn" title="New label">+</button></div>
@@ -540,11 +544,11 @@
 
     <div class="rail-label">Workspace</div>
     <nav class="nav">
-      <button class="nav-item" id="openDomainBtn">
+      <button class="nav-item hidden" id="openDomainBtn">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/></svg>
         <span>Custom domain</span>
       </button>
-      <button class="nav-item" id="openBillingBtn">
+      <button class="nav-item hidden" id="openBillingBtn">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6 15h4"/></svg>
         <span>Billing</span>
         <span class="nav-plan" id="billingPlan"></span>
@@ -1079,7 +1083,7 @@
   // A folder file names its folder in the address, so the mailbox opens on it.
   {
     const asked = new URLSearchParams(location.search).get("folder");
-    if (asked && ["inbox", "starred", "sent", "drafts", "spam", "trash"].includes(asked)) {
+    if (asked && ["inbox", "starred", "sent", "drafts", "spam", "trash", "all"].includes(asked)) {
       currentFolder = asked;
     }
   }
@@ -1489,6 +1493,8 @@
       if (!searchResults) {
       if (currentFolder === "label") {
         if (!(m.labels || []).includes(currentLabel) || m.folder === "trash") return false;
+      } else if (currentFolder === "all") {
+        // Everything, from every folder, newest first.
       } else if (currentFolder === "starred") {
         if (!m.starred || m.folder === "trash") return false;
       } else if (m.folder !== currentFolder) return false;
@@ -1517,7 +1523,11 @@
   function renderList() {
     const list = filteredEmails();
     visibleIds = list.map((m) => m.id);
-    const title = currentFolder === "label" ? currentLabel : currentFolder;
+    const folderNames = {
+      inbox: "Inbox", starred: "Starred", sent: "Sent", drafts: "Drafts",
+      spam: "Spam", trash: "Trash", all: "All mail",
+    };
+    const title = currentFolder === "label" ? currentLabel : (folderNames[currentFolder] || currentFolder);
     document.getElementById("folderTitle").textContent = title;
     document.getElementById("mailCount").textContent = `${list.length} message${list.length === 1 ? "" : "s"}`;
 

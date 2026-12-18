@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<meta name="application-name" content="Eyemail" />
+<title>All mail — Eyemail</title>
+<style>
+  body{margin:0;background:#eef1f4;color:#101a2b;
+    font:15px/1.6 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif;
+    display:flex;align-items:center;justify-content:center;min-height:100vh}
+  @media (prefers-color-scheme: dark){body{background:#0d141d;color:#eaf0f5}}
+  .box{text-align:center;padding:24px}
+  .box p{margin:8px 0 0;font-size:13px;opacity:.7}
+</style>
+</head>
+<body>
+<div class="box">
+  <b>Opening All mail…</b>
+  <p>Every folder in one list.</p>
+</div>
+<script>
+  location.replace("../app.html?folder=all");
+</script>
+</body>
+</html>
