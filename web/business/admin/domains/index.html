@@ -43,6 +43,8 @@
   .tile{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px}
   .tile b{display:block;font-size:24px;letter-spacing:-.02em}
   .tile span{font-size:12.5px;color:var(--text-3)}
+  .head{display:flex;align-items:center;gap:14px}
+  .head button{margin-left:auto}
   .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px 18px}
   table{width:100%;border-collapse:collapse;font-size:14px}
   th,td{text-align:left;padding:13px 8px;border-bottom:1px solid var(--border);color:var(--text-2)}
@@ -92,7 +94,7 @@
       <p id="claimMsg" class="muted"></p>
     </div>
     <div class="tiles"><div class="tile"><b id="n">—</b><span>domains</span></div><div class="tile"><b>—</b><span>verified</span></div><div class="tile"><b>—</b><span>waiting</span></div></div>
-    <div class="card"><div id="body" class="muted">Reading…</div></div>
+    <div id="body"><p class="muted">Reading…</p></div>
   </main>
 </div>
 <script type="module">
@@ -115,6 +117,77 @@
   const claimMsg = document.getElementById("claimMsg");
   const claimBtn = document.getElementById("claimBtn");
   const domainInput = document.getElementById("domainInput");
+
+  const esc = (v) => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+  function recordRow(r) {
+    const extra = r.priority ? ` <span class="muted">priority ${esc(r.priority)}</span>` : "";
+    return `<tr><td><b>${esc(r.type)}</b></td><td><code>${esc(r.host || "@")}</code></td>
+      <td><code>${esc(r.value)}</code>${extra}</td><td>${esc(r.status || "pending")}</td></tr>`;
+  }
+
+  function domainCard(d) {
+    const state = d.verified ? "verified" : "waiting";
+    const rows = (d.dnsRecords || []).map(recordRow).join("");
+    return `<div class="card">
+      <div class="head"><div>
+        <h2 style="margin:0;font-size:19px">${esc(d.domain)}</h2>
+        <p class="sub" style="margin:2px 0 0">${state}${d.checkedAt ? " · checked " + esc(d.checkedAt) : ""}</p>
+      </div>
+      <button class="btn" type="button" data-check="${esc(d.domain)}">Check now</button></div>
+      ${rows ? `<table style="margin-top:12px"><tr><th>Type</th><th>Host</th><th>Value</th><th>State</th></tr>${rows}</table>` : '<p class="muted">No records yet.</p>'}
+      <p class="muted" id="msg-${esc(d.domain)}"></p>
+    </div>`;
+  }
+
+  async function load() {
+    try {
+      const res = await fetch(`${BACKEND}/api/domains`, { headers: { Authorization: `Bearer ${await token()}` } });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "This account may not see domains.");
+      const list = data.domains || [];
+      const n = document.getElementById("n");
+      if (n) n.textContent = list.length;
+      const tile = (i, v) => { const el = document.querySelectorAll(".tile b")[i]; if (el) el.textContent = v; };
+      tile(1, list.filter(d => d.verified).length);
+      tile(2, list.filter(d => !d.verified).length);
+      body.innerHTML = list.length
+        ? list.map(domainCard).join("")
+        : '<div class="card"><p class="muted">No domain yet. Add the one you own above.</p></div>';
+    } catch (e) {
+      body.innerHTML = `<div class="card"><p class="err">${esc(e.message || "Could not read the domains.")}</p></div>`;
+    }
+  }
+
+  body.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-check]");
+    if (!btn) return;
+    const domain = btn.getAttribute("data-check");
+    const msg = document.getElementById(`msg-${domain}`);
+    btn.disabled = true;
+    if (msg) { msg.className = "muted"; msg.textContent = "Looking up the records…"; }
+    try {
+      const res = await fetch(`${BACKEND}/api/domains/check`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${await token()}` },
+        body: JSON.stringify({ domain }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Could not check that domain.");
+      await load();
+      const again = document.getElementById(`msg-${domain}`);
+      if (again) {
+        again.className = data.verified ? "muted" : "err";
+        again.textContent = data.verified
+          ? "Verified. Mail can now use this domain."
+          : (data.detail || data.reason || "Not verified yet. Add the records marked pending, then check again.");
+      }
+    } catch (err) {
+      if (msg) { msg.className = "err"; msg.textContent = err.message || "Could not check that domain."; }
+      btn.disabled = false;
+    }
+  });
+
   claimBtn.addEventListener("click", async () => {
     const domain = domainInput.value.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/$/, "");
     if (!domain) { claimMsg.className = "err"; claimMsg.textContent = "Type the domain first."; return; }
@@ -130,34 +203,18 @@
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.detail || "Could not add that domain.");
       claimMsg.className = "muted";
-      claimMsg.textContent = "Added. The records to paste are in your mailbox settings.";
+      claimMsg.textContent = "Added. Paste the records below at your DNS provider, then press Check now.";
       domainInput.value = "";
-      location.reload();
+      await load();
     } catch (e) {
       claimMsg.className = "err";
       claimMsg.textContent = e.message || "Could not add that domain.";
     } finally {
-      btnState();
+      claimBtn.disabled = false;
     }
   });
-  function btnState() { claimBtn.disabled = false; }
-  try {
-    const res = await fetch(`${BACKEND}/api/admin/domains`, { headers: { Authorization: `Bearer ${await token()}` } });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.detail || "This account may not see domains.");
-    const rows = (data.domains || []).map(r => `<tr><td><code>${r.domain}</code></td><td>${r.owner}</td><td>${r.state}</td></tr>`).join("");
-    const ds = data.domains || [];
-    const tile = (i, v) => { const el = document.querySelectorAll(".tile b")[i]; if (el) el.textContent = v; };
-    tile(1, ds.filter(r => r.state === "verified").length);
-    tile(2, ds.filter(r => r.state !== "verified").length);
-    body.className = "";
-    body.innerHTML = rows
-      ? `<table><tr><th>Domain</th><th>Owner</th><th>State</th></tr>${rows}</table>`
-      : '<p class="muted">No domain yet. Add the one you own above.</p>';
-  } catch (e) {
-    body.className = "err";
-    body.textContent = e.message || "This account may not see domains.";
-  }
+
+  load();
 </script>
 </body>
 </html>
