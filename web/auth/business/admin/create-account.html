@@ -414,6 +414,7 @@
 
     submitBtn.disabled = true;
     submitBtn.textContent = "Creating the panel…";
+    showAlert("Working…", false);
 
     try {
       // No mailbox is made here and no address is handed out: this is the panel account
@@ -426,8 +427,15 @@
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.detail || "Could not create the panel account.");
 
-      await signInWithEmailAndPassword(auth, `admin@${domain}`, password);
-      window.location.href = "../";
+      // The account is made. The sign in is a separate step, so a sign in that fails here
+      // cannot make the account look as if it was never created.
+      try {
+        await signInWithEmailAndPassword(auth, `admin@${domain}`, password);
+        window.location.href = "../";
+      } catch (signInError) {
+        showAlert("The panel account is made. Sign in with your domain and password.", false);
+        window.location.href = "login/";
+      }
     } catch (err) {
       showAlert(err.message || "Could not create the panel account.", true);
       submitBtn.disabled = false;
