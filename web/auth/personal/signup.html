@@ -147,6 +147,10 @@
   .stepper .s.on{color:var(--text)}
   .stepper .s.on i{background:var(--accent);color:#fff}
   .stepper b{height:1px;flex:1;background:var(--border)}
+  .switch2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 0 20px}
+  .switch2 a{display:block;text-align:center;text-decoration:none;font-size:12px;font-weight:600;
+    padding:9px 6px;border:1px solid var(--border-strong);border-radius:9px;color:var(--text-2)}
+  .switch2 a.on{background:var(--accent);border-color:var(--accent);color:#fff}
 </style>
 </head>
 <body>
@@ -180,6 +184,12 @@
         <b></b>
         <span class="s" id="step2"><i>2</i> Verify</span>
       </div>
+      <div class="switch2">
+        <a class="on" href="login.html">Personal mail</a>
+        <a class="" href="../business/business-mail/login.html">Business mail</a>
+        <a class="" href="../business/admin/login/">Admin login</a>
+      </div>
+
       <h1 id="signupTitle">Create your Eyemail</h1>
       <p class="sub" id="signupSub">Pick your address, add a recovery mail, and you are in.</p>
 
