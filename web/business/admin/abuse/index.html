@@ -4,87 +4,87 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="robots" content="noindex" />
-<meta name="application-name" content="Eyemail" />
 <title>Limits — Eyemail Admin</title>
 <link rel="icon" type="image/png" sizes="48x48" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-48.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
-  :root{--bg:#eef1f4;--surface:#fff;--text:#101a2b;--text-2:#4a5a6a;--text-3:#8494a3;--accent:#1857b8;--border:#e2e8ee;--danger:#b23b3b}
-  @media (prefers-color-scheme: dark){:root{--bg:#0d141d;--surface:#131c26;--text:#eaf0f5;--text-2:#a4b4c2;--text-3:#6f8290;--accent:#6fa8ff;--border:#22303d;--danger:#ff8b8b}}
+  :root{--bg:#eef1f4;--surface:#fff;--text:#101a2b;--text-2:#4a5a6a;--text-3:#8494a3;
+    --accent:#1857b8;--border:#e2e8ee;--danger:#b23b3b;--ok:#1c7a4a}
+  @media (prefers-color-scheme: dark){:root{--bg:#0d141d;--surface:#131c26;--text:#eaf0f5;
+    --text-2:#a4b4c2;--text-3:#6f8290;--accent:#6fa8ff;--border:#22303d;--danger:#ff8b8b;--ok:#6bd39a}}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif}
-  .top{background:var(--surface);border-bottom:1px solid var(--border)}
-  .top .in{max-width:860px;margin:0 auto;padding:13px 20px;display:flex;align-items:center;gap:12px}
-  .top a.back{color:var(--text);text-decoration:none;display:inline-flex}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font:15px/1.6 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif}
+  .top{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
+  .top .in{max-width:860px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:12px}
+  .top .back{display:inline-flex;color:var(--text);text-decoration:none;font-weight:600;font-size:13px}
   .top b{flex:1;font-size:15px}
   .top span{font-size:12px;color:var(--text-3)}
-  .wrap{max-width:860px;margin:0 auto;padding:26px 20px 60px}
-  h1{font-size:21px;margin:0 0 4px;letter-spacing:-.02em}
-  .sub{color:var(--text-3);font-size:13px;margin:0 0 20px}
+  .top button{font:inherit;font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:9px;
+    border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer}
+  .wrap{max-width:860px;margin:0 auto;padding:24px 20px 60px}
+  h1{font-size:22px;margin:0 0 4px;letter-spacing:-.02em}
+  .sub{color:var(--text-3);font-size:13px;margin:0 0 18px}
   .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:14px}
   table{width:100%;border-collapse:collapse;font-size:13.5px}
-  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--border);color:var(--text-2)}
+  th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--border);color:var(--text-2)}
   th{color:var(--text);font-weight:600}
-  .muted{color:var(--text-3);font-size:12.5px}
+  tr:last-child td{border-bottom:none}
+  .muted{color:var(--text-3);font-size:13px}
   .err{color:var(--danger);font-size:13px}
-  code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+  .field{margin:0 0 12px}
+  label{display:block;font-size:12.5px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+  input{width:100%;font:inherit;font-size:14px;padding:11px 13px;border-radius:10px;
+    border:1px solid var(--border);background:var(--surface);color:var(--text)}
+  input:focus{outline:none;border-color:var(--accent)}
+  .btn{font:inherit;font-weight:600;font-size:14px;padding:11px 16px;border-radius:10px;border:none;
+    background:var(--accent);color:#fff;cursor:pointer}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  code{font-size:12.5px;background:var(--bg);padding:2px 6px;border-radius:6px}
+  .row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+  .row .field{flex:1;min-width:220px;margin:0}
 </style>
 </head>
 <body>
 <div class="top"><div class="in">
-  <a class="back" href="../index.html" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></a>
-  <b>Limits</b><span>Eyemail Admin</span>
+  <a class="back" href="../">&#8592; Admin</a>
+  <b>Limits</b>
+  <span id="who">—</span>
+  <button id="signOut" type="button">Sign out</button>
 </div></div>
 <div class="wrap">
   <h1>Limits</h1>
-  <p class="sub">How many mails an account sends a day.</p>
-  <div class="card" id="body"><p class="muted">Reading…</p></div>
-  <p class="err" id="err" hidden></p>
+  <p class="sub">Mails a day per account.</p>
+<div class="card"><div id="body" class="muted">Reading…</div></div>
 </div>
 <script type="module">
-  import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import { auth } from "../../../firebase-config.js";
-
   const BACKEND = "https://eyemail-backend.onrender.com";
-  const path = "/api/admin/abuse";
+  onAuthStateChanged(auth, (user) => {
+    document.getElementById("who").textContent = user ? user.email : "not signed in";
+  });
+  document.getElementById("signOut").addEventListener("click", async () => {
+    await signOut(auth);
+    location.href = "../../auth/business/admin/login/";
+  });
+  async function token() {
+    const user = auth.currentUser;
+    if (!user) throw new Error("Sign in with a panel account.");
+    return user.getIdToken();
+  }
   const body = document.getElementById("body");
-  const errEl = document.getElementById("err");
-
-  function fail(text) {
-    errEl.hidden = false;
-    errEl.textContent = text;
-    body.innerHTML = "";
-  }
-
-  {
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) { fail("Sign in with an admin account."); return; }
-      try {
-        const token = await user.getIdToken();
-        const res = await fetch(`${BACKEND}${path}`, { headers: { Authorization: `Bearer ${token}` } });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) { fail(data.detail || "Not allowed."); return; }
-        render(data);
-      } catch (e) {
-        fail("Could not reach the server.");
-      }
-    });
-  }
-
-  function render(data) {
-      function esc(v) { return String(v == null ? "" : v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
-  function bytes(n) {
-    const v = Number(n || 0);
-    if (v >= 1073741824) return (v / 1073741824).toFixed(2) + " GB";
-    if (v >= 1048576) return (v / 1048576).toFixed(1) + " MB";
-    if (v >= 1024) return (v / 1024).toFixed(1) + " KB";
-    return v + " B";
-  }
-const rows = (data.accounts || []).map((a) => `
-      <tr><td><code>${esc(a.address)}</code></td><td>${a.sentToday}</td><td>${a.limit}</td></tr>`).join("");
-    body.innerHTML = `<table><tr><th>Address</th><th>Sent today</th><th>Limit</th></tr>${rows || '<tr><td colspan="3" class="muted">None yet.</td></tr>'}</table>`;
-  }
+  try {
+    const res = await fetch(`${BACKEND}/api/admin/abuse`, { headers: { Authorization: `Bearer ${await token()}` } });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.detail || "This account may not see limits.");
+    const rows = (data.accounts || []).map(a => `<tr><td><code>${a.address}</code></td><td>${a.sentToday}</td><td>${a.limit}</td></tr>`).join("");
+    body.className = "";
+    body.innerHTML = rows
+      ? `<table><tr><th>Address</th><th>Sent today</th><th>Limit</th></tr>${rows}</table>`
+      : '<p class="muted">Nothing to show yet.</p>';
+  } catch (e) { body.className = "err"; body.textContent = e.message || "Could not read the limits."; }
 </script>
 </body>
 </html>
