@@ -191,8 +191,9 @@
 
       <form id="loginForm">
         <div class="field">
-          <label for="emailInput">Eyemail address</label>
-          <input id="emailInput" type="email" autofocus required placeholder="you@yourcompany.in" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" style="text-transform:lowercase" />
+          <label for="emailInput">Your domain</label>
+          <input id="emailInput" type="text" autofocus required placeholder="yourcompany.in" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" style="text-transform:lowercase" />
+          <p class="hint">The domain this panel belongs to, not an address.</p>
         </div>
         <div class="field">
           <div class="row-between">
@@ -364,14 +365,12 @@
       return;
     }
 
-    let raw = document.getElementById("emailInput").value.trim().toLowerCase();
-    if (!raw.includes("@")) raw = `${raw}@${DOMAIN_NAME}`;
+    // The domain is what the owner knows; the login behind it is admin@<domain>.
+    let raw = document.getElementById("emailInput").value.trim().toLowerCase()
+      .replace(/^https?:\/\//, "").replace(/\/$/, "");
+    if (!raw.includes("@")) raw = `admin@${raw}`;
     const password = document.getElementById("passwordInput").value;
 
-    if (raw.includes("@") && !raw.endsWith(`@${DOMAIN_NAME}`)) {
-      showAlert(`That is not an Eyemail address. Sign in with your @${DOMAIN_NAME} one.`);
-      return;
-    }
     loginBtn.disabled = true;
     loginBtn.textContent = "Signing in...";
     checkingSignIn = true;

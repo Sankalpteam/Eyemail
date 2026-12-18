@@ -399,112 +399,39 @@
   }
 
   form.addEventListener("submit", async (e) => {
+    e.preventDefault();
     if (!agreeBox.checked) {
-      e.preventDefault();
       showAlert("Tick the box to agree to the Terms of Use and the Privacy Policy.");
       return;
     }
-    e.preventDefault();
     alertBox.className = "alert err hidden";
 
     const name = document.getElementById("fullName").value.trim();
-    const username = addressName();
+    const domain = document.getElementById("companyDomain").value.trim().toLowerCase()
+      .replace(/^https?:\/\//, "").replace(/\/$/, "");
     const recovery = document.getElementById("recoveryEmail").value.trim().toLowerCase();
     const password = document.getElementById("password").value;
 
     submitBtn.disabled = true;
-    submitBtn.textContent = "Creating your account...";
+    submitBtn.textContent = "Creating the panel…";
 
     try {
-      const res = await fetch(`${BACKEND_URL}/api/auth/signup`, {
+      // No mailbox is made here and no address is handed out: this is the panel account
+      // for a domain, and the panel sign in asks for the domain and the password.
+      const res = await fetch(`${BACKEND_URL}/api/admin/signup`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, name, recovery_email: recovery, password, auto_address: true })
+        body: JSON.stringify({ name, domain, recovery_email: recovery, password }),
       });
-      const data = await readJson(res, "Could not create the account.");
-      if (!res.ok) {
-        const detail = String(data.detail || "");
-        throw new Error(
-          /exists|taken|already/i.test(detail)
-            ? "That address already has a sign-in. Sign in with it, or pick a different address."
-            : detail || "Could not create the account."
-        );
-      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Could not create the panel account.");
 
-      pending = { email: data.email, password, name, recovery };
-
-      // The server chose the uid, so sign in to get a token for the next step.
-      await signInWithEmailAndPassword(auth, pending.email, pending.password);
-
-      form.classList.add("hidden");
-      document.getElementById("signupFoot").classList.add("hidden");
-      otpForm.classList.remove("hidden");
-      document.getElementById("signupTitle").textContent = "Check your recovery mail";
-      document.getElementById("signupSub").textContent =
-        `Your address is ${data.email}. We sent a 6-digit code to ${data.maskedRecoveryEmail}. It expires in 10 minutes.`;
-      step1.classList.remove("on");
-      step2.classList.add("on");
-      document.getElementById("otpInput").focus();
+      await signInWithEmailAndPassword(auth, `admin@${domain}`, password);
+      window.location.href = "../";
     } catch (err) {
-      showAlert(err.message || "Signup failed", true);
-    } finally {
+      showAlert(err.message || "Could not create the panel account.", true);
+      submitBtn.disabled = false;
       submitBtn.textContent = "Create admin account";
-      signupReady();
-    }
-  });
-
-  otpForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (!pending) return;
-    const btn = document.getElementById("verifyBtn");
-    btn.disabled = true;
-    btn.textContent = "Checking code...";
-
-    try {
-      const user = auth.currentUser;
-      if (!user) throw new Error("Your session ended. Please sign in again.");
-      const token = await user.getIdToken();
-
-      const v = await fetch(`${BACKEND_URL}/api/auth/verify-signup-otp`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
-        body: JSON.stringify({ otp: document.getElementById("otpInput").value.trim() })
-      });
-      const vData = await readJson(v, "The server did not answer properly. Try again.");
-      if (!v.ok) throw new Error(vData.detail || "That code is not correct.");
-
-      const reg = await fetch(`${BACKEND_URL}/api/auth/register-mailbox`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
-        body: JSON.stringify({
-          username: pending.email.split("@")[0],
-          name: pending.name,
-          recovery_email: pending.recovery,
-          account_type: "business",
-          terms_version: TERMS_VERSION,
-          terms_accepted_at: termsAcceptedAt || new Date().toISOString(),
-        })
-      });
-      const regData = await readJson(reg, "The server did not answer properly. Try again.");
-      if (!reg.ok) {
-        // The code was accepted but the mailbox was not created, so the code is spent.
-        // Say what to do next instead of leaving the person pressing verify for ever.
-        throw new Error(
-          (regData.detail || "Could not create the mailbox.") +
-          " Press Change details and try a different address."
-        );
-      }
-
-      try {
-        sessionStorage.setItem("eyemail_signup_domain", (document.getElementById("companyDomain")?.value || "").trim().toLowerCase());
-        sessionStorage.setItem("eyemail_signup_plan", "business");
-      } catch (_) {}
-      // The two doors, where he chooses: his own panel first, the mailbox beside it.
-      window.location.href = "../../../business/admin/";
-    } catch (err) {
-      showAlert(err.message, true);
-      btn.disabled = false;
-      btn.textContent = "Verify & open my panel";
     }
   });
 
