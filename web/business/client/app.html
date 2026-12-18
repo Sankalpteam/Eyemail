@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-32.png" />
   <link rel="icon" type="image/svg+xml" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-180.png" />
-<link rel="manifest" href="../manifest.webmanifest" />
+<link rel="manifest" href="../../manifest.webmanifest" />
 <meta name="theme-color" content="#1857b8" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Eyemail" />
@@ -1056,7 +1056,7 @@
 <link rel="stylesheet" href="settings/connections/connections.css" />
 <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
 <script type="module">
-  import { auth, db, BACKEND_URL } from "../firebase-config.js";
+  import { auth, db, BACKEND_URL } from "../../firebase-config.js";
   import { mount as mountConnections } from "./settings/connections/connections.js";
   import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import { collection, doc, query, orderBy, onSnapshot, updateDoc, deleteDoc, writeBatch, limit, addDoc, getDocs, getDoc, setDoc, where }
@@ -1322,7 +1322,7 @@
 
   /* ---------- auth ---------- */
   onAuthStateChanged(auth, (user) => {
-    if (!user) { window.location.href = "../auth/login.html"; return; }
+    if (!user) { window.location.href = "../../auth/login.html"; return; }
     currentUser = user;
     document.getElementById("userEmailLabel").textContent = user.email;
     document.getElementById("userNameLabel").textContent = prefs.displayName || user.displayName || user.email.split("@")[0];
@@ -3221,7 +3221,7 @@
       if (!res.ok) throw new Error(data.detail || `Could not sign out the other devices (HTTP ${res.status}).`);
       clearPersonalLocal();
       await signOut(auth);
-      window.location.href = "../auth/login.html";
+      window.location.href = "../../auth/login.html";
     } catch (err) {
       toast(err.message);
       btn.disabled = false;
@@ -3271,7 +3271,7 @@
       if (!res.ok) throw new Error(data.detail || "Could not delete the account.");
       clearPersonalLocal();
       await signOut(auth);
-      window.location.href = "../auth/";
+      window.location.href = "../../auth/";
     } catch (err) {
       toast(err.message);
       btn.disabled = false;
@@ -3440,7 +3440,7 @@
   document.getElementById("logoutBtn").addEventListener("click", async () => {
     clearPersonalLocal();
     await signOut(auth);
-    window.location.href = "../auth/login.html";
+    window.location.href = "../../auth/login.html";
   });
 
   /* ---------- keyboard ---------- */

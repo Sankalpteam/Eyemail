@@ -41,7 +41,7 @@
       });
       const data = await res.json().catch(() => ({}));
       const kind = String((data.profile && data.profile.accountType) || "personal").toLowerCase();
-      window.location.replace(kind === "business" ? "business/app.html" : "personal/app.html");
+      window.location.replace(kind === "business" ? "business/index.html" : "personal/app.html");
     } catch (error) {
       // A mailbox that cannot be read is still one of the two; the personal one is the
       // smaller page and will say what is wrong itself.

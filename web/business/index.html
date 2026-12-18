@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<meta name="application-name" content="Eyemail" />
+<title>Business — Eyemail</title>
+<link rel="icon" type="image/png" sizes="48x48" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-48.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{--bg:#eef1f4;--surface:#fff;--text:#101a2b;--text-2:#4a5a6a;--text-3:#8494a3;--accent:#1857b8;--border:#e2e8ee}
+  @media (prefers-color-scheme: dark){:root{--bg:#0d141d;--surface:#131c26;--text:#eaf0f5;--text-2:#a4b4c2;--text-3:#6f8290;--accent:#6fa8ff;--border:#22303d}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif}
+  .wrap{max-width:640px;margin:0 auto;padding:38px 20px 60px}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:24px}
+  .brand img{width:32px;height:32px;border-radius:9px}
+  .brand b{font-size:16px;letter-spacing:-.01em}
+  h1{font-size:24px;line-height:1.2;letter-spacing:-.02em;margin:0 0 6px}
+  .sub{color:var(--text-3);font-size:13.5px;margin:0 0 22px}
+  .door{display:flex;align-items:flex-start;gap:14px;background:var(--surface);border:1px solid var(--border);
+    border-radius:16px;padding:18px;margin-bottom:14px;text-decoration:none;color:var(--text)}
+  .door:hover{border-color:var(--accent)}
+  .door .ico{width:38px;height:38px;flex:0 0 38px;border-radius:10px;background:var(--bg);border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;color:var(--accent)}
+  .door b{display:block;font-size:15px}
+  .door span{display:block;font-size:12.5px;color:var(--text-2);margin-top:2px}
+  .door[hidden]{display:none}
+  .note{font-size:12px;color:var(--text-3);margin-top:18px}
+  .note a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <img src="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-96.png" alt="" />
+    <b>Eyemail</b>
+  </div>
+
+  <h1>Business</h1>
+  <p class="sub">Two ways in. Choose the one you are.</p>
+
+  <a class="door" href="client/app.html">
+    <span class="ico">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>
+    </span>
+    <span>
+      <b>Client</b>
+      <span>Your mailbox: mail, folders, settings, and the people on your domain.</span>
+    </span>
+  </a>
+
+  <a class="door" href="admin/index.html" id="adminDoor" hidden>
+    <span class="ico">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+    </span>
+    <span>
+      <b>Admin</b>
+      <span>Accounts, domains, space, payments and limits. It cannot open a mailbox.</span>
+    </span>
+  </a>
+
+  <p class="note">Not a business mailbox? <a href="../personal/app.html">Go to your personal mailbox</a>.</p>
+</div>
+
+<script type="module">
+  // The admin door is shown only to an account that carries the flag, and the server checks
+  // it again on every call. Hiding it is a courtesy, not the lock.
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { firebaseConfig } from "../firebase-config.js";
+
+  const BACKEND = "https://eyemail-backend.onrender.com";
+  const door = document.getElementById("adminDoor");
+
+  try {
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) return;
+      try {
+        const token = await user.getIdToken();
+        const res = await fetch(`${BACKEND}/api/admin/whoami`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          door.hidden = !data.admin;
+        }
+      } catch (err) {
+        // Without an answer the door stays hidden, which is the safe way to fail.
+      }
+    });
+  } catch (err) {
+    // A page that cannot sign in still offers the mailbox.
+  }
+</script>
+</body>
+</html>
