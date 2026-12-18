@@ -18,3 +18,6 @@ native/.gradle/
 # the top level delete page is gone; its files sit inside each settings copy
 web/delete-account/
 web/business/admin/login/
+web/auth/login.html
+web/auth/forgot-password.html
+web/auth/personal/index.html
