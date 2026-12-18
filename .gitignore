@@ -14,3 +14,6 @@ native/.gradle/
 .idea/
 *.iml
 .DS_Store
+
+# the top level delete page is gone; its files sit inside each settings copy
+web/delete-account/
