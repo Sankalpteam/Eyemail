@@ -209,9 +209,20 @@
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.detail || "Could not add that domain.");
       claimMsg.className = "muted";
-      claimMsg.textContent = "Added. Paste the records below at your DNS provider, then press Check now.";
+      claimMsg.textContent = "Added. Paste these records at your DNS provider, then press Check now.";
       domainInput.value = "";
       await load();
+      // If the list did not come back with it (a slow read, a refused list), the answer to
+      // the add already holds the records, so they are drawn from that instead of nothing.
+      const info = data.domainInfo || {};
+      if (info.domain && !body.textContent.includes(info.domain)) {
+        body.insertAdjacentHTML("afterbegin", domainCard({
+          domain: info.domain,
+          verified: !!info.verified,
+          dnsRecords: info.dnsRecords || [],
+          checkedAt: info.checkedAt || "",
+        }));
+      }
     } catch (e) {
       claimMsg.className = "err";
       claimMsg.textContent = e.message || "Could not add that domain.";
