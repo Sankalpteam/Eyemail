@@ -74,7 +74,6 @@
 </head>
 <body>
 <div class="app">
-<div class="app">
   <aside>
     <div class="brand">Eyemail <span>Admin</span></div>
     <a class="item" href="../accounts/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>Accounts</a>
@@ -143,7 +142,11 @@
         ? `<div class="card"><table><tr><th>Address</th><th>Role</th><th>State</th><th>Added</th></tr>${rows.map(r => `<tr><td><code>${esc(r.address)}</code></td><td>${esc(r.role)}</td><td>${esc(r.status)}</td><td>${esc(r.addedAt)}</td></tr>`).join("")}</table></div>`
         : '<div class="card"><p class="muted">Nobody yet. Add the first person above.</p></div>';
     } catch (e) {
-      list.innerHTML = `<div class="card"><p class="err">${esc(e.message || "Could not read the people.")}</p></div>`;
+      const msg = String(e.message || "Could not read the people.");
+      list.innerHTML = /business account/i.test(msg)
+        ? `<div class="card"><p class="muted">A domain comes first. Add the one you own on the
+             <a href="../domains/">Domains</a> screen, then come back and add people.</p></div>`
+        : `<div class="card"><p class="err">${esc(msg)}</p></div>`;
     }
   }
 
