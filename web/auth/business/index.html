@@ -18,7 +18,7 @@
 <meta name="color-scheme" content="light dark" />
 
 <!-- kind: business -->
-<title>Create your business mail — Eyemail</title>
+<title>Create your admin account — Eyemail</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Azeret+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -91,9 +91,8 @@
     display:flex; border:1px solid var(--border-strong); border-radius:var(--r-md); overflow:hidden; background:var(--surface);
   }
   .domain input{border:0; border-radius:0; box-shadow:none !important; flex:1 1 auto; min-width:0}
-  .domain .eye{flex:0 0 auto; align-self:stretch; border-left:1px solid var(--border-strong);
-    background:transparent; color:var(--accent); font:inherit; font-size:12.5px; font-weight:600;
-    padding:0 12px; cursor:pointer}
+  .plainbtn{background:none; border:0; padding:0; margin:0; color:var(--accent);
+    font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; text-decoration:underline}
   .domain span{
     display:grid; place-items:center; padding:0 13px; background:var(--surface-3); color:var(--text-2);
     font:600 12.5px/1 "Plus Jakarta Sans",sans-serif; border-left:1px solid var(--border);
@@ -191,8 +190,8 @@
         <b></b>
         <span class="s" id="step2"><i>2</i> Verify</span>
       </div>
-      <h1 id="signupTitle">Create your business mail</h1>
-      <p class="sub" id="signupSub">Pick your address, add a recovery mail, and you are in.</p>
+      <h1 id="signupTitle">Create your admin account</h1>
+      <p class="sub" id="signupSub">You sign in as the owner. The records, the mailboxes and the plan come next, inside your panel.</p>
 
       <div id="alertBox" class="alert err hidden"></div>
 
@@ -215,24 +214,19 @@
         </div>
         <div class="field">
           <label for="password">Password</label>
-          <div class="domain">
-            <input id="password" type="password" required minlength="6" placeholder="Minimum 6 characters" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" />
-            <button type="button" id="showPassword" class="eye" aria-label="Show password">Show</button>
-          </div>
+          <input id="password" type="password" required minlength="6" placeholder="Minimum 6 characters" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" />
+          <p class="hint"><button type="button" id="showPassword" class="plainbtn">Show password</button></p>
         </div>
         <div class="field">
           <label for="passwordConfirm">Password again</label>
-          <div class="domain">
-            <input id="passwordConfirm" type="password" required minlength="6" placeholder="Type it once more" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" />
-            <button type="button" id="showPasswordConfirm" class="eye" aria-label="Show password">Show</button>
-          </div>
-          <p id="passwordHint" class="hint">Both must match.</p>
+          <input id="passwordConfirm" type="password" required minlength="6" placeholder="Type it once more" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" />
+          <p class="hint"><button type="button" id="showPasswordConfirm" class="plainbtn">Show password</button> &nbsp; <span id="passwordHint">Both must match.</span></p>
         </div>
         <div class="agree">
           <input id="signupAgree" type="checkbox" />
           <label for="signupAgree">I agree to the <a href="../../business/client/settings/terms-of-use/" target="_blank" rel="noopener">Terms of Use</a> and the <a href="../../business/client/settings/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a>.</label>
         </div>
-        <button id="submitBtn" type="submit" class="btn" disabled>Create your business mail</button>
+        <button id="submitBtn" type="submit" class="btn" disabled>Create admin account</button>
       </form>
 
       <form id="otpForm" class="hidden">
@@ -422,7 +416,7 @@
     } catch (err) {
       showAlert(err.message || "Signup failed", true);
     } finally {
-      submitBtn.textContent = "Create your business mail";
+      submitBtn.textContent = "Create admin account";
       signupReady();
     }
   });
@@ -531,8 +525,8 @@
     otpForm.classList.add("hidden");
     form.classList.remove("hidden");
     document.getElementById("signupFoot").classList.remove("hidden");
-    document.getElementById("signupTitle").textContent = "Create your business mail";
-    document.getElementById("signupSub").textContent = "Pick your address, add a recovery mail, and you are in.";
+    document.getElementById("signupTitle").textContent = "Create your admin account";
+    document.getElementById("signupSub").textContent = "You sign in as the owner. The records, the mailboxes and the plan come next, inside your panel.";
     step2.classList.remove("on");
     step1.classList.add("on");
   });
