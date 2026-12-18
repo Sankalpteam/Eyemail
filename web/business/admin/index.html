@@ -26,6 +26,8 @@
   .top button{font:inherit;font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:9px;
     border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer}
   .top button:hover{border-color:var(--accent);color:var(--accent)}
+  .note{background:#fff7e6;border:1px solid #f0d9a8;color:#7a5a12;border-radius:12px;padding:11px 14px;font-size:13px;margin:0 0 16px}
+  @media (prefers-color-scheme: dark){.note{background:#2a2314;border-color:#4a3d1c;color:#e8c97a}}
 </style>
 </head>
 <body>
@@ -37,6 +39,8 @@
 <div class="wrap">
   <h1>Admin</h1>
   <p class="sub">Operations only. No screen here can open a mailbox.</p>
+  <p id="notPanel" hidden class="note">This account is not a panel account yet.
+    <a href="../../auth/business/admin/create-account.html">Create admin account</a>.</p>
   <a class="row" href="accounts/"><b>Accounts</b><span>Every mailbox, and its state.</span></a>
   <a class="row" href="domains/"><b>Domains</b><span>Who owns which, and whether it is verified.</span></a>
   <a class="row" href="space/"><b>Space</b><span>Who is close to their limit.</span></a>
@@ -47,8 +51,20 @@
   import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import { auth } from "../../firebase-config.js";
 
-  onAuthStateChanged(auth, (user) => {
+  const BACKEND = "https://eyemail-backend.onrender.com";
+
+  onAuthStateChanged(auth, async (user) => {
     document.getElementById("who").textContent = user ? user.email : "not signed in";
+    if (!user) return;
+    // Say plainly when the panel was never switched on for this account, instead of
+    // letting every section fail on its own.
+    try {
+      const token = await user.getIdToken();
+      const res = await fetch(`${BACKEND}/api/admin/whoami`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) document.getElementById("notPanel").hidden = false;
+    } catch (_) {
+      /* offline: leave the note alone */
+    }
   });
 
   document.getElementById("signOut").addEventListener("click", async () => {
