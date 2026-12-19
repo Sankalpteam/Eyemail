@@ -336,3 +336,11 @@ aside .acct-pop .foot{display:flex !important; flex-direction:column; gap:10px}
 @media (min-width:1360px){
   aside a.item svg{display:inline-block}
 }
+
+@media (min-width:861px){
+  aside{justify-content:space-between}
+  aside a.item{flex:1 1 auto; justify-content:center; min-width:0; overflow:hidden}
+  aside a.item svg{flex:0 0 auto}
+  aside .brand{flex:0 0 auto}
+  aside .acct{flex:0 0 auto; margin-left:0}
+}
