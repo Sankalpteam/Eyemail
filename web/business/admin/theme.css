@@ -304,7 +304,7 @@ aside .acct-pop .foot button:hover{background:#ffecec}
 /* The panel covers the window, so the page colour never stops halfway down. */
 .app{min-height:100vh; background:transparent}
 main{background:transparent}
-html{background:var(--bg)}
+html{background:var(--bg); overflow-y:scroll; scrollbar-gutter:stable}
 
 /* Sign out is only ever inside the account panel. Until the panel is built, the row is
    hidden, so no screen ever flashes a loose Sign out under the bar. */
