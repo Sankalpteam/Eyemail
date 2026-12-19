@@ -53,7 +53,7 @@ export function start(prefix = "../") {
   if (out) {
     out.addEventListener("click", async () => {
       await signOut(auth);
-      location.href = `${prefix}../../auth/business/admin/login/`;
+      location.href = `${prefix}../../auth/business/admin/login/index.html`;
     });
   }
 }
