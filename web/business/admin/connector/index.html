@@ -74,6 +74,7 @@
     border:1px solid var(--border);background:transparent;color:var(--danger);cursor:pointer}
   .plain:hover{background:var(--bg)}
 </style>
+<link rel="stylesheet" href="../theme.css" />
 </head>
 <body>
 <body>
@@ -116,8 +117,8 @@
 </div>
 <script type="module">
   import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { auth } from "../../../firebase-config.js";
-  const BACKEND = "https://eyemail-backend.onrender.com";
+  import { auth, BACKEND_URL } from "../../../firebase-config.js";
+  const BACKEND = BACKEND_URL;
   let authReady;
   const ready = new Promise((resolve) => { authReady = resolve; });
   onAuthStateChanged(auth, (user) => {

@@ -83,6 +83,7 @@
   .plan.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(24,87,184,.12)}
   .plan .btn{margin-top:10px;width:100%}
 </style>
+<link rel="stylesheet" href="../theme.css" />
 </head>
 <body>
 <body>
@@ -121,8 +122,8 @@
 <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
 <script type="module">
   import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { auth } from "../../../firebase-config.js";
-  const BACKEND = "https://eyemail-backend.onrender.com";
+  import { auth, BACKEND_URL } from "../../../firebase-config.js";
+  const BACKEND = BACKEND_URL;
   let authReady;
   const ready = new Promise((resolve) => { authReady = resolve; });
   onAuthStateChanged(auth, (user) => {

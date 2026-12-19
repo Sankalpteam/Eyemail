@@ -69,6 +69,7 @@
     aside .foot{margin:0 0 0 auto;border:none;padding:0}main{padding:20px 16px 60px}
     .tiles{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="theme.css" />
 </head>
 <body>
 <div class="app">
@@ -101,8 +102,8 @@
 </div>
 <script type="module">
   import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { auth } from "../../firebase-config.js";
-  const BACKEND = "https://eyemail-backend.onrender.com";
+  import { auth, BACKEND_URL } from "../../firebase-config.js";
+  const BACKEND = BACKEND_URL;
   // The page must wait for the first answer from Firebase before it asks the server
   // anything, or it arrives with no token and the server says to sign in.
   let authReady;

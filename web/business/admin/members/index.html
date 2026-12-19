@@ -95,6 +95,7 @@
   .plain.danger{color:var(--danger)}
   #detail .person{box-shadow:0 12px 30px rgba(16,26,43,.08)}
 </style>
+<link rel="stylesheet" href="../theme.css" />
 </head>
 <body>
 <div class="app">
@@ -134,8 +135,8 @@
 </div>
 <script type="module">
   import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { auth } from "../../../firebase-config.js";
-  const BACKEND = "https://eyemail-backend.onrender.com";
+  import { auth, BACKEND_URL } from "../../../firebase-config.js";
+  const BACKEND = BACKEND_URL;
   let authReady;
   const ready = new Promise((resolve) => { authReady = resolve; });
   onAuthStateChanged(auth, (user) => {

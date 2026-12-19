@@ -77,6 +77,7 @@
   .meter div{height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .3s}
   .meter div.full{background:var(--danger)}
 </style>
+<link rel="stylesheet" href="../theme.css" />
 </head>
 <body>
 <body>
@@ -98,7 +99,7 @@
   <main>    <header class="page"><div class="t"><h1>Space</h1>
       <p class="sub">The company's one pool, and each person's share of it.</p></div></header>
     <div class="card" id="poolCard" style="margin-bottom:20px">
-      <div class="poolhead"><div><b id="poolDomain">—</b><span class="muted" id="poolPlan"></span></div>
+      <div class="poolhead"><div><b id="poolDomain">—</b><div class="muted" id="poolPlan" style="display:block;margin-top:2px"></div></div>
         <div class="poolnum"><b id="poolUsed">—</b><span>of <span id="poolLimit">—</span> used</span></div></div>
       <div class="meter"><div id="meterFill"></div></div>
       <p class="muted" id="poolNote"></p>
@@ -113,8 +114,8 @@
 </div>
 <script type="module">
   import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { auth } from "../../../firebase-config.js";
-  const BACKEND = "https://eyemail-backend.onrender.com";
+  import { auth, BACKEND_URL } from "../../../firebase-config.js";
+  const BACKEND = BACKEND_URL;
   let authReady;
   const ready = new Promise((resolve) => { authReady = resolve; });
   onAuthStateChanged(auth, (user) => {
