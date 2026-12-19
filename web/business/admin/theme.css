@@ -352,18 +352,19 @@ main{min-height:calc(100vh - 56px)}
 
 /* The name reads as the panel's own label, in the same blue as the row you are on. */
 aside .brand{
-  display:flex; align-items:center; gap:9px;
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  height:32px; line-height:1;
   color:#fff !important; font-weight:800; letter-spacing:.01em;
-  padding:7px 15px !important; border-radius:999px; align-self:center;
+  padding:0 15px !important; border-radius:999px; align-self:center;
   background:transparent; border:1px solid rgba(255,255,255,.22);
-  margin-right:8px;
+  margin-right:8px; box-sizing:border-box;
 }
 aside .brand-mark{
-  width:24px; height:24px; border-radius:7px; display:block; object-fit:contain;
-  background:#fff; box-shadow:0 4px 12px rgba(11,21,36,.28);
+  width:22px; height:22px; border-radius:6px; display:block; object-fit:contain;
+  background:#fff; box-shadow:none; flex:0 0 auto;
 }
-aside .brand b{color:#fff; font-weight:800; font-size:15px}
-aside .brand span{color:#fff !important; opacity:1; font-weight:700; font-size:13px}
+aside .brand b{color:#fff; font-weight:800; font-size:14px; line-height:1}
+aside .brand span{color:#fff !important; opacity:1; font-weight:700; font-size:14px; line-height:1}
 
 /* The mark is small enough to stay at every width; the word steps aside when room is short. */
 aside .brand{flex:0 0 auto}
