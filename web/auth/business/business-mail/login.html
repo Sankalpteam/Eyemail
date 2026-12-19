@@ -335,6 +335,20 @@
           loginReady();
           return;
         }
+        if (res.ok) {
+          const data = await res.json().catch(() => ({}));
+          const kind = String((data.profile && data.profile.accountType) || "personal").toLowerCase();
+          // This door is for business mail. A personal mailbox belongs behind the
+          // Personal tab, so say that in one line and stop.
+          if (kind !== "business") {
+            checkingSignIn = false;
+            await signOut(auth);
+            showAlert("This is a personal mailbox. Switch to the Personal tab above and sign in there.");
+            loginBtn.textContent = "Sign in";
+            loginReady();
+            return;
+          }
+        }
       } catch (_) {}
       window.location.href = afterSignIn();
     } catch (err) {
@@ -368,10 +382,6 @@
     if (!raw.includes("@")) raw = `${raw}@${DOMAIN_NAME}`;
     const password = document.getElementById("passwordInput").value;
 
-    if (raw.includes("@") && !raw.endsWith(`@${DOMAIN_NAME}`)) {
-      showAlert(`That is not an Eyemail address. Sign in with your @${DOMAIN_NAME} one.`);
-      return;
-    }
     loginBtn.disabled = true;
     loginBtn.textContent = "Signing in...";
     checkingSignIn = true;
@@ -394,6 +404,20 @@
           loginBtn.textContent = "Sign in";
           loginReady();
           return;
+        }
+        if (res.ok) {
+          const data = await res.json().catch(() => ({}));
+          const kind = String((data.profile && data.profile.accountType) || "personal").toLowerCase();
+          // This door is for business mail. A personal mailbox belongs behind the
+          // Personal tab, so say that in one line and stop.
+          if (kind !== "business") {
+            checkingSignIn = false;
+            await signOut(auth);
+            showAlert("This is a personal mailbox. Switch to the Personal tab above and sign in there.");
+            loginBtn.textContent = "Sign in";
+            loginReady();
+            return;
+          }
         }
       } catch (_) {
         // The check itself failed; let the mailbox decide rather than locking anyone out.
