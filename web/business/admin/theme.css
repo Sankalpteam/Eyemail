@@ -68,6 +68,9 @@ header.page{margin-bottom:20px !important}
   padding:18px 20px !important;
 }
 .card + .card{margin-top:16px}
+/* Inside a grid the gap is the space. A stacked margin there pushed the second plan down
+   and made two equal boxes look different sizes. */
+.plans .card, .plans .card + .card{margin-top:0 !important}
 
 /* ---------- the three numbers ---------- */
 .tiles{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; margin:0 0 18px}
