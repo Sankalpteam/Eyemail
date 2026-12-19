@@ -187,3 +187,56 @@ label:has(input[type="checkbox"]):hover{border-color:#c9d7e8}
   .chooser a{width:100%;max-width:none}}
 
 .terms{display:flex;gap:8px;margin:0 0 18px;flex-wrap:wrap;justify-content:flex-start}
+
+/* ---------- a phone ----------
+   The rail does not belong down the side on a phone. It becomes a bar across the top,
+   with the rows in one line that can be swiped, and the name and Sign out on their own
+   row at the ends. Nothing is hidden and nothing overlaps. */
+@media (max-width:860px){
+  .app{display:block !important; min-height:100vh}
+  aside{
+    position:static !important; width:auto !important; height:auto !important;
+    display:flex; flex-wrap:wrap; align-items:center; gap:7px;
+    padding:12px 14px !important; border-right:0 !important;
+    border-bottom:1px solid rgba(255,255,255,.08);
+    box-shadow:0 10px 26px rgba(11,21,36,.18);
+  }
+  aside .brand{flex:1 1 100%; font-size:15px !important; padding:0 0 8px !important}
+  aside a.item{
+    flex:0 0 auto; margin:0; padding:8px 11px !important; font-size:12.5px;
+    border-radius:9px; white-space:nowrap;
+  }
+  aside a.item svg{width:15px; height:15px}
+  aside .foot{
+    flex:1 1 100%; display:flex; align-items:center; justify-content:space-between;
+    gap:10px; margin-top:8px; padding:8px 0 0; border-top:1px solid rgba(255,255,255,.08);
+  }
+  aside .foot span{text-align:left}
+  aside .foot button{flex:0 0 auto}
+  aside .foot span{font-size:12px; opacity:.8; word-break:break-all}
+  aside .foot button{padding:9px 14px; border-radius:10px; background:rgba(255,255,255,.1);
+    color:#fff; border:1px solid rgba(255,255,255,.16); font:inherit; font-size:13px; font-weight:600}
+
+  main{padding:16px 14px 32px !important}
+  h1{font-size:21px !important}
+  .card{padding:14px 14px !important}
+  .tiles{grid-template-columns:1fr 1fr; gap:10px}
+  .tile{padding:13px 14px !important}
+  .tile b{font-size:21px !important}
+  .chooser{flex-direction:column; align-items:stretch; max-width:none; padding:0}
+  .chooser a{max-width:none}
+  .plans{grid-template-columns:1fr !important}
+  .terms{overflow-x:auto; flex-wrap:nowrap; padding-bottom:4px}
+  .term{flex:0 0 auto}
+  /* a table on a phone scrolls sideways rather than squashing its columns */
+  .card table{min-width:520px}
+  .card{overflow-x:auto}
+  .ps{margin:12px 10px !important; padding:14px !important}
+  .ps-grid{grid-template-columns:1fr 1fr}
+  .ps-row .ps-input{flex:1 1 100%; max-width:none}
+  .ps-row .ps-date{flex:1 1 100%}
+}
+@media (max-width:520px){
+  .tiles{grid-template-columns:1fr}
+  .ps-grid{grid-template-columns:1fr}
+}
