@@ -168,6 +168,14 @@
           ${person.outgoing === false ? "Let mail go out again" : "Stop mail going out"}</button>
       </div>
       <button class="plain" type="button" data-reset="${esc(person.address)}" style="color:var(--accent)">Send them a password reset</button>
+      <div style="margin-top:12px">
+        <label class="muted" for="alias-${esc(person.address)}">A second address for them</label>
+        <div class="row" style="margin-top:4px">
+          <input id="alias-${esc(person.address)}" placeholder="accounts" />
+          <button class="plain" type="button" data-alias="${esc(person.address)}" style="color:var(--accent)">Add the address</button>
+        </div>
+        <div id="aliases-${esc(person.address)}" class="muted" style="margin-top:6px">Reading…</div>
+      </div>
       <div id="activity-${esc(person.address)}" style="margin-top:12px"><p class="muted">Reading their activity…</p></div>
       <p class="muted" style="margin-top:12px">Their password is theirs. Suspending stops their sending and keeps their mail. Removing deletes both.</p>
       <button class="plain" type="button" data-state="${esc(person.address)}" data-to="${person.status === "suspended" ? "active" : "suspended"}">${person.status === "suspended" ? "Switch this mailbox on" : "Suspend this mailbox"}</button>
@@ -175,6 +183,27 @@
     </div>`;
     box.scrollIntoView({ block: "nearest", behavior: "smooth" });
     loadActivity(person.address);
+    loadAliases(person.address);
+  }
+
+  async function loadAliases(address) {
+    const box = document.getElementById(`aliases-${address}`);
+    if (!box) return;
+    try {
+      const res = await fetch(`${BACKEND}/api/orgs/members/${encodeURIComponent(address)}/aliases`, {
+        headers: { Authorization: `Bearer ${await token()}` },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Could not read the second addresses.");
+      const rows = (data.aliases || []).map(a =>
+        `<span style="display:inline-flex;gap:6px;align-items:center;margin:0 10px 6px 0">
+          <code>${esc(a.address)}</code>
+          <button class="plain" type="button" data-drop-alias="${esc(a.address)}" data-of="${esc(address)}">Remove</button>
+        </span>`).join("");
+      box.innerHTML = rows || "No second address. Mail to any second address you add lands in this mailbox.";
+    } catch (err) {
+      box.innerHTML = `<span class="err">${esc(err.message || "Could not read the second addresses.")}</span>`;
+    }
   }
 
   async function loadActivity(address) {
@@ -229,6 +258,46 @@
 
   document.addEventListener("click", async (e) => {
     if (e.target.closest("[data-close]")) { document.getElementById("detail").innerHTML = ""; return; }
+    const addAlias = e.target.closest("[data-alias]");
+    if (addAlias) {
+      const address = addAlias.getAttribute("data-alias");
+      const box = document.getElementById(`alias-${address}`);
+      addAlias.disabled = true;
+      try {
+        const res = await fetch(`${BACKEND}/api/orgs/members/${encodeURIComponent(address)}/aliases`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${await token()}` },
+          body: JSON.stringify({ alias: box.value.trim() }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || "Could not add that address.");
+        box.value = "";
+        await loadAliases(address);
+      } catch (err) {
+        msg.className = "err";
+        msg.textContent = err.message || "Could not add that address.";
+      }
+      addAlias.disabled = false;
+      return;
+    }
+    const dropAlias = e.target.closest("[data-drop-alias]");
+    if (dropAlias) {
+      const alias = dropAlias.getAttribute("data-drop-alias");
+      const of = dropAlias.getAttribute("data-of");
+      dropAlias.disabled = true;
+      try {
+        const res = await fetch(`${BACKEND}/api/orgs/members/${encodeURIComponent(of)}/aliases/${encodeURIComponent(alias)}`, {
+          method: "DELETE", headers: { Authorization: `Bearer ${await token()}` },
+        });
+        if (!res.ok) throw new Error("Could not remove that address.");
+        await loadAliases(of);
+      } catch (err) {
+        msg.className = "err";
+        msg.textContent = err.message || "Could not remove that address.";
+        dropAlias.disabled = false;
+      }
+      return;
+    }
     const reset = e.target.closest("[data-reset]");
     if (reset) {
       reset.disabled = true;
