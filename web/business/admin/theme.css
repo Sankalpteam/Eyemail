@@ -354,8 +354,9 @@ main{min-height:calc(100vh - 56px)}
 aside .brand{
   display:flex; align-items:center; gap:9px;
   color:#fff !important; font-weight:800; letter-spacing:.01em;
-  padding:0 16px 0 0 !important; background:none; box-shadow:none;
-  border-right:1px solid rgba(255,255,255,.14); margin-right:6px;
+  padding:7px 15px !important; border-radius:999px; align-self:center;
+  background:transparent; border:1px solid rgba(255,255,255,.22);
+  margin-right:8px;
 }
 aside .brand-mark{
   width:24px; height:24px; border-radius:7px; display:block; object-fit:contain;
@@ -367,6 +368,9 @@ aside .brand span{color:#fff !important; opacity:1; font-weight:700; font-size:1
 /* The mark is small enough to stay at every width; the word steps aside when room is short. */
 aside .brand{flex:0 0 auto}
 @media (min-width:861px) and (max-width:1199px){
-  aside .brand span{display:none}
-  aside .brand{padding-right:10px !important; margin-right:4px}
+  aside .brand{padding:6px 10px !important; margin-right:4px}
+}
+@media (min-width:861px) and (max-width:979px){
+  aside .brand b, aside .brand span{display:none}
+  aside .brand{padding:6px 8px !important}
 }
