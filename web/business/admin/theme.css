@@ -357,16 +357,12 @@ aside .brand{
   padding:0 16px 0 0 !important; background:none; box-shadow:none;
   border-right:1px solid rgba(255,255,255,.14); margin-right:6px;
 }
-aside .brand:before{
-  content:"E"; display:inline-flex; align-items:center; justify-content:center;
-  width:26px; height:26px; border-radius:8px; font-size:14px; font-weight:800;
-  color:#fff; background:linear-gradient(180deg,#2f7bf0,#1a5fcc);
-  box-shadow:0 4px 12px rgba(26,99,216,.35), inset 0 1px 0 rgba(255,255,255,.28);
+aside .brand-mark{
+  width:24px; height:24px; border-radius:7px; display:block; object-fit:contain;
+  background:#fff; box-shadow:0 4px 12px rgba(11,21,36,.28);
 }
-aside .brand span{
-  color:rgba(255,255,255,.55) !important; opacity:1; font-weight:600; font-size:11px;
-  text-transform:uppercase; letter-spacing:.08em;
-}
+aside .brand b{color:#fff; font-weight:800; font-size:15px}
+aside .brand span{color:#fff !important; opacity:1; font-weight:700; font-size:13px}
 
 /* The mark is small enough to stay at every width; the word steps aside when room is short. */
 aside .brand{flex:0 0 auto}
