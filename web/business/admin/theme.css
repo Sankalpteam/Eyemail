@@ -352,9 +352,25 @@ main{min-height:calc(100vh - 56px)}
 
 /* The name reads as the panel's own label, in the same blue as the row you are on. */
 aside .brand{
+  display:flex; align-items:center; gap:9px;
   color:#fff !important; font-weight:800; letter-spacing:.01em;
-  padding:7px 14px !important; border-radius:999px; align-self:center;
-  background:linear-gradient(180deg, rgba(26,99,216,.98), rgba(20,74,160,.98));
-  box-shadow:0 6px 16px rgba(26,99,216,.35), inset 0 1px 0 rgba(255,255,255,.22);
+  padding:0 16px 0 0 !important; background:none; box-shadow:none;
+  border-right:1px solid rgba(255,255,255,.14); margin-right:6px;
 }
-aside .brand span{color:rgba(255,255,255,.72) !important; opacity:1; font-weight:600}
+aside .brand:before{
+  content:"E"; display:inline-flex; align-items:center; justify-content:center;
+  width:26px; height:26px; border-radius:8px; font-size:14px; font-weight:800;
+  color:#fff; background:linear-gradient(180deg,#2f7bf0,#1a5fcc);
+  box-shadow:0 4px 12px rgba(26,99,216,.35), inset 0 1px 0 rgba(255,255,255,.28);
+}
+aside .brand span{
+  color:rgba(255,255,255,.55) !important; opacity:1; font-weight:600; font-size:11px;
+  text-transform:uppercase; letter-spacing:.08em;
+}
+
+/* The mark is small enough to stay at every width; the word steps aside when room is short. */
+aside .brand{flex:0 0 auto}
+@media (min-width:861px) and (max-width:1199px){
+  aside .brand span{display:none}
+  aside .brand{padding-right:10px !important; margin-right:4px}
+}

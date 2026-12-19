@@ -1,4 +1,4 @@
-import { start, token, esc, BACKEND } from "../admin.js?v20261220i";
+import { start, token, esc, BACKEND } from "../admin.js?v20261220j";
 start("../");
 
 

@@ -1,4 +1,4 @@
-import { start, token, esc, BACKEND } from "./admin.js?v20261220i";
+import { start, token, esc, BACKEND } from "./admin.js?v20261220j";
 start("");
   // The page must wait for the first answer from Firebase before it asks the server
   // anything, or it arrives with no token and the server says to sign in.
