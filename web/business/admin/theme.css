@@ -349,3 +349,12 @@ aside .acct-pop .foot{display:flex !important; flex-direction:column; gap:10px}
 main{min-height:calc(100vh - 56px)}
 #body, #list{min-height:120px}
 .tiles{min-height:96px}
+
+/* The name reads as the panel's own label, in the same blue as the row you are on. */
+aside .brand{
+  color:#fff !important; font-weight:800; letter-spacing:.01em;
+  padding:7px 14px !important; border-radius:999px; align-self:center;
+  background:linear-gradient(180deg, rgba(26,99,216,.98), rgba(20,74,160,.98));
+  box-shadow:0 6px 16px rgba(26,99,216,.35), inset 0 1px 0 rgba(255,255,255,.22);
+}
+aside .brand span{color:rgba(255,255,255,.72) !important; opacity:1; font-weight:600}

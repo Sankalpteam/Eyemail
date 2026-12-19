@@ -1,4 +1,4 @@
-import { start, token, esc, BACKEND } from "../admin.js";
+import { start, token, esc, BACKEND } from "../admin.js?v20261220i";
 start("../");
 
   const msg = document.getElementById("msg");
