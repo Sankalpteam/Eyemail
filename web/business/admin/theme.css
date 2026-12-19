@@ -310,3 +310,29 @@ html{background:var(--bg)}
    hidden, so no screen ever flashes a loose Sign out under the bar. */
 aside > .foot{display:none !important}
 aside .acct-pop .foot{display:flex !important; flex-direction:column; gap:10px}
+
+/* ---------- a narrow desktop window ----------
+   Two apps side by side is the normal way to work, and there the bar used to fall onto two
+   lines. It stays one line instead: the words stay, and what goes is the decoration. */
+@media (min-width:861px) and (max-width:1359px){
+  aside{padding:6px 12px !important; gap:2px !important}
+  aside a.item{font-size:12.5px; padding:6px 10px !important; gap:6px}
+  aside a.item svg{width:14px; height:14px}
+  aside .acct{font-size:12.5px; padding:7px 10px}
+  aside .brand{font-size:14px !important; padding-right:10px !important}
+}
+@media (min-width:861px) and (max-width:1359px){
+  aside a.item svg{display:none}
+  aside a.item{padding:7px 9px !important}
+  aside .acct span{display:none}
+  aside .acct{padding:8px 10px}
+}
+@media (min-width:861px) and (max-width:940px){
+  aside .brand{display:none}
+  aside a.item{font-size:12px; padding:7px 8px !important}
+  aside .acct{margin-left:auto}
+}
+
+@media (min-width:1360px){
+  aside a.item svg{display:inline-block}
+}
