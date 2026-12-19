@@ -176,6 +176,16 @@
         </div>
         <div id="aliases-${esc(person.address)}" class="muted" style="margin-top:6px">Reading…</div>
       </div>
+      <div style="margin-top:12px">
+        <label class="muted" for="vacation-${esc(person.address)}">Out of office reply for them</label>
+        <div class="row" style="margin-top:4px">
+          <input id="vacation-${esc(person.address)}" placeholder="I am away, back on Monday." />
+          <input id="vacationUntil-${esc(person.address)}" placeholder="2026-12-31" style="max-width:130px" />
+          <button class="plain" type="button" data-vacation="${esc(person.address)}" style="color:var(--accent)">Switch it on</button>
+          <button class="plain" type="button" data-vacation-off="${esc(person.address)}">Switch it off</button>
+        </div>
+        <div id="vacationState-${esc(person.address)}" class="muted" style="margin-top:6px"></div>
+      </div>
       <div id="activity-${esc(person.address)}" style="margin-top:12px"><p class="muted">Reading their activity…</p></div>
       <p class="muted" style="margin-top:12px">Their password is theirs. Suspending stops their sending and keeps their mail. Removing deletes both.</p>
       <button class="plain" type="button" data-state="${esc(person.address)}" data-to="${person.status === "suspended" ? "active" : "suspended"}">${person.status === "suspended" ? "Switch this mailbox on" : "Suspend this mailbox"}</button>
@@ -184,6 +194,24 @@
     box.scrollIntoView({ block: "nearest", behavior: "smooth" });
     loadActivity(person.address);
     loadAliases(person.address);
+    loadVacation(person.address);
+  }
+
+  async function loadVacation(address) {
+    const box = document.getElementById(`vacationState-${address}`);
+    if (!box) return;
+    try {
+      const res = await fetch(`${BACKEND}/api/orgs/members/${encodeURIComponent(address)}/vacation`, {
+        headers: { Authorization: `Bearer ${await token()}` },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Could not read the reply.");
+      box.textContent = data.on
+        ? `On. Anyone who writes gets: ${data.message || "I am away right now."}${data.until ? " Back on " + data.until + "." : ""}`
+        : "Off. Nobody gets an automatic reply.";
+    } catch (err) {
+      box.textContent = err.message || "Could not read the reply.";
+    }
   }
 
   async function loadAliases(address) {
@@ -258,6 +286,32 @@
 
   document.addEventListener("click", async (e) => {
     if (e.target.closest("[data-close]")) { document.getElementById("detail").innerHTML = ""; return; }
+    const vacOn = e.target.closest("[data-vacation]");
+    const vacOff = e.target.closest("[data-vacation-off]");
+    if (vacOn || vacOff) {
+      const address = (vacOn || vacOff).getAttribute(vacOn ? "data-vacation" : "data-vacation-off");
+      (vacOn || vacOff).disabled = true;
+      try {
+        const body = vacOff
+          ? { on: false, message: "", until: "" }
+          : { on: true,
+              message: (document.getElementById(`vacation-${address}`) || {}).value || "",
+              until: (document.getElementById(`vacationUntil-${address}`) || {}).value || "" };
+        const res = await fetch(`${BACKEND}/api/orgs/members/${encodeURIComponent(address)}/vacation`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${await token()}` },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || "Could not change the reply.");
+        await loadVacation(address);
+      } catch (err) {
+        msg.className = "err";
+        msg.textContent = err.message || "Could not change the reply.";
+      }
+      (vacOn || vacOff).disabled = false;
+      return;
+    }
     const addAlias = e.target.closest("[data-alias]");
     if (addAlias) {
       const address = addAlias.getAttribute("data-alias");
