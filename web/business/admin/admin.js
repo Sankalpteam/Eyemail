@@ -53,6 +53,10 @@ function buildAccount() {
 }
 
 export function start(prefix = "../") {
+  // Every screen opens at its top. A browser that restores the last scroll position made the
+  // page appear to swing up and down as you moved between sections.
+  try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (_) {}
+  window.scrollTo(0, 0);
   buildAccount();
   onAuthStateChanged(auth, (user) => {
     const who = document.getElementById("who");

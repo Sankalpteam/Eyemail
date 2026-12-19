@@ -344,3 +344,8 @@ aside .acct-pop .foot{display:flex !important; flex-direction:column; gap:10px}
   aside .brand{flex:0 0 auto}
   aside .acct{flex:0 0 auto; margin-left:0}
 }
+
+/* The page keeps its own height while a screen fills in, so nothing moves as data arrives. */
+main{min-height:calc(100vh - 56px)}
+#body, #list{min-height:120px}
+.tiles{min-height:96px}
