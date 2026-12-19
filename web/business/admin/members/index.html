@@ -186,6 +186,18 @@
         </div>
         <div id="vacationState-${esc(person.address)}" class="muted" style="margin-top:6px"></div>
       </div>
+      <div style="margin-top:12px">
+        <label class="muted" for="scope-${esc(person.address)}">Who they may write to</label>
+        <div class="row" style="margin-top:4px">
+          <select id="scope-${esc(person.address)}" style="padding:10px 12px;border:1px solid var(--border);border-radius:10px;font:inherit">
+            <option value="anyone">Anyone</option>
+            <option value="internal">Only inside the company</option>
+          </select>
+          <input id="outsideLimit-${esc(person.address)}" placeholder="outside mails a day" style="max-width:200px" />
+          <button class="plain" type="button" data-policy="${esc(person.address)}" style="color:var(--accent)">Save this policy</button>
+        </div>
+        <div id="policyState-${esc(person.address)}" class="muted" style="margin-top:6px"></div>
+      </div>
       <div id="activity-${esc(person.address)}" style="margin-top:12px"><p class="muted">Reading their activity…</p></div>
       <p class="muted" style="margin-top:12px">Their password is theirs. Suspending stops their sending and keeps their mail. Removing deletes both.</p>
       <button class="plain" type="button" data-state="${esc(person.address)}" data-to="${person.status === "suspended" ? "active" : "suspended"}">${person.status === "suspended" ? "Switch this mailbox on" : "Suspend this mailbox"}</button>
@@ -195,6 +207,28 @@
     loadActivity(person.address);
     loadAliases(person.address);
     loadVacation(person.address);
+    loadPolicy(person.address);
+  }
+
+  async function loadPolicy(address) {
+    const box = document.getElementById(`policyState-${address}`);
+    if (!box) return;
+    try {
+      const res = await fetch(`${BACKEND}/api/orgs/members/${encodeURIComponent(address)}/policy`, {
+        headers: { Authorization: `Bearer ${await token()}` },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Could not read the policy.");
+      const sel = document.getElementById(`scope-${address}`);
+      if (sel) sel.value = data.scope || "anyone";
+      const lim = document.getElementById(`outsideLimit-${address}`);
+      if (lim && data.outsideLimit) lim.value = data.outsideLimit;
+      box.textContent = data.scope === "internal"
+        ? "They may write only inside the company." + (data.outsideLimit ? ` ${data.outsideLimit} outside mails a day.` : "")
+        : "They may write to anyone." + (data.outsideLimit ? ` ${data.outsideLimit} outside mails a day.` : "");
+    } catch (err) {
+      box.textContent = err.message || "Could not read the policy.";
+    }
   }
 
   async function loadVacation(address) {
@@ -286,6 +320,30 @@
 
   document.addEventListener("click", async (e) => {
     if (e.target.closest("[data-close]")) { document.getElementById("detail").innerHTML = ""; return; }
+    const savePolicy = e.target.closest("[data-policy]");
+    if (savePolicy) {
+      const address = savePolicy.getAttribute("data-policy");
+      savePolicy.disabled = true;
+      try {
+        const body = {
+          scope: (document.getElementById(`scope-${address}`) || {}).value || "anyone",
+          outsideLimit: Number((document.getElementById(`outsideLimit-${address}`) || {}).value || 0),
+        };
+        const res = await fetch(`${BACKEND}/api/orgs/members/${encodeURIComponent(address)}/policy`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${await token()}` },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || "Could not save that policy.");
+        await loadPolicy(address);
+      } catch (err) {
+        msg.className = "err";
+        msg.textContent = err.message || "Could not save that policy.";
+      }
+      savePolicy.disabled = false;
+      return;
+    }
     const vacOn = e.target.closest("[data-vacation]");
     const vacOff = e.target.closest("[data-vacation-off]");
     if (vacOn || vacOff) {
