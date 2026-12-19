@@ -168,18 +168,37 @@
   }
 
   let people = [];
+  let openAddress = "";
 
   async function showDetail(address) {
+    openAddress = address;
     const person = people.find(r => r.address === address);
     const box = document.getElementById("detail");
     if (!person) { box.innerHTML = ""; return; }
     const { personCard } = await import("./person.js");
     personCard(box, person, { backend: BACKEND, token, reload: load });
+    renderList();
   }
 
 
 
 
+
+  function renderList() {
+    const shown = people.filter(r => r.address !== openAddress);
+    const list = document.getElementById("list");
+    if (!people.length) {
+      list.innerHTML = '<div class="card"><p class="muted">Nobody yet. Add the first person above.</p></div>';
+      return;
+    }
+    if (!shown.length) {
+      list.innerHTML = '<div class="card"><p class="muted">The person above is open. Close them to see the rest again.</p></div>';
+      return;
+    }
+    list.innerHTML = `<div class="card"><table><tr><th>Address</th><th>Role</th><th>State</th><th>Added</th><th></th></tr>${shown.map(r => `<tr data-open="${esc(r.address)}" style="cursor:pointer"><td><code>${esc(r.address)}</code></td><td>${esc(r.role)}</td><td>${esc(r.status)}</td><td>${esc(r.addedAt)}</td>
+      <td><button class="plain" type="button" data-state="${esc(r.address)}" data-to="${r.status === "suspended" ? "active" : "suspended"}">${r.status === "suspended" ? "Switch on" : "Suspend"}</button>
+      <button class="plain" type="button" data-remove="${esc(r.address)}">Remove</button></td></tr>`).join("")}</table></div>`;
+  }
 
   async function load() {
     try {
@@ -191,11 +210,7 @@
       document.getElementById("n").textContent = rows.length;
       document.getElementById("active").textContent = rows.filter(r => r.status === "active").length;
       document.getElementById("invited").textContent = rows.filter(r => r.status !== "active").length;
-      list.innerHTML = rows.length
-        ? `<div class="card"><table><tr><th>Address</th><th>Role</th><th>State</th><th>Added</th><th></th></tr>${rows.map(r => `<tr data-open="${esc(r.address)}" style="cursor:pointer"><td><code>${esc(r.address)}</code></td><td>${esc(r.role)}</td><td>${esc(r.status)}</td><td>${esc(r.addedAt)}</td>
-      <td><button class="plain" type="button" data-state="${esc(r.address)}" data-to="${r.status === "suspended" ? "active" : "suspended"}">${r.status === "suspended" ? "Switch on" : "Suspend"}</button>
-      <button class="plain" type="button" data-remove="${esc(r.address)}">Remove</button></td></tr>`).join("")}</table></div>`
-        : '<div class="card"><p class="muted">Nobody yet. Add the first person above.</p></div>';
+      renderList();
     } catch (e) {
       const msg = String(e.message || "Could not read the people.");
       list.innerHTML = /business account/i.test(msg)
@@ -233,7 +248,12 @@
   // A close, or any action inside the card, is answered by the card itself.
   document.getElementById("detail").addEventListener("click", async (e) => {
     const target = e.target;
-    if (target.closest("[data-close]")) { document.getElementById("detail").innerHTML = ""; return; }
+    if (target.closest("[data-close]")) {
+      document.getElementById("detail").innerHTML = "";
+      openAddress = "";
+      load();
+      return;
+    }
     const api = { backend: BACKEND, token };
     const addressOf = (el) => el.getAttribute("data-address") || el.getAttribute("data-state") ||
       el.getAttribute("data-alias") || el.getAttribute("data-vacation") || el.getAttribute("data-vacation-off") ||

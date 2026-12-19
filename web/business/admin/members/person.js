@@ -33,7 +33,12 @@ export function personCard(container, person, api) {
         <h2>${esc(person.address)}</h2>
         <p class="sub">${esc(person.role)} · ${esc(person.status)} · added ${esc(person.addedAt)}</p>
       </div>
-      <button class="plain" type="button" data-close="1">Close</button>
+      <button class="plain close" type="button" data-close="1" title="Close this person">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+          stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 15l6-6 6 6"/></svg>
+        <span>Close</span>
+      </button>
     </div>
 
     ${section("The mailbox", `
