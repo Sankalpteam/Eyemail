@@ -76,7 +76,12 @@
   .meter{height:12px;border-radius:999px;background:var(--bg);margin:14px 0 8px;overflow:hidden}
   .meter div{height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .3s}
   .meter div.full{background:var(--danger)}
-  .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:20px}
+  .plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:20px;align-items:stretch}
+  .plans .card{display:flex;flex-direction:column;height:100%}
+  .plans .card .btn{margin-top:auto}
+  .plans .card.on{border-color:#bcd4f7 !important; box-shadow:0 0 0 3px rgba(26,99,216,.14), var(--shadow)}
+  .plans .card.on b:after{content:' · your plan'; font-size:11.5px; font-weight:700; color:var(--accent); letter-spacing:.02em}
+  @media (max-width:720px){.plans{grid-template-columns:1fr}}
   .plan b{font-size:17px}
   .plan .price{font-size:24px;font-weight:700;margin:6px 0 2px}
   .plan .price span{font-size:12px;font-weight:500;color:var(--text-3)}
@@ -106,9 +111,10 @@
   <main>    <header class="page"><div class="t"><h1>Payments</h1>
       <p class="sub">The plan, and what was paid. A plan is switched on by the provider, never by this page.</p></div></header>
     <div class="card" id="now" style="margin-bottom:20px">
-      <div class="poolhead"><div><b id="planName">—</b><span class="muted" id="planEnds"></span></div>
+      <div class="poolhead"><div><b id="planName">No plan yet</b><span class="muted" id="planEnds"></span></div>
         <div class="poolnum"><b id="planState">—</b><span>state</span></div></div>
       <p class="muted" id="planNote"></p>
+      <p class="muted" style="margin-top:6px" id="planNext"></p>
     </div>
     <div class="plans" id="plans"></div>
     <div class="tiles">
@@ -120,115 +126,6 @@
   </main>
 </div>
 <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
-<script type="module">
-  import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { auth, BACKEND_URL } from "../../../firebase-config.js";
-  const BACKEND = BACKEND_URL;
-  let authReady;
-  const ready = new Promise((resolve) => { authReady = resolve; });
-  onAuthStateChanged(auth, (user) => {
-    document.getElementById("who").textContent = user ? user.email : "not signed in";
-    authReady(user);
-  });
-  document.getElementById("signOut").addEventListener("click", async () => {
-    await signOut(auth);
-    location.href = "../../../auth/business/admin/login/";
-  });
-  async function token() {
-    const user = await ready;
-    if (!user) throw new Error("Sign in with a panel account.");
-    return user.getIdToken();
-  }
-  const esc = (v) => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-
-  const PLANS = [
-    { id: "basic", name: "Basic", price: 49, size: "2 GB" },
-    { id: "business", name: "Business", price: 99, size: "5 GB" },
-  ];
-
-  function drawPlans(prices, current) {
-    document.getElementById("plans").innerHTML = PLANS.map(p => `
-      <div class="card plan${current === p.id ? " on" : ""}">
-        <b>${p.name}</b>
-        <div class="price">₹${prices[p.id] ?? p.price}<span>/month</span></div>
-        <p class="muted">${p.size} of storage, and every address on your domain.</p>
-        <button class="btn" type="button" data-buy="${p.id}">${current === p.id ? "Renew" : "Buy"}</button>
-      </div>`).join("");
-  }
-
-  async function load() {
-    const list = document.getElementById("body");
-    try {
-      const res = await fetch(`${BACKEND}/api/billing/status`, { headers: { Authorization: `Bearer ${await token()}` } });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "This account may not see payments.");
-
-      document.getElementById("planName").textContent = data.plan || "free";
-      document.getElementById("planState").textContent = data.plan === "pending" ? "not paid" : (data.plan === "free" ? "free" : "active");
-      document.getElementById("planEnds").textContent = data.planEndsAt ? "ends " + data.planEndsAt.slice(0, 10) : "";
-      document.getElementById("planNote").textContent = data.configured
-        ? "Payments are on. A plan starts when the provider confirms the money."
-        : "Payments are not switched on yet on this server.";
-
-      drawPlans(data.prices || {}, data.plan);
-
-      const last = data.last || {};
-      list.innerHTML = last && last.orderId
-        ? `<div class="card"><table><tr><th>Last payment</th><th>Plan</th><th>Amount</th><th>When</th></tr>
-             <tr><td><code>${esc(last.orderId)}</code></td><td>${esc(last.plan)}</td><td>₹${esc(last.amount)}</td><td>${esc((last.at || "").slice(0, 10))}</td></tr></table></div>`
-        : '<div class="card"><p class="muted">Nothing paid yet.</p></div>';
-      document.getElementById("n").textContent = last && last.orderId ? "1" : "0";
-      document.getElementById("paid").textContent = last && last.orderId ? "1" : "0";
-      document.getElementById("waiting").textContent = "0";
-    } catch (e) {
-      list.innerHTML = `<div class="card"><p class="err">${esc(e.message || "Could not read the payments.")}</p></div>`;
-    }
-  }
-
-  document.addEventListener("click", async (e) => {
-    const btn = e.target.closest("[data-buy]");
-    if (!btn) return;
-    const plan = btn.getAttribute("data-buy");
-    btn.disabled = true;
-    btn.textContent = "Starting…";
-    try {
-      const res = await fetch(`${BACKEND}/api/billing/order`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${await token()}` },
-        body: JSON.stringify({ plan }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "The payment could not be started.");
-      if (typeof Cashfree === "function" && data.sessionId) {
-        const cashfree = Cashfree({ mode: data.env === "production" ? "production" : "sandbox" });
-        await cashfree.checkout({ paymentSessionId: data.sessionId, redirectTarget: "_modal" });
-        // The provider confirms by its own message, which takes a moment. Look again, then
-        // a few more times, and say what is happening instead of showing a stale screen.
-        const list = document.getElementById("body");
-        list.insertAdjacentHTML("afterbegin", '<div class="card"><p class="muted" id="waitPay">Checking with the provider…</p></div>');
-        for (const wait of [1500, 3000, 5000, 8000]) {
-          await new Promise(r => setTimeout(r, wait));
-          await load();
-          const now = document.getElementById("planState").textContent;
-          if (now && now !== "not paid") {
-            const note = document.getElementById("waitPay");
-            if (note) note.textContent = "The plan is on.";
-            break;
-          }
-        }
-      } else {
-        throw new Error("The payment window could not open. Try again.");
-      }
-    } catch (err) {
-      const list = document.getElementById("body");
-      list.insertAdjacentHTML("afterbegin", `<div class="card"><p class="err">${esc(err.message || "The payment could not be started.")}</p></div>`);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "Buy";
-    }
-  });
-
-  load();
-</script>
+<script type="module" src="./app.js"></script>
 </body>
 </html>
