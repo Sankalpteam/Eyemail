@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<meta name="application-name" content="Eyemail" />
+<title>Set a new password — Eyemail</title>
+<style>
+  :root{--bg:#eef1f4;--card:#fff;--ink:#101a2b;--muted:#5b6b7c;--accent:#1857b8;--border:#dfe6ee;--err:#b42318}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.6 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif;
+    display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:18px;
+    padding:28px;width:100%;max-width:420px;box-shadow:0 10px 30px rgba(16,26,43,.06)}
+  h1{font-size:20px;margin:0 0 4px}
+  p.sub{margin:0 0 18px;color:var(--muted);font-size:13.5px}
+  label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:14px 0 6px}
+  input{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:11px;font:inherit;background:#fff}
+  input:focus{outline:2px solid rgba(24,87,184,.25);border-color:var(--accent)}
+  button{width:100%;margin-top:18px;padding:13px;border:0;border-radius:11px;background:var(--accent);
+    color:#fff;font:inherit;font-weight:700;cursor:pointer}
+  button:disabled{opacity:.6;cursor:not-allowed}
+  .row{display:flex;gap:8px;align-items:center}
+  .row input{flex:1}
+  .plain{padding:12px 14px;border:1px solid var(--border);background:#fff;color:var(--ink);
+    border-radius:11px;font:inherit;font-weight:600;cursor:pointer;width:auto;margin-top:0}
+  .msg{margin-top:14px;font-size:13.5px;min-height:20px}
+  .err{color:var(--err)}
+  .ok{color:#0a7a3d}
+  .rules{margin:12px 0 0;padding-left:18px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Set a new password</h1>
+  <p class="sub">Choose it here. The company's rules are checked before it is saved.</p>
+  <label for="pw">New password</label>
+  <div class="row">
+    <input id="pw" type="password" autocomplete="new-password" />
+    <button class="plain" id="show" type="button">Show</button>
+  </div>
+  <label for="pw2">Type it again</label>
+  <input id="pw2" type="password" autocomplete="new-password" />
+  <ul class="rules" id="rules"></ul>
+  <button id="go" type="button" disabled>Save the password</button>
+  <p class="msg" id="msg"></p>
+</div>
+<script type="module">
+  import { BACKEND_URL } from "../../firebase-config.js";
+  const token = new URLSearchParams(location.search).get("t") || "";
+  const msg = document.getElementById("msg");
+  const go = document.getElementById("go");
+  const pw = document.getElementById("pw");
+  const pw2 = document.getElementById("pw2");
+
+  document.getElementById("show").addEventListener("click", () => {
+    const hidden = pw.type === "password";
+    pw.type = hidden ? "text" : "password";
+    pw2.type = hidden ? "text" : "password";
+    document.getElementById("show").textContent = hidden ? "Hide" : "Show";
+  });
+
+  function ready() {
+    const both = pw.value.length > 0 && pw.value === pw2.value;
+    go.disabled = !both || !token;
+  }
+  pw.addEventListener("input", ready);
+  pw2.addEventListener("input", ready);
+
+  if (!token) {
+    msg.className = "msg err";
+    msg.textContent = "This page needs the link from your mail. Open that link, or ask for a new one.";
+  }
+
+  go.addEventListener("click", async () => {
+    go.disabled = true;
+    msg.className = "msg";
+    msg.textContent = "Saving…";
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/auth/reset-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token, password: pw.value }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "The password could not be set.");
+      msg.className = "msg ok";
+      msg.textContent = "Saved. You can sign in with it now.";
+      setTimeout(() => { location.href = "login.html"; }, 1400);
+    } catch (err) {
+      msg.className = "msg err";
+      msg.textContent = err.message || "The password could not be set.";
+      go.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
