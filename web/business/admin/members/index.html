@@ -70,6 +70,9 @@
     flex-direction:row;overflow-x:auto;align-items:center}aside .brand{padding:0 12px 0 4px}
     aside .foot{margin:0 0 0 auto;border:none;padding:0}main{padding:20px 16px 60px}
     .tiles{grid-template-columns:1fr}}
+  .plain{font:inherit;font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:8px;
+    border:1px solid var(--border);background:transparent;color:var(--danger);cursor:pointer}
+  .plain:hover{background:var(--bg)}
 </style>
 </head>
 <body>
@@ -139,7 +142,8 @@
       document.getElementById("active").textContent = rows.filter(r => r.status === "active").length;
       document.getElementById("invited").textContent = rows.filter(r => r.status !== "active").length;
       list.innerHTML = rows.length
-        ? `<div class="card"><table><tr><th>Address</th><th>Role</th><th>State</th><th>Added</th></tr>${rows.map(r => `<tr><td><code>${esc(r.address)}</code></td><td>${esc(r.role)}</td><td>${esc(r.status)}</td><td>${esc(r.addedAt)}</td></tr>`).join("")}</table></div>`
+        ? `<div class="card"><table><tr><th>Address</th><th>Role</th><th>State</th><th>Added</th><th></th></tr>${rows.map(r => `<tr><td><code>${esc(r.address)}</code></td><td>${esc(r.role)}</td><td>${esc(r.status)}</td><td>${esc(r.addedAt)}</td>
+      <td><button class="plain" type="button" data-remove="${esc(r.address)}">Remove</button></td></tr>`).join("")}</table></div>`
         : '<div class="card"><p class="muted">Nobody yet. Add the first person above.</p></div>';
     } catch (e) {
       const msg = String(e.message || "Could not read the people.");
@@ -149,6 +153,27 @@
         : `<div class="card"><p class="err">${esc(msg)}</p></div>`;
     }
   }
+
+  list.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-remove]");
+    if (!btn) return;
+    const address = btn.getAttribute("data-remove");
+    if (!confirm(`Remove ${address}? Their mail is deleted with them.`)) return;
+    btn.disabled = true;
+    try {
+      const res = await fetch(`${BACKEND}/api/orgs/members/${encodeURIComponent(address)}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${await token()}` },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Could not remove that person.");
+      await load();
+    } catch (err) {
+      msg.className = "err";
+      msg.textContent = err.message || "Could not remove that person.";
+      btn.disabled = false;
+    }
+  });
 
   addBtn.addEventListener("click", async () => {
     const address = addressInput.value.trim().toLowerCase();
