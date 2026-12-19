@@ -395,6 +395,20 @@
           loginReady();
           return;
         }
+        if (res.ok) {
+          const data = await res.json().catch(() => ({}));
+          const kind = String((data.profile && data.profile.accountType) || "personal").toLowerCase();
+          // This door is for personal mail only. A business mailbox belongs behind the
+          // Business tab, so say that in one line and stop, instead of opening half a mailbox.
+          if (kind === "business") {
+            checkingSignIn = false;
+            await signOut(auth);
+            showAlert("This is a business mailbox. Switch to the Business tab above and sign in there.");
+            loginBtn.textContent = "Sign in";
+            loginReady();
+            return;
+          }
+        }
       } catch (_) {
         // The check itself failed; let the mailbox decide rather than locking anyone out.
       }
