@@ -103,6 +103,7 @@
       <div class="tile"><b id="active">—</b><span>active</span></div>
       <div class="tile"><b id="invited">—</b><span>invited</span></div>
     </div>
+    <div id="detail"></div>
     <div id="list"><p class="muted">Reading…</p></div>
   </main>
 </div>
@@ -132,17 +133,49 @@
   const addressInput = document.getElementById("addressInput");
   const esc = (v) => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
+  function size(n) {
+    const v = Number(n || 0);
+    if (v >= 1073741824) return (v / 1073741824).toFixed(2) + " GB";
+    if (v >= 1048576) return (v / 1048576).toFixed(1) + " MB";
+    if (v >= 1024) return (v / 1024).toFixed(1) + " KB";
+    return v + " B";
+  }
+
+  let people = [];
+
+  function showDetail(address) {
+    const person = people.find(r => r.address === address);
+    const box = document.getElementById("detail");
+    if (!person) { box.innerHTML = ""; return; }
+    box.innerHTML = `<div class="card">
+      <div class="head"><div>
+        <h2 style="margin:0;font-size:19px">${esc(person.address)}</h2>
+        <p class="sub" style="margin:2px 0 0">${esc(person.role)} · ${esc(person.status)} · added ${esc(person.addedAt)}</p>
+      </div>
+      <button class="plain" type="button" data-close="1">Close</button></div>
+      <div class="kv" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:14px">
+        <div><span class="muted">Space used</span><br><b>${size(person.usedBytes)}</b></div>
+        <div><span class="muted">Role</span><br><b>${esc(person.role)}</b></div>
+        <div><span class="muted">State</span><br><b>${esc(person.status)}</b></div>
+      </div>
+      <p class="muted" style="margin-top:12px">Their password is theirs. You can remove them, and their mail goes with them.</p>
+      <button class="plain" type="button" data-remove="${esc(person.address)}">Remove this person</button>
+    </div>`;
+    box.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+
   async function load() {
     try {
       const res = await fetch(`${BACKEND}/api/orgs/members`, { headers: { Authorization: `Bearer ${await token()}` } });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.detail || "This account may not see the people.");
       const rows = data.members || [];
+      people = rows;
       document.getElementById("n").textContent = rows.length;
       document.getElementById("active").textContent = rows.filter(r => r.status === "active").length;
       document.getElementById("invited").textContent = rows.filter(r => r.status !== "active").length;
       list.innerHTML = rows.length
-        ? `<div class="card"><table><tr><th>Address</th><th>Role</th><th>State</th><th>Added</th><th></th></tr>${rows.map(r => `<tr><td><code>${esc(r.address)}</code></td><td>${esc(r.role)}</td><td>${esc(r.status)}</td><td>${esc(r.addedAt)}</td>
+        ? `<div class="card"><table><tr><th>Address</th><th>Role</th><th>State</th><th>Added</th><th></th></tr>${rows.map(r => `<tr data-open="${esc(r.address)}" style="cursor:pointer"><td><code>${esc(r.address)}</code></td><td>${esc(r.role)}</td><td>${esc(r.status)}</td><td>${esc(r.addedAt)}</td>
       <td><button class="plain" type="button" data-remove="${esc(r.address)}">Remove</button></td></tr>`).join("")}</table></div>`
         : '<div class="card"><p class="muted">Nobody yet. Add the first person above.</p></div>';
     } catch (e) {
@@ -154,7 +187,10 @@
     }
   }
 
-  list.addEventListener("click", async (e) => {
+  document.addEventListener("click", async (e) => {
+    if (e.target.closest("[data-close]")) { document.getElementById("detail").innerHTML = ""; return; }
+    const row = e.target.closest("[data-open]");
+    if (row && !e.target.closest("[data-remove]")) { showDetail(row.getAttribute("data-open")); return; }
     const btn = e.target.closest("[data-remove]");
     if (!btn) return;
     const address = btn.getAttribute("data-remove");
