@@ -112,7 +112,7 @@
   });
   document.getElementById("signOut").addEventListener("click", async () => {
     await signOut(auth);
-    location.href = "../../auth/business/admin/login/";
+    location.href = "../../../auth/business/admin/login/";
   });
   async function token() {
     const user = await ready;
