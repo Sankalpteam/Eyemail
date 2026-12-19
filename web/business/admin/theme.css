@@ -305,3 +305,8 @@ aside .acct-pop .foot button:hover{background:#ffecec}
 .app{min-height:100vh; background:transparent}
 main{background:transparent}
 html{background:var(--bg)}
+
+/* Sign out is only ever inside the account panel. Until the panel is built, the row is
+   hidden, so no screen ever flashes a loose Sign out under the bar. */
+aside > .foot{display:none !important}
+aside .acct-pop .foot{display:flex !important; flex-direction:column; gap:10px}
