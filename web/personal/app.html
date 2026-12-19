@@ -1373,13 +1373,32 @@
           renderDetail(openMailCopy, true);
         }
       }
-    }, (streamError) => {
-      // Say why the list could not be read, instead of leaving an empty mailbox.
+    }, async (streamError) => {
+      // The browser could not read the mail: a rule not published, or a blocked connection.
+      // The server can read the same mailbox for this person only, so the page asks it
+      // instead of showing an empty box.
       const box = document.getElementById("emailList");
-      if (box && !allEmails.length) {
-        box.innerHTML = `<div class="empty">The mail could not be read: ` +
-          `${(streamError && streamError.message) || "unknown reason"}. ` +
-          `If this says permission, the sign in does not match this mailbox.</div>`;
+      try {
+        const token = await user.getIdToken();
+        const res = await fetch(`${BACKEND_URL}/api/messages?folder=${encodeURIComponent(currentFolder || "inbox")}&limit_count=${pageLimit}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json().catch(() => ({}));
+        allEmails = (data.messages || []).map((m) => ({ ...m, id: m.id }));
+        pageIsFull = allEmails.length >= pageLimit;
+        collectLabels();
+        updateUnreadBadge();
+        renderList();
+        renderLoadMore();
+        updateFolderExtras();
+        return;
+      } catch (fallbackError) {
+        if (box && !allEmails.length) {
+          box.innerHTML = `<div class="empty">The mail could not be read: ` +
+            `${(streamError && streamError.message) || "unknown reason"}. ` +
+            `The server could not read it either (${(fallbackError && fallbackError.message) || "no answer"}).</div>`;
+        }
       }
       // A dropped connection used to wipe the list, so a person scrolling their mail lost
       // the mail they were reading. Keep what is already here and say what happened.
