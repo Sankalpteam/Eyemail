@@ -48,6 +48,43 @@ start("../");
       <button class="plain" type="button" data-remove="${esc(r.address)}">Remove</button></td></tr>`).join("")}</table></div>`;
   }
 
+  // A list of names becomes a list of mailboxes, and the answer says what could not be made.
+  const importFile = document.getElementById("importFile");
+  if (importFile) {
+    importFile.addEventListener("change", async () => {
+      const file = importFile.files && importFile.files[0];
+      if (!file) return;
+      const note = document.getElementById("importNote");
+      note.className = "muted";
+      note.textContent = "Reading the file…";
+      try {
+        const text = await file.text();
+        const names = text.split(/[\n,;]+/)
+          .map((x) => x.trim().replace(/^["']|["']$/g, ""))
+          .filter((x) => x && !/^(name|email|address)$/i.test(x));
+        if (!names.length) throw new Error("That file had no names in it.");
+        note.textContent = `Making ${names.length} mailbox${names.length > 1 ? "es" : ""}…`;
+        const res = await fetch(`${BACKEND}/api/orgs/members/import`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${await token()}` },
+          body: JSON.stringify({ addresses: names }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || "The import could not be done.");
+        const made = (data.made || []).length;
+        const skipped = (data.skipped || []);
+        note.textContent = made
+          ? `${made} made.` + (skipped.length ? ` ${skipped.length} left out: ` + skipped.slice(0, 4).map(s => `${s.address} (${s.why})`).join(", ") : "")
+          : `Nothing was made. ` + skipped.slice(0, 4).map(s => `${s.address} (${s.why})`).join(", ");
+        importFile.value = "";
+        await load();
+      } catch (err) {
+        note.className = "err";
+        note.textContent = err.message || "The import could not be done.";
+      }
+    });
+  }
+
   async function load() {
     try {
       const res = await fetch(`${BACKEND}/api/orgs/members`, { headers: { Authorization: `Bearer ${await token()}` } });
