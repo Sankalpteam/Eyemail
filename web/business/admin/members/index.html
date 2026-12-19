@@ -160,6 +160,12 @@
         <div><span class="muted">Role</span><br><b>${esc(person.role)}</b></div>
         <div><span class="muted">State</span><br><b>${esc(person.status)}</b></div>
       </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <button class="plain" type="button" data-dir="incoming" data-address="${esc(person.address)}" data-to="${person.incoming === false ? "true" : "false"}">
+          ${person.incoming === false ? "Let mail in again" : "Stop mail coming in"}</button>
+        <button class="plain" type="button" data-dir="outgoing" data-address="${esc(person.address)}" data-to="${person.outgoing === false ? "true" : "false"}">
+          ${person.outgoing === false ? "Let mail go out again" : "Stop mail going out"}</button>
+      </div>
       <p class="muted" style="margin-top:12px">Their password is theirs. Suspending stops their sending and keeps their mail. Removing deletes both.</p>
       <button class="plain" type="button" data-state="${esc(person.address)}" data-to="${person.status === "suspended" ? "active" : "suspended"}">${person.status === "suspended" ? "Switch this mailbox on" : "Suspend this mailbox"}</button>
       <button class="plain" type="button" data-remove="${esc(person.address)}">Remove this person</button>
@@ -193,6 +199,28 @@
 
   document.addEventListener("click", async (e) => {
     if (e.target.closest("[data-close]")) { document.getElementById("detail").innerHTML = ""; return; }
+    const dir = e.target.closest("[data-dir]");
+    if (dir) {
+      dir.disabled = true;
+      try {
+        const body = {};
+        body[dir.getAttribute("data-dir")] = dir.getAttribute("data-to") === "true";
+        const res = await fetch(`${BACKEND}/api/orgs/members/${encodeURIComponent(dir.getAttribute("data-address"))}/state`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${await token()}` },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || "Could not change that.");
+        await load();
+        showDetail(dir.getAttribute("data-address"));
+      } catch (err) {
+        msg.className = "err";
+        msg.textContent = err.message || "Could not change that.";
+        dir.disabled = false;
+      }
+      return;
+    }
     const toggle = e.target.closest("[data-state]");
     if (toggle) {
       const address = toggle.getAttribute("data-state");
