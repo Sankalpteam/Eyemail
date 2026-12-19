@@ -186,4 +186,4 @@ label:has(input[type="checkbox"]):hover{border-color:#c9d7e8}
 @media (max-width:640px){.chooser{flex-direction:column;align-items:center}
   .chooser a{width:100%;max-width:none}}
 
-.terms{display:flex;gap:8px;margin:0 auto 18px;flex-wrap:wrap;justify-content:center;max-width:760px}
+.terms{display:flex;gap:8px;margin:0 0 18px;flex-wrap:wrap;justify-content:flex-start}
