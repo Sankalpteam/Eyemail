@@ -29,6 +29,43 @@ start("../");
     </div>`;
   }
 
+  // The catch-all: one mailbox takes what a typo would otherwise lose.
+  const catchNote = document.getElementById("catchNote");
+  async function loadCatchAll() {
+    try {
+      const res = await fetch(`${BACKEND}/api/orgs/catchall`, { headers: { Authorization: `Bearer ${await token()}` } });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return;
+      const box = document.getElementById("catchAll");
+      if (box) box.value = data.address ? data.address.split("@")[0] : "";
+      catchNote.textContent = data.address
+        ? `On. Everything sent to a name that does not exist goes to ${data.address}.`
+        : "Off. Mail to a name that does not exist is refused.";
+    } catch (_) {}
+  }
+  async function saveCatchAll(value) {
+    catchNote.className = "muted";
+    catchNote.textContent = "Saving…";
+    try {
+      const res = await fetch(`${BACKEND}/api/orgs/catchall`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${await token()}` },
+        body: JSON.stringify({ address: value }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Could not save that.");
+      await loadCatchAll();
+    } catch (err) {
+      catchNote.className = "err";
+      catchNote.textContent = err.message || "Could not save that.";
+    }
+  }
+  document.getElementById("catchSave")?.addEventListener("click", () => {
+    saveCatchAll((document.getElementById("catchAll") || {}).value || "");
+  });
+  document.getElementById("catchClear")?.addEventListener("click", () => saveCatchAll(""));
+  loadCatchAll();
+
   async function load() {
     try {
       const res = await fetch(`${BACKEND}/api/domains`, { headers: { Authorization: `Bearer ${await token()}` } });
