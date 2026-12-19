@@ -153,7 +153,14 @@
       }
 
       document.getElementById("poolDomain").textContent = data.domain || "No domain yet";
-      document.getElementById("poolPlan").textContent = data.plan === "pending" ? "plan not paid yet" : data.plan;
+      // The plan pays for the pool, so name it, and say when it runs out.
+      const plan = String(data.plan || "pending").toLowerCase();
+      const planWord = plan === "pending" ? "plan not paid yet"
+        : plan === "basic" ? "Basic plan · ₹49"
+        : plan === "business" ? "Business plan · ₹99"
+        : plan === "free" ? "Free plan" : plan;
+      const ends = data.planEndsAt ? " · ends " + String(data.planEndsAt).slice(0, 10) : "";
+      document.getElementById("poolPlan").textContent = planWord + ends;
       document.getElementById("poolUsed").textContent = size(data.usedBytes);
       document.getElementById("poolLimit").textContent = size(data.limitBytes);
       const pct = data.limitBytes ? Math.min(100, Math.round((data.usedBytes / data.limitBytes) * 100)) : 0;
