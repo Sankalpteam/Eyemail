@@ -17,6 +17,39 @@ start("../");
       </div>`).join("");
   }
 
+  // Extra space is bought by the gigabyte, and it needs a plan to sit on.
+  async function buyExtra() {
+    const qty = Number(document.getElementById("extraQty").value || 1);
+    const note = document.getElementById("extraNote");
+    const btn = document.getElementById("extraBuy");
+    btn.disabled = true;
+    note.className = "muted";
+    note.textContent = "Starting the payment…";
+    try {
+      const res = await fetch(`${BACKEND}/api/billing/order`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${await token()}` },
+        body: JSON.stringify({ plan: "extra", quantity: qty }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "The payment could not be started.");
+      if (window.Cashfree) {
+        const cashfree = window.Cashfree({ mode: data.env === "production" ? "production" : "sandbox" });
+        await cashfree.checkout({ paymentSessionId: data.sessionId, redirectTarget: "_modal" });
+      } else {
+        location.href = data.sessionId;
+      }
+      note.textContent = `Paid ₹${data.amount} for ${qty} GB. It shows once the provider confirms.`;
+      await load();
+    } catch (err) {
+      note.className = "err";
+      note.textContent = err.message || "The payment could not be started.";
+    }
+    btn.disabled = false;
+  }
+
+  document.getElementById("extraBuy").addEventListener("click", buyExtra);
+
   async function load() {
     const list = document.getElementById("body");
     try {
@@ -36,6 +69,10 @@ start("../");
       document.getElementById("planNote").textContent = data.configured
         ? "A plan starts when the provider confirms the money. This page never grants one."
         : "Payments are not switched on yet on this server.";
+      document.getElementById("extraNote").textContent = paid
+        ? "Extra space adds to the pool the moment the provider confirms it."
+        : "A plan must be on before extra space can be added.";
+      document.getElementById("extraBuy").disabled = !paid;
       document.getElementById("planNext").textContent = paid
         ? "You can add people on the People screen."
         : "Buy a plan below first. Until then, no mailbox can be made on your domain.";

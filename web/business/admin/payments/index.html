@@ -76,7 +76,8 @@
   .meter{height:12px;border-radius:999px;background:var(--bg);margin:14px 0 8px;overflow:hidden}
   .meter div{height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .3s}
   .meter div.full{background:var(--danger)}
-  .plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:20px;align-items:stretch}
+  .plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:20px;
+    align-items:stretch;grid-auto-rows:1fr}
   .plans .card{display:flex;flex-direction:column;height:100%}
   .plans .card .btn{margin-top:auto}
   .plans .card.on{border-color:#bcd4f7 !important; box-shadow:0 0 0 3px rgba(26,99,216,.14), var(--shadow)}
@@ -117,6 +118,25 @@
       <p class="muted" style="margin-top:6px" id="planNext"></p>
     </div>
     <div class="plans" id="plans"></div>
+    <div class="card" id="extraCard" style="margin-bottom:20px">
+      <div class="head"><div><b>Extra space</b>
+        <p class="muted" style="margin:2px 0 0">₹19 for each extra gigabyte, on top of any plan. It adds to the pool.</p></div>
+        <div class="row" style="gap:8px;align-items:center">
+          <label class="muted" for="extraQty">How many GB</label>
+          <select id="extraQty" style="min-width:96px">
+            <option value="1">1 GB</option>
+            <option value="2">2 GB</option>
+            <option value="3">3 GB</option>
+            <option value="4">4 GB</option>
+            <option value="5">5 GB</option>
+            <option value="10">10 GB</option>
+            <option value="20">20 GB</option>
+          </select>
+          <button class="btn" type="button" id="extraBuy">Buy space</button>
+        </div>
+      </div>
+      <p class="muted" id="extraNote" style="margin:10px 0 0">A plan must be on before extra space can be added.</p>
+    </div>
     <div class="tiles">
       <div class="tile"><b id="n">—</b><span>orders</span></div>
       <div class="tile"><b id="paid">—</b><span>paid</span></div>
