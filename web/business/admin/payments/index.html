@@ -198,7 +198,20 @@
       if (typeof Cashfree === "function" && data.sessionId) {
         const cashfree = Cashfree({ mode: data.env === "production" ? "production" : "sandbox" });
         await cashfree.checkout({ paymentSessionId: data.sessionId, redirectTarget: "_modal" });
-        await load();
+        // The provider confirms by its own message, which takes a moment. Look again, then
+        // a few more times, and say what is happening instead of showing a stale screen.
+        const list = document.getElementById("body");
+        list.insertAdjacentHTML("afterbegin", '<div class="card"><p class="muted" id="waitPay">Checking with the provider…</p></div>');
+        for (const wait of [1500, 3000, 5000, 8000]) {
+          await new Promise(r => setTimeout(r, wait));
+          await load();
+          const now = document.getElementById("planState").textContent;
+          if (now && now !== "not paid") {
+            const note = document.getElementById("waitPay");
+            if (note) note.textContent = "The plan is on.";
+            break;
+          }
+        }
       } else {
         throw new Error("The payment window could not open. Try again.");
       }
