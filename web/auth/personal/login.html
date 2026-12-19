@@ -336,6 +336,42 @@
           return;
         }
       } catch (_) {}
+      // A company may ask for a code as well as a password, and a personal mailbox never
+      // does. When one is asked for, it goes to the person's own recovery address.
+      try {
+        const codeRes = await fetch(`${BACKEND_URL}/api/auth/signin-code`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ address: raw }),
+        });
+        const codeData = await codeRes.json().catch(() => ({}));
+        if (codeRes.ok && codeData.required) {
+          const entered = window.prompt(`A code has gone to ${codeData.sentTo}. Type it here.`);
+          if (!entered) {
+            checkingSignIn = false;
+            await signOut(auth);
+            showAlert("A code is needed to finish signing in. Start again when you have it.");
+            loginBtn.textContent = "Sign in";
+            loginReady();
+            return;
+          }
+          const okRes = await fetch(`${BACKEND_URL}/api/auth/signin-verify`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ address: raw, code: entered.trim() }),
+          });
+          const okData = await okRes.json().catch(() => ({}));
+          if (!okRes.ok) {
+            checkingSignIn = false;
+            await signOut(auth);
+            showAlert(okData.detail || "That code was not right. Start again.");
+            loginBtn.textContent = "Sign in";
+            loginReady();
+            return;
+          }
+        }
+      } catch (_) {}
+
       window.location.href = afterSignIn();
     } catch (err) {
       checkingSignIn = false;

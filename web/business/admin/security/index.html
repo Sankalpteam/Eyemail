@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>Domains — Eyemail Admin</title>
+<link rel="icon" type="image/png" sizes="48x48" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-48.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{--bg:#eef1f4;--surface:#fff;--text:#101a2b;--text-2:#4a5a6a;--text-3:#8494a3;
+    --accent:#1857b8;--border:#e2e8ee;--soft:#f5f8fb;--danger:#b23b3b;
+    --side:#0f1c2b;--side-text:#c8d6e4;--side-dim:#8fa7bf;--side-on:#1d3550}
+  @media (prefers-color-scheme: dark){:root{--bg:#0b1119;--surface:#131c26;--text:#eaf0f5;
+    --text-2:#a4b4c2;--text-3:#6f8290;--accent:#6fa8ff;--border:#22303d;--soft:#0f1822;
+    --danger:#ff8b8b;--side:#0a121c;--side-text:#c8d6e4;--side-dim:#7e94aa;--side-on:#16263a}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font:15px/1.6 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif}
+  .app{display:flex;min-height:100vh}
+  aside{width:248px;background:var(--side);color:var(--side-text);padding:20px 14px;
+    display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+  .brand{font-weight:700;font-size:16px;padding:4px 10px 18px;color:#fff}
+  .brand span{color:var(--side-dim);font-weight:500}
+  aside a.item{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:11px;
+    color:var(--side-text);text-decoration:none;font-size:14px}
+  aside a.item svg{width:18px;height:18px;flex:0 0 18px}
+  aside a.item:hover{background:var(--side-on)}
+  aside a.item.on{background:var(--side-on);color:#fff;font-weight:600}
+  aside .foot{margin-top:auto;border-top:1px solid #22303d;padding-top:12px;font-size:12px;
+    color:var(--side-dim);display:flex;flex-direction:column;gap:9px}
+  aside .foot span{word-break:break-all}
+  aside .foot button{font:inherit;font-size:12.5px;font-weight:600;padding:9px 12px;border-radius:10px;
+    border:1px solid #2b4257;background:transparent;color:#dfe8f1;cursor:pointer}
+  aside .foot button:hover{background:var(--side-on)}
+  main{flex:1;min-width:0;padding:28px 32px 64px;background:var(--soft)}
+  header.page{display:flex;align-items:flex-start;gap:16px;margin-bottom:20px}
+  header.page .t{flex:1}
+  h1{font-size:27px;margin:0;letter-spacing:-.02em}
+  .sub{color:var(--text-3);font-size:14px;margin:3px 0 0}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+  .tile{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px}
+  .tile b{display:block;font-size:24px;letter-spacing:-.02em}
+  .tile span{font-size:12.5px;color:var(--text-3)}
+  .head{display:flex;align-items:center;gap:14px}
+  .head button{margin-left:auto}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px 18px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:13px 8px;border-bottom:1px solid var(--border);color:var(--text-2)}
+  th{color:var(--text);font-weight:600}
+  tr:last-child td{border-bottom:none}
+  code{font-size:13px;background:var(--soft);padding:2px 7px;border-radius:6px;color:var(--text)}
+  .muted{color:var(--text-3);font-size:13.5px;margin:10px 4px}
+  .err{color:var(--danger);font-size:13.5px;margin:10px 4px}
+  .note{background:#fff7e6;border:1px solid #f0d9a8;color:#7a5a12;border-radius:12px;
+    padding:11px 14px;font-size:13px;margin:0 0 16px}
+  @media (prefers-color-scheme: dark){.note{background:#2a2314;border-color:#4a3d1c;color:#e8c97a}}}
+  .field{margin:0 0 12px}
+  label{display:block;font-size:12.5px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+  input{width:100%;font:inherit;font-size:15px;padding:13px 15px;border-radius:11px;
+    border:1px solid var(--border);background:var(--surface);color:var(--text)}
+  input:focus{outline:none;border-color:var(--accent)}
+  .btn{font:inherit;font-weight:600;font-size:14.5px;padding:13px 20px;border-radius:11px;border:none;
+    background:var(--accent);color:#fff;cursor:pointer}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+  .row .field{flex:1;min-width:240px;margin:0}
+  @media (max-width:900px){.app{flex-direction:column}aside{width:auto;height:auto;position:static;
+    flex-direction:row;overflow-x:auto;align-items:center}aside .brand{padding:0 12px 0 4px}
+    aside .foot{margin:0 0 0 auto;border:none;padding:0}main{padding:20px 16px 60px}
+    .tiles{grid-template-columns:1fr}}
+  .plain{font:inherit;font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:8px;
+    border:1px solid var(--border);background:transparent;color:var(--danger);cursor:pointer}
+  .plain:hover{background:var(--bg)}
+</style>
+</head>
+<body>
+<body>
+<body>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">Eyemail <span>Admin</span></div>
+    <a class="item" href="../accounts/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>Accounts</a>
+    <a class="item" href="../members/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>People</a>
+    <a class="item" href="../groups/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 20v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg>Groups</a>
+    <a class="item" href="../blocked/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.4-3 7.4-7 9-4-1.6-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Blocked</a>
+    <a class="item on" href="../security/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Security</a>
+    <a class="item" href="../connector/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7V3"/><path d="M15 7V3"/><path d="M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v4"/></svg>Connector</a>
+    <a class="item" href="../domains/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/></svg>Domains</a>
+    <a class="item" href="../space/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 7v10"/></svg>Space</a>
+    <a class="item" href="../payments/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>Payments</a>
+    <a class="item" href="../abuse/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 8h14"/></svg>Limits</a>
+    <div class="foot"><span id="who">—</span><button id="signOut" type="button">Sign out</button></div>
+  </aside>
+  <main>    <header class="page"><div class="t"><h1>Security</h1>
+      <p class="sub">The rules this company sets for its people's passwords, and for signing in.</p></div></header>
+    <div class="card" style="margin-bottom:20px">
+      <div class="row"><div class="field"><label for="minLength">Shortest password</label>
+        <input id="minLength" type="number" min="6" max="40" placeholder="8" /></div></div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:12px">
+        <input id="needNumber" type="checkbox" /> It must contain a number</label>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:8px">
+        <input id="needSymbol" type="checkbox" /> It must contain a symbol</label>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:8px">
+        <input id="requireCode" type="checkbox" /> Ask for a code by mail when someone signs in</label>
+      <div style="margin-top:14px"><button id="saveBtn" class="btn" type="button">Save these rules</button></div>
+      <p class="muted" style="margin-top:10px">The code goes to the person's own recovery address. Nobody at the company sees it.</p>
+      <p id="msg" class="muted"></p>
+    </div>
+    <div class="card"><b>What this does not do</b>
+      <p class="muted" style="margin:6px 0 0">It does not let anyone here read a password, and it cannot change one. A password stays with the person it belongs to.</p>
+    </div>
+  </main>
+</div>
+<script type="module">
+  import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { auth, BACKEND_URL } from "../../../firebase-config.js";
+  const BACKEND = BACKEND_URL;
+  let authReady;
+  const ready = new Promise((resolve) => { authReady = resolve; });
+  onAuthStateChanged(auth, (user) => {
+    document.getElementById("who").textContent = user ? user.email : "not signed in";
+    authReady(user);
+  });
+  document.getElementById("signOut").addEventListener("click", async () => {
+    await signOut(auth);
+    location.href = "../../../auth/business/admin/login/";
+  });
+  async function token() {
+    const user = await ready;
+    if (!user) throw new Error("Sign in with a panel account.");
+    return user.getIdToken();
+  }
+  const msg = document.getElementById("msg");
+
+  async function load() {
+    try {
+      const res = await fetch(`${BACKEND}/api/orgs/security`, { headers: { Authorization: `Bearer ${await token()}` } });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Could not read the rules.");
+      document.getElementById("minLength").value = data.minLength || 8;
+      document.getElementById("needNumber").checked = !!data.needNumber;
+      document.getElementById("needSymbol").checked = !!data.needSymbol;
+      document.getElementById("requireCode").checked = !!data.requireCode;
+    } catch (e) { msg.className = "err"; msg.textContent = e.message || "Could not read the rules."; }
+  }
+
+  document.getElementById("saveBtn").addEventListener("click", async () => {
+    msg.className = "muted"; msg.textContent = "Saving…";
+    try {
+      const res = await fetch(`${BACKEND}/api/orgs/security`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${await token()}` },
+        body: JSON.stringify({
+          minLength: Number(document.getElementById("minLength").value || 8),
+          needNumber: document.getElementById("needNumber").checked,
+          needSymbol: document.getElementById("needSymbol").checked,
+          requireCode: document.getElementById("requireCode").checked,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Could not save the rules.");
+      msg.textContent = "Saved. New passwords must follow them, and a code is asked for at sign in when it is on.";
+    } catch (e) { msg.className = "err"; msg.textContent = e.message || "Could not save the rules."; }
+  });
+
+  load();
+</script>
+</body>
+</html>
