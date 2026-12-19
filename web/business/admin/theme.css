@@ -19,6 +19,7 @@
 }
 
 body{
+  min-height:100vh;
   background:
     radial-gradient(1200px 500px at 78% -10%, #dbe7f8 0%, transparent 60%),
     var(--bg);
@@ -247,11 +248,11 @@ label:has(input[type="checkbox"]):hover{border-color:#c9d7e8}
   aside{
     position:sticky; top:0; z-index:40;
     width:auto !important; height:auto !important;
-    display:flex; flex-direction:row; flex-wrap:nowrap; align-items:center; gap:4px;
-    height:48px; padding:0 16px !important; border-right:0 !important;
+    display:flex; flex-direction:row; flex-wrap:wrap; align-items:center; gap:4px;
+    min-height:48px; padding:6px 16px !important; border-right:0 !important;
+    overflow:visible !important;
     border-bottom:1px solid rgba(255,255,255,.08);
     box-shadow:0 8px 24px rgba(11,21,36,.18);
-    overflow-x:auto;
   }
   aside .brand{flex:0 0 auto; padding:0 14px 0 0 !important; margin:0; white-space:nowrap}
   aside a.item{
@@ -264,7 +265,7 @@ label:has(input[type="checkbox"]):hover{border-color:#c9d7e8}
     background:linear-gradient(180deg, rgba(26,99,216,.98), rgba(20,74,160,.98)) !important;
     box-shadow:0 6px 16px rgba(26,99,216,.35), inset 0 1px 0 rgba(255,255,255,.22);
   }
-  aside .brand{display:flex; align-items:center; gap:6px; height:48px; padding:0 18px 0 0 !important}
+  aside .brand{display:flex; align-items:center; gap:6px; height:36px; padding:0 16px 0 0 !important; flex:0 0 auto}
   aside{gap:2px}
   aside .brand span{opacity:.75; font-weight:500}
   aside a.item svg{width:16px; height:16px}
@@ -280,7 +281,7 @@ aside .acct{
 }
 aside .acct:hover{background:rgba(255,255,255,.14); color:#fff}
 aside .acct-pop{
-  position:absolute; right:18px; top:calc(100% - 4px); z-index:50;
+  position:fixed; z-index:80;
   background:#fff; color:var(--ink); border:1px solid var(--border);
   border-radius:14px; box-shadow:0 18px 40px rgba(11,21,36,.22);
   padding:14px; min-width:250px;
@@ -297,5 +298,10 @@ aside .acct-pop .foot button{
 aside .acct-pop .foot button:hover{background:#ffecec}
 @media (max-width:860px){
   aside .acct{margin-left:auto}
-  aside .acct-pop{right:12px; left:12px; top:auto; margin-top:6px; position:absolute; min-width:0}
+  aside .acct-pop{position:fixed; left:12px; right:12px; min-width:0}
 }
+
+/* The panel covers the window, so the page colour never stops halfway down. */
+.app{min-height:100vh; background:transparent}
+main{background:transparent}
+html{background:var(--bg)}

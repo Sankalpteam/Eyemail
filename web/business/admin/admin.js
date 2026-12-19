@@ -30,10 +30,20 @@ function buildAccount() {
   pop.appendChild(foot);
   aside.appendChild(button);
   aside.appendChild(pop);
+  // The panel is placed under the button in window coordinates, so no scroll container
+  // and no clipping can hide it.
+  function place() {
+    const box = button.getBoundingClientRect();
+    pop.style.right = Math.max(12, window.innerWidth - box.right) + "px";
+    pop.style.top = Math.round(box.bottom + 8) + "px";
+    pop.style.left = "auto";
+  }
   button.addEventListener("click", (e) => {
     e.stopPropagation();
+    if (pop.hidden) place();
     pop.hidden = !pop.hidden;
   });
+  window.addEventListener("resize", () => { if (!pop.hidden) place(); });
   document.addEventListener("click", (e) => {
     if (!pop.hidden && !pop.contains(e.target) && e.target !== button) pop.hidden = true;
   });
