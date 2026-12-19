@@ -73,6 +73,22 @@
   .plain{font:inherit;font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:8px;
     border:1px solid var(--border);background:transparent;color:var(--danger);cursor:pointer}
   .plain:hover{background:var(--bg)}
+
+  .person h2{font-size:19px;margin:0}
+  .person .head{margin-bottom:6px}
+  .ps{border-top:1px solid var(--border);padding:14px 0 4px}
+  .ps:first-of-type{border-top:0}
+  .ps h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 10px}
+  .ps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:10px}
+  .ps-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .ps-row .ps-input{flex:1 1 200px;min-width:0;max-width:340px;padding:10px 12px;
+    border:1px solid var(--border);border-radius:10px;font:inherit;background:#fff}
+  .ps-row .ps-date{flex:0 0 140px}
+  .ps-note{margin:8px 0 0;font-size:12.5px}
+  .ps-events{margin:10px 0 0;padding-left:18px;font-size:13px}
+  .ps-chip{display:inline-flex;gap:6px;align-items:center;margin:0 10px 6px 0}
+  .plain.accent{color:var(--accent)}
+  .plain.danger{color:var(--danger)}
 </style>
 </head>
 <body>
@@ -147,153 +163,17 @@
 
   let people = [];
 
-  function showDetail(address) {
+  async function showDetail(address) {
     const person = people.find(r => r.address === address);
     const box = document.getElementById("detail");
     if (!person) { box.innerHTML = ""; return; }
-    box.innerHTML = `<div class="card">
-      <div class="head"><div>
-        <h2 style="margin:0;font-size:19px">${esc(person.address)}</h2>
-        <p class="sub" style="margin:2px 0 0">${esc(person.role)} · ${esc(person.status)} · added ${esc(person.addedAt)}</p>
-      </div>
-      <button class="plain" type="button" data-close="1">Close</button></div>
-      <div class="kv" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:14px">
-        <div><span class="muted">Space used</span><br><b>${size(person.usedBytes)}</b></div>
-        <div><span class="muted">Role</span><br><b>${esc(person.role)}</b></div>
-        <div><span class="muted">State</span><br><b>${esc(person.status)}</b></div>
-      </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
-        <button class="plain" type="button" data-dir="incoming" data-address="${esc(person.address)}" data-to="${person.incoming === false ? "true" : "false"}">
-          ${person.incoming === false ? "Let mail in again" : "Stop mail coming in"}</button>
-        <button class="plain" type="button" data-dir="outgoing" data-address="${esc(person.address)}" data-to="${person.outgoing === false ? "true" : "false"}">
-          ${person.outgoing === false ? "Let mail go out again" : "Stop mail going out"}</button>
-      </div>
-      <button class="plain" type="button" data-reset="${esc(person.address)}" style="color:var(--accent)">Send them a password reset</button>
-      <div style="margin-top:12px">
-        <label class="muted" for="alias-${esc(person.address)}">A second address for them</label>
-        <div class="row" style="margin-top:4px">
-          <input id="alias-${esc(person.address)}" placeholder="accounts" />
-          <button class="plain" type="button" data-alias="${esc(person.address)}" style="color:var(--accent)">Add the address</button>
-        </div>
-        <div id="aliases-${esc(person.address)}" class="muted" style="margin-top:6px">Reading…</div>
-      </div>
-      <div style="margin-top:12px">
-        <label class="muted" for="vacation-${esc(person.address)}">Out of office reply for them</label>
-        <div class="row" style="margin-top:4px">
-          <input id="vacation-${esc(person.address)}" placeholder="I am away, back on Monday." />
-          <input id="vacationUntil-${esc(person.address)}" placeholder="2026-12-31" style="max-width:130px" />
-          <button class="plain" type="button" data-vacation="${esc(person.address)}" style="color:var(--accent)">Switch it on</button>
-          <button class="plain" type="button" data-vacation-off="${esc(person.address)}">Switch it off</button>
-        </div>
-        <div id="vacationState-${esc(person.address)}" class="muted" style="margin-top:6px"></div>
-      </div>
-      <div style="margin-top:12px">
-        <label class="muted" for="scope-${esc(person.address)}">Who they may write to</label>
-        <div class="row" style="margin-top:4px">
-          <select id="scope-${esc(person.address)}" style="padding:10px 12px;border:1px solid var(--border);border-radius:10px;font:inherit">
-            <option value="anyone">Anyone</option>
-            <option value="internal">Only inside the company</option>
-          </select>
-          <input id="outsideLimit-${esc(person.address)}" placeholder="outside mails a day" style="max-width:200px" />
-          <button class="plain" type="button" data-policy="${esc(person.address)}" style="color:var(--accent)">Save this policy</button>
-        </div>
-        <div id="policyState-${esc(person.address)}" class="muted" style="margin-top:6px"></div>
-      </div>
-      <div id="activity-${esc(person.address)}" style="margin-top:12px"><p class="muted">Reading their activity…</p></div>
-      <p class="muted" style="margin-top:12px">Their password is theirs. Suspending stops their sending and keeps their mail. Removing deletes both.</p>
-      <button class="plain" type="button" data-state="${esc(person.address)}" data-to="${person.status === "suspended" ? "active" : "suspended"}">${person.status === "suspended" ? "Switch this mailbox on" : "Suspend this mailbox"}</button>
-      <button class="plain" type="button" data-remove="${esc(person.address)}">Remove this person</button>
-    </div>`;
-    box.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    loadActivity(person.address);
-    loadAliases(person.address);
-    loadVacation(person.address);
-    loadPolicy(person.address);
+    const { personCard } = await import("./person.js");
+    personCard(box, person, { backend: BACKEND, token, reload: load });
   }
 
-  async function loadPolicy(address) {
-    const box = document.getElementById(`policyState-${address}`);
-    if (!box) return;
-    try {
-      const res = await fetch(`${BACKEND}/api/orgs/members/${encodeURIComponent(address)}/policy`, {
-        headers: { Authorization: `Bearer ${await token()}` },
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "Could not read the policy.");
-      const sel = document.getElementById(`scope-${address}`);
-      if (sel) sel.value = data.scope || "anyone";
-      const lim = document.getElementById(`outsideLimit-${address}`);
-      if (lim && data.outsideLimit) lim.value = data.outsideLimit;
-      box.textContent = data.scope === "internal"
-        ? "They may write only inside the company." + (data.outsideLimit ? ` ${data.outsideLimit} outside mails a day.` : "")
-        : "They may write to anyone." + (data.outsideLimit ? ` ${data.outsideLimit} outside mails a day.` : "");
-    } catch (err) {
-      box.textContent = err.message || "Could not read the policy.";
-    }
-  }
 
-  async function loadVacation(address) {
-    const box = document.getElementById(`vacationState-${address}`);
-    if (!box) return;
-    try {
-      const res = await fetch(`${BACKEND}/api/orgs/members/${encodeURIComponent(address)}/vacation`, {
-        headers: { Authorization: `Bearer ${await token()}` },
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "Could not read the reply.");
-      box.textContent = data.on
-        ? `On. Anyone who writes gets: ${data.message || "I am away right now."}${data.until ? " Back on " + data.until + "." : ""}`
-        : "Off. Nobody gets an automatic reply.";
-    } catch (err) {
-      box.textContent = err.message || "Could not read the reply.";
-    }
-  }
 
-  async function loadAliases(address) {
-    const box = document.getElementById(`aliases-${address}`);
-    if (!box) return;
-    try {
-      const res = await fetch(`${BACKEND}/api/orgs/members/${encodeURIComponent(address)}/aliases`, {
-        headers: { Authorization: `Bearer ${await token()}` },
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "Could not read the second addresses.");
-      const rows = (data.aliases || []).map(a =>
-        `<span style="display:inline-flex;gap:6px;align-items:center;margin:0 10px 6px 0">
-          <code>${esc(a.address)}</code>
-          <button class="plain" type="button" data-drop-alias="${esc(a.address)}" data-of="${esc(address)}">Remove</button>
-        </span>`).join("");
-      box.innerHTML = rows || "No second address. Mail to any second address you add lands in this mailbox.";
-    } catch (err) {
-      box.innerHTML = `<span class="err">${esc(err.message || "Could not read the second addresses.")}</span>`;
-    }
-  }
 
-  async function loadActivity(address) {
-    const target = document.getElementById(`activity-${address}`);
-    if (!target) return;
-    try {
-      const res = await fetch(`${BACKEND}/api/orgs/members/${encodeURIComponent(address)}/activity`, {
-        headers: { Authorization: `Bearer ${await token()}` },
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "Could not read the activity.");
-      const today = data.today || {};
-      const rows = (data.recent || []).slice(0, 8).map(e =>
-        `<li>${esc(e.kind)}${e.detail ? " · " + esc(e.detail) : ""} <span class="muted">${esc(String(e.at).slice(0, 16).replace("T", " "))}</span></li>`
-      ).join("");
-      target.innerHTML = `
-        <div style="display:flex;gap:18px;flex-wrap:wrap">
-          <div><span class="muted">In today</span><br><b>${esc(today.received || 0)}</b></div>
-          <div><span class="muted">Out today</span><br><b>${esc(today.sent || 0)}</b></div>
-          <div><span class="muted">Last sign in</span><br><b>${data.lastSignIn ? esc(String(data.lastSignIn).slice(0, 16).replace("T", " ")) : "not seen"}</b></div>
-        </div>
-        ${rows ? `<ul style="margin:10px 0 0;padding-left:18px;font-size:13px">${rows}</ul>` : '<p class="muted" style="margin:8px 0 0">Nothing has happened in this mailbox yet.</p>'}
-        <p class="muted" style="margin:6px 0 0">Times and counts only. What was written is not shown, and is not stored here.</p>`;
-    } catch (err) {
-      target.innerHTML = `<p class="err">${esc(err.message || "Could not read the activity.")}</p>`;
-    }
-  }
 
   async function load() {
     try {
@@ -319,163 +199,11 @@
     }
   }
 
-  document.addEventListener("click", async (e) => {
-    if (e.target.closest("[data-close]")) { document.getElementById("detail").innerHTML = ""; return; }
-    const savePolicy = e.target.closest("[data-policy]");
-    if (savePolicy) {
-      const address = savePolicy.getAttribute("data-policy");
-      savePolicy.disabled = true;
-      try {
-        const body = {
-          scope: (document.getElementById(`scope-${address}`) || {}).value || "anyone",
-          outsideLimit: Number((document.getElementById(`outsideLimit-${address}`) || {}).value || 0),
-        };
-        const res = await fetch(`${BACKEND}/api/orgs/members/${encodeURIComponent(address)}/policy`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${await token()}` },
-          body: JSON.stringify(body),
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.detail || "Could not save that policy.");
-        await loadPolicy(address);
-      } catch (err) {
-        msg.className = "err";
-        msg.textContent = err.message || "Could not save that policy.";
-      }
-      savePolicy.disabled = false;
-      return;
-    }
-    const vacOn = e.target.closest("[data-vacation]");
-    const vacOff = e.target.closest("[data-vacation-off]");
-    if (vacOn || vacOff) {
-      const address = (vacOn || vacOff).getAttribute(vacOn ? "data-vacation" : "data-vacation-off");
-      (vacOn || vacOff).disabled = true;
-      try {
-        const body = vacOff
-          ? { on: false, message: "", until: "" }
-          : { on: true,
-              message: (document.getElementById(`vacation-${address}`) || {}).value || "",
-              until: (document.getElementById(`vacationUntil-${address}`) || {}).value || "" };
-        const res = await fetch(`${BACKEND}/api/orgs/members/${encodeURIComponent(address)}/vacation`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${await token()}` },
-          body: JSON.stringify(body),
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.detail || "Could not change the reply.");
-        await loadVacation(address);
-      } catch (err) {
-        msg.className = "err";
-        msg.textContent = err.message || "Could not change the reply.";
-      }
-      (vacOn || vacOff).disabled = false;
-      return;
-    }
-    const addAlias = e.target.closest("[data-alias]");
-    if (addAlias) {
-      const address = addAlias.getAttribute("data-alias");
-      const box = document.getElementById(`alias-${address}`);
-      addAlias.disabled = true;
-      try {
-        const res = await fetch(`${BACKEND}/api/orgs/members/${encodeURIComponent(address)}/aliases`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${await token()}` },
-          body: JSON.stringify({ alias: box.value.trim() }),
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.detail || "Could not add that address.");
-        box.value = "";
-        await loadAliases(address);
-      } catch (err) {
-        msg.className = "err";
-        msg.textContent = err.message || "Could not add that address.";
-      }
-      addAlias.disabled = false;
-      return;
-    }
-    const dropAlias = e.target.closest("[data-drop-alias]");
-    if (dropAlias) {
-      const alias = dropAlias.getAttribute("data-drop-alias");
-      const of = dropAlias.getAttribute("data-of");
-      dropAlias.disabled = true;
-      try {
-        const res = await fetch(`${BACKEND}/api/orgs/members/${encodeURIComponent(of)}/aliases/${encodeURIComponent(alias)}`, {
-          method: "DELETE", headers: { Authorization: `Bearer ${await token()}` },
-        });
-        if (!res.ok) throw new Error("Could not remove that address.");
-        await loadAliases(of);
-      } catch (err) {
-        msg.className = "err";
-        msg.textContent = err.message || "Could not remove that address.";
-        dropAlias.disabled = false;
-      }
-      return;
-    }
-    const reset = e.target.closest("[data-reset]");
-    if (reset) {
-      reset.disabled = true;
-      msg.className = "muted";
-      msg.textContent = "Sending…";
-      try {
-        const res = await fetch(`${BACKEND}/api/orgs/members/${encodeURIComponent(reset.getAttribute("data-reset"))}/reset`, {
-          method: "POST", headers: { Authorization: `Bearer ${await token()}` },
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.detail || "The reset could not be sent.");
-        msg.textContent = "A reset link has gone to that person's mailbox. Only they can use it.";
-      } catch (err) {
-        msg.className = "err";
-        msg.textContent = err.message || "The reset could not be sent.";
-      }
-      reset.disabled = false;
-      return;
-    }
-    const dir = e.target.closest("[data-dir]");
-    if (dir) {
-      dir.disabled = true;
-      try {
-        const body = {};
-        body[dir.getAttribute("data-dir")] = dir.getAttribute("data-to") === "true";
-        const res = await fetch(`${BACKEND}/api/orgs/members/${encodeURIComponent(dir.getAttribute("data-address"))}/state`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${await token()}` },
-          body: JSON.stringify(body),
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.detail || "Could not change that.");
-        await load();
-        showDetail(dir.getAttribute("data-address"));
-      } catch (err) {
-        msg.className = "err";
-        msg.textContent = err.message || "Could not change that.";
-        dir.disabled = false;
-      }
-      return;
-    }
-    const toggle = e.target.closest("[data-state]");
-    if (toggle) {
-      const address = toggle.getAttribute("data-state");
-      const to = toggle.getAttribute("data-to");
-      toggle.disabled = true;
-      try {
-        const res = await fetch(`${BACKEND}/api/orgs/members/${encodeURIComponent(address)}/state`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${await token()}` },
-          body: JSON.stringify({ state: to }),
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.detail || "Could not change that mailbox.");
-        await load();
-        document.getElementById("detail").innerHTML = "";
-      } catch (err) {
-        msg.className = "err";
-        msg.textContent = err.message || "Could not change that mailbox.";
-        toggle.disabled = false;
-      }
-      return;
-    }
+  // The list handles its own rows. Everything inside the card is handled by person.js,
+  // so one click can never be picked up by two places.
+  list.addEventListener("click", async (e) => {
     const row = e.target.closest("[data-open]");
-    if (row && !e.target.closest("[data-remove]")) { showDetail(row.getAttribute("data-open")); return; }
+    if (row) { showDetail(row.getAttribute("data-open")); return; }
     const btn = e.target.closest("[data-remove]");
     if (!btn) return;
     const address = btn.getAttribute("data-remove");
@@ -496,29 +224,78 @@
     }
   });
 
-  addBtn.addEventListener("click", async () => {
-    const address = addressInput.value.trim().toLowerCase();
-    if (!address) { msg.className = "err"; msg.textContent = "Type the name first."; return; }
-    addBtn.disabled = true;
-    msg.className = "muted";
-    msg.textContent = "Adding…";
+  // A close, or any action inside the card, is answered by the card itself.
+  document.getElementById("detail").addEventListener("click", async (e) => {
+    const target = e.target;
+    if (target.closest("[data-close]")) { document.getElementById("detail").innerHTML = ""; return; }
+    const api = { backend: BACKEND, token };
+    const addressOf = (el) => el.getAttribute("data-address") || el.getAttribute("data-state") ||
+      el.getAttribute("data-alias") || el.getAttribute("data-vacation") || el.getAttribute("data-vacation-off") ||
+      el.getAttribute("data-policy") || el.getAttribute("data-reset") || el.getAttribute("data-remove") ||
+      el.getAttribute("data-of");
+    const el = target.closest("[data-state],[data-dir],[data-alias],[data-drop-alias],[data-vacation],[data-vacation-off],[data-policy],[data-reset],[data-remove]");
+    if (!el) return;
+    e.stopPropagation();
+    el.disabled = true;
     try {
-      const res = await fetch(`${BACKEND}/api/orgs/members`, {
-        method: "POST",
+      const address = addressOf(el);
+      let url = "", method = "POST", body = null;
+      if (el.hasAttribute("data-state")) {
+        url = `${BACKEND}/api/orgs/members/${encodeURIComponent(address)}/state`;
+        body = { state: el.getAttribute("data-to") === "active" ? "active" : "suspended" };
+      } else if (el.hasAttribute("data-dir")) {
+        url = `${BACKEND}/api/orgs/members/${encodeURIComponent(address)}/state`;
+        body = { [el.getAttribute("data-dir")]: el.getAttribute("data-to") === "true" };
+      } else if (el.hasAttribute("data-policy")) {
+        url = `${BACKEND}/api/orgs/members/${encodeURIComponent(address)}/policy`;
+        body = {
+          scope: (document.getElementById(`scope-${address}`) || {}).value || "anyone",
+          outsideLimit: Number((document.getElementById(`outsideLimit-${address}`) || {}).value || 0),
+        };
+      } else if (el.hasAttribute("data-alias")) {
+        url = `${BACKEND}/api/orgs/members/${encodeURIComponent(address)}/aliases`;
+        body = { alias: (document.getElementById(`alias-${address}`) || {}).value || "" };
+      } else if (el.hasAttribute("data-drop-alias")) {
+        url = `${BACKEND}/api/orgs/members/${encodeURIComponent(address)}/aliases/${encodeURIComponent(el.getAttribute("data-drop-alias"))}`;
+        method = "DELETE";
+      } else if (el.hasAttribute("data-vacation")) {
+        url = `${BACKEND}/api/orgs/members/${encodeURIComponent(address)}/vacation`;
+        body = {
+          on: true,
+          message: (document.getElementById(`vacation-${address}`) || {}).value || "",
+          until: (document.getElementById(`vacationUntil-${address}`) || {}).value || "",
+        };
+      } else if (el.hasAttribute("data-vacation-off")) {
+        url = `${BACKEND}/api/orgs/members/${encodeURIComponent(address)}/vacation`;
+        body = { on: false, message: "", until: "" };
+      } else if (el.hasAttribute("data-reset")) {
+        url = `${BACKEND}/api/orgs/members/${encodeURIComponent(address)}/reset`;
+      } else if (el.hasAttribute("data-remove")) {
+        if (!confirm(`Remove ${address}? Their mail is deleted with them.`)) { el.disabled = false; return; }
+        url = `${BACKEND}/api/orgs/members/${encodeURIComponent(address)}`;
+        method = "DELETE";
+      }
+
+      const res = await fetch(url, {
+        method,
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${await token()}` },
-        body: JSON.stringify({ address }),
+        body: body ? JSON.stringify(body) : undefined,
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "Could not add that person.");
-      msg.className = "muted";
-      msg.textContent = `${data.address} is made. The person gets a code by mail and sets their own password.`;
-      addressInput.value = "";
+      if (!res.ok) throw new Error(data.detail || "That could not be done.");
+      if (el.hasAttribute("data-remove")) {
+        document.getElementById("detail").innerHTML = "";
+        await load();
+        return;
+      }
       await load();
-    } catch (e) {
+      const fresh = people.find(r => r.address === address);
+      if (fresh) showDetail(address);
+    } catch (err) {
       msg.className = "err";
-      msg.textContent = e.message || "Could not add that person.";
+      msg.textContent = err.message || "That could not be done.";
     } finally {
-      addBtn.disabled = false;
+      el.disabled = false;
     }
   });
 
