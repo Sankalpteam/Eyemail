@@ -166,6 +166,7 @@
         <button class="plain" type="button" data-dir="outgoing" data-address="${esc(person.address)}" data-to="${person.outgoing === false ? "true" : "false"}">
           ${person.outgoing === false ? "Let mail go out again" : "Stop mail going out"}</button>
       </div>
+      <button class="plain" type="button" data-reset="${esc(person.address)}" style="color:var(--accent)">Send them a password reset</button>
       <p class="muted" style="margin-top:12px">Their password is theirs. Suspending stops their sending and keeps their mail. Removing deletes both.</p>
       <button class="plain" type="button" data-state="${esc(person.address)}" data-to="${person.status === "suspended" ? "active" : "suspended"}">${person.status === "suspended" ? "Switch this mailbox on" : "Suspend this mailbox"}</button>
       <button class="plain" type="button" data-remove="${esc(person.address)}">Remove this person</button>
@@ -199,6 +200,25 @@
 
   document.addEventListener("click", async (e) => {
     if (e.target.closest("[data-close]")) { document.getElementById("detail").innerHTML = ""; return; }
+    const reset = e.target.closest("[data-reset]");
+    if (reset) {
+      reset.disabled = true;
+      msg.className = "muted";
+      msg.textContent = "Sending…";
+      try {
+        const res = await fetch(`${BACKEND}/api/orgs/members/${encodeURIComponent(reset.getAttribute("data-reset"))}/reset`, {
+          method: "POST", headers: { Authorization: `Bearer ${await token()}` },
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || "The reset could not be sent.");
+        msg.textContent = "A reset link has gone to that person's mailbox. Only they can use it.";
+      } catch (err) {
+        msg.className = "err";
+        msg.textContent = err.message || "The reset could not be sent.";
+      }
+      reset.disabled = false;
+      return;
+    }
     const dir = e.target.closest("[data-dir]");
     if (dir) {
       dir.disabled = true;
