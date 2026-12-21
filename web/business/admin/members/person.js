@@ -87,6 +87,13 @@ export function personCard(container, person, api) {
       </div>
       <p class="muted" id="vacationState-${a}"></p>`)}
 
+    ${section("Signature", `
+      <div class="ps-row">
+        <input id="sig-${a}" class="ps-input" placeholder="Ravi · Sankalpa · +91 98xxx xxxxx" />
+        <button class="plain accent" type="button" data-signature="${a}">Save the signature</button>
+      </div>
+      <p class="muted" id="sigState-${a}"></p>`, "Every mail this person sends ends with it.")}
+
     ${section("Password", `
       <div class="ps-row">
         <button class="plain accent" type="button" data-reset="${a}">Send them a password reset</button>
@@ -101,11 +108,29 @@ export function personCard(container, person, api) {
       </div>`, "This deletes their mail with them. It cannot be undone.")}
   </div>`;
 
+  loadSignature(person.address, api);
   loadPolicy(person.address, api);
   loadAliases(person.address, api);
   loadVacation(person.address, api);
   loadActivity(person.address, api);
   container.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+async function loadSignature(address, api) {
+  const box = document.getElementById(`sigState-${address}`);
+  if (!box) return;
+  try {
+    const res = await fetch(`${api.backend}/api/orgs/members/${encodeURIComponent(address)}/signature`, {
+      headers: { Authorization: `Bearer ${await api.token()}` },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.detail || "Could not read the signature.");
+    const field = document.getElementById(`sig-${address}`);
+    if (field) field.value = data.text || "";
+    box.textContent = data.text ? "In place." : "No signature yet.";
+  } catch (err) {
+    box.textContent = err.message || "Could not read the signature.";
+  }
 }
 
 async function loadPolicy(address, api) {

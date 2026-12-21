@@ -142,9 +142,9 @@ start("../");
     const api = { backend: BACKEND, token };
     const addressOf = (el) => el.getAttribute("data-address") || el.getAttribute("data-state") ||
       el.getAttribute("data-alias") || el.getAttribute("data-vacation") || el.getAttribute("data-vacation-off") ||
-      el.getAttribute("data-policy") || el.getAttribute("data-reset") || el.getAttribute("data-remove") ||
+      el.getAttribute("data-policy") || el.getAttribute("data-signature") || el.getAttribute("data-reset") || el.getAttribute("data-remove") ||
       el.getAttribute("data-of");
-    const el = target.closest("[data-state],[data-dir],[data-alias],[data-drop-alias],[data-vacation],[data-vacation-off],[data-policy],[data-reset],[data-remove]");
+    const el = target.closest("[data-state],[data-dir],[data-alias],[data-drop-alias],[data-vacation],[data-vacation-off],[data-policy],[data-signature],[data-reset],[data-remove]");
     if (!el) return;
     e.stopPropagation();
     el.disabled = true;
@@ -179,6 +179,9 @@ start("../");
       } else if (el.hasAttribute("data-vacation-off")) {
         url = `${BACKEND}/api/orgs/members/${encodeURIComponent(address)}/vacation`;
         body = { on: false, message: "", until: "" };
+      } else if (el.hasAttribute("data-signature")) {
+        url = `${BACKEND}/api/orgs/members/${encodeURIComponent(address)}/signature`;
+        body = { text: (document.getElementById(`sig-${address}`) || {}).value || "" };
       } else if (el.hasAttribute("data-reset")) {
         url = `${BACKEND}/api/orgs/members/${encodeURIComponent(address)}/reset`;
       } else if (el.hasAttribute("data-remove")) {
