@@ -32,7 +32,7 @@ android {
         buildConfigField("String", "DOMAIN_NAME", "\"eyemail.in\"")
         // The short commit this build came from, so the phone can say which build it runs.
         buildConfigField("String", "GIT_SHA", "\"${System.getenv("GITHUB_SHA")?.take(7) ?: "local"}\"")
-        buildConfigField("String", "FIRESTORE_PROJECT", "\"${prop("FIRESTORE_PROJECT", "eyemail-c3398")}\"")
+        buildConfigField("String", "FIRESTORE_PROJECT", "\"${prop("FIRESTORE_PROJECT", "eyemail-479dd")}\"")
     }
 
     // A release is signed from secrets, never from a keystore kept in the repository.

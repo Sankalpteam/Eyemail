@@ -48,7 +48,7 @@ environment, so nothing secret is ever committed:
 |---|---|
 | `BACKEND_URL` | `https://eyemail-backend.onrender.com` |
 | `FIREBASE_API_KEY` | the public web key from `firebase-config.js` |
-| `FIRESTORE_PROJECT` | `eyemail-c3398` |
+| `FIRESTORE_PROJECT` | `eyemail-479dd` |
 
 In CI these come from repository secrets of the same names. The app shows the commit it was
 built from in Settings, About, Build, so an install can always be identified.
