@@ -3,14 +3,13 @@ import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-aut
 import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 export const firebaseConfig = {
-  apiKey: "AIzaSyD8NEGRRWsQSrnwHHDOn3uzBUlKQWUHiuc",
-  authDomain: "eyemail-c3398.firebaseapp.com",
-  databaseURL: "https://eyemail-c3398-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "eyemail-c3398",
-  storageBucket: "eyemail-c3398.firebasestorage.app",
-  messagingSenderId: "722592118925",
-  appId: "1:722592118925:web:aecc6273e6b244570ecac4",
-  measurementId: "G-LBVQ51D76H"
+  apiKey: "AIzaSyDWGawsR7cZfC56BQcKUK6aiH_iDm8T798",
+  authDomain: "eyemail-479dd.firebaseapp.com",
+  projectId: "eyemail-479dd",
+  storageBucket: "eyemail-479dd.firebasestorage.app",
+  messagingSenderId: "1077549142789",
+  appId: "1:1077549142789:web:d2875ca0607375eb8e9d6c",
+  measurementId: "G-KXM2T5T5JJ"
 };
 
 export const BACKEND_URL = "https://eyemail-backend.onrender.com";
