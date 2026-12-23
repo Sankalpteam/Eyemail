@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-32.png" />
   <link rel="icon" type="image/svg+xml" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-180.png" />
-<link rel="manifest" href="../manifest.webmanifest" />
+<link rel="manifest" href="../../manifest.webmanifest" />
 <meta name="theme-color" content="#1857b8" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Eyemail" />
@@ -851,19 +851,19 @@
           <span class="setrow-a">&#8250;</span>
         </button>
 
-        <a class="setrow" href="settings/terms-of-use/?v=3">
+        <a class="setrow" href="../settings/terms-of-use/?v=3">
           <span class="setrow-t"><b>Terms of Use</b><i>Legal</i></span>
           <span class="setrow-a">&#8250;</span>
         </a>
-        <a class="setrow" href="settings/privacy-policy/?v=3">
+        <a class="setrow" href="../settings/privacy-policy/?v=3">
           <span class="setrow-t"><b>Privacy Policy</b><i>Legal</i></span>
           <span class="setrow-a">&#8250;</span>
         </a>
-        <a class="setrow" href="settings/security/?v=3">
+        <a class="setrow" href="../settings/security/?v=3">
           <span class="setrow-t"><b>Security</b><i>Legal</i></span>
           <span class="setrow-a">&#8250;</span>
         </a>
-        <a class="setrow" href="settings/data-and-privacy/?v=3">
+        <a class="setrow" href="../settings/data-and-privacy/?v=3">
           <span class="setrow-t"><b>Data and Privacy</b><i>Legal</i></span>
           <span class="setrow-a">&#8250;</span>
         </a>
@@ -1059,11 +1059,11 @@
 
 <div class="toastwrap" id="toastWrap"></div>
 
-<link rel="stylesheet" href="settings/connections/connections.css" />
+<link rel="stylesheet" href="../settings/connections/connections.css" />
 <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
 <script type="module">
-  import { auth, db, BACKEND_URL } from "../firebase-config.js";
-  import { mount as mountConnections } from "./settings/connections/connections.js";
+  import { auth, db, BACKEND_URL } from "../../firebase-config.js";
+  import { mount as mountConnections } from "../settings/connections/connections.js";
   import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import { collection, doc, query, orderBy, onSnapshot, updateDoc, deleteDoc, writeBatch, limit, addDoc, getDocs, getDoc, setDoc, where }
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
