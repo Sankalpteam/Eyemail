@@ -1,6 +1,20 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light" data-rail="expanded" data-density="comfortable">
 <head>
+<script>
+/* An older worker on this site could keep serving a page from yesterday, and that page
+   carries yesterday's logic. Drop every worker and every cache once, here, before anything
+   else loads. The page registers a fresh one further down. */
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.getRegistrations().then(function (list) {
+    list.forEach(function (r) { r.unregister(); });
+  }).catch(function () {});
+}
+if (window.caches && caches.keys) {
+  caches.keys().then(function (keys) { keys.forEach(function (k) { caches.delete(k); }); }).catch(function () {});
+}
+</script>
+
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <link rel="icon" type="image/png" sizes="48x48" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-48.png" />
@@ -1357,6 +1371,7 @@
   }
 
   await settleHandoff();
+  console.info("[eyemail] handoff:", window.__eyemailHandoff || "no code in the address");
 
   /* ---------- auth ---------- */
   onAuthStateChanged(auth, async (user) => {
