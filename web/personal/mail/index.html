@@ -1329,9 +1329,49 @@
     }
   }
 
+  /* ---------- the way back from Indo Account ---------- */
+  // Their page returns here with a one-time code. We trade it for a session of our own, then
+  // take the code out of the address so a refresh cannot reuse it.
+  async function settleHandoff() {
+    const url = new URL(location.href);
+    const code = url.searchParams.get("code");
+    if (!code) return;
+    url.searchParams.delete("code");
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/auth/indo-exchange`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code }),
+      });
+      if (res.ok) {
+        const data = await res.json().catch(() => ({}));
+        if (data && data.address) localStorage.setItem("eyemailSessionAddress", data.address);
+      }
+    } catch (_) {}
+    history.replaceState({}, "", url.pathname + (url.search || "") + url.hash);
+  }
+
+  await settleHandoff();
+
   /* ---------- auth ---------- */
-  onAuthStateChanged(auth, (user) => {
-    if (!user) { window.location.href = "../../auth/personal/login/"; return; }
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      // No Firebase session, but there may be one from Indo Account. Ask our own server.
+      let address = localStorage.getItem("eyemailSessionAddress") || "";
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/user/profile`, { credentials: "include" });
+        if (res.ok) {
+          const data = await res.json().catch(() => ({}));
+          address = (data && data.profile && data.profile.email) || address;
+          if (address) localStorage.setItem("eyemailSessionAddress", address);
+        } else {
+          address = "";
+        }
+      } catch (_) { address = ""; }
+      if (!address) { window.location.href = "../../auth/personal/login/"; return; }
+      user = { email: address, displayName: null, getIdToken: async () => "" };
+    }
     currentUser = user;
     document.getElementById("userEmailLabel").textContent = user.email;
     document.getElementById("userNameLabel").textContent = prefs.displayName || user.displayName || user.email.split("@")[0];
