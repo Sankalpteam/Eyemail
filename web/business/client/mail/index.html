@@ -2992,7 +2992,7 @@
   async function registerShellWorker() {
     if (!("serviceWorker" in navigator)) return null;
     try {
-      return await navigator.serviceWorker.register("./sw.js");
+      return await navigator.serviceWorker.register("/sw.js", { scope: "/" });
     } catch (_) {
       return null;
     }

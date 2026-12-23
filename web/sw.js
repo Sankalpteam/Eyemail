@@ -5,15 +5,14 @@
    3. stay out of the way of everything else: the mail itself always comes from the
       network, never from a cache, because a stale mailbox is worse than no mailbox */
 
-const VERSION = "eyemail-v5";
+const VERSION = "eyemail-v6";
 const SHELL = [
-  "./app.html",
   "./index.html",
   "./firebase-config.js",
   "./manifest.webmanifest",
-  "../branding/app-icons/eyemail-192.png",
-  "../branding/app-icons/eyemail-32.png",
-  "../branding/app-icons/eyemail-icon.svg",
+  "./branding/app-icons/eyemail-192.png",
+  "./branding/app-icons/eyemail-32.png",
+  "./branding/app-icons/eyemail-icon.svg",
   "./favicon.ico",
 ];
 
@@ -60,7 +59,22 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Our own files: serve the copy first, refresh it in the background.
+  // A page is always asked for fresh, because a page from yesterday can carry yesterday's
+  // logic and send a person to the wrong place. Only files are served from the cache.
+  if (request.mode === "navigate" || request.destination === "document") {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          const copy = response.clone();
+          caches.open(VERSION).then((cache) => cache.put(request, copy));
+          return response;
+        })
+        .catch(async () => (await caches.match(request)) || Response.error()),
+    );
+    return;
+  }
+
+  // Files: serve the copy first, refresh it in the background.
   event.respondWith(
     caches.match(request).then((cached) => {
       const network = fetch(request)
