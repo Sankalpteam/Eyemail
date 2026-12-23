@@ -487,6 +487,11 @@
 
   .compose-select{width:100%;padding:9px 10px;border:1px solid var(--border-strong);
     border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:12.5px}
+  /* The second line under the address: the door to the account panel. */
+  .manage-account{display:block;margin-top:3px;font:500 10.5px/1.3 inherit;color:var(--text-3);
+    text-decoration:none;border-bottom:1px dotted transparent}
+  .manage-account:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  [data-rail="collapsed"] .manage-account{display:none}
 </style>
 </head>
 <body>
@@ -573,6 +578,7 @@
       <div class="user-txt">
         <b id="userNameLabel">Loading...</b>
         <span id="userEmailLabel">...</span>
+        <a class="manage-account" id="manageIndoAccount" href="https://indoaccount.indoworkspace.in/frontend/management/home/" target="_blank" rel="noopener">Manage your Indo Account</a>
       </div>
       <button class="iconbtn" id="logoutBtn" title="Sign out" style="width:28px;height:28px;flex:0 0 28px">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>

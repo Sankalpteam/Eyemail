@@ -502,7 +502,7 @@
 /* The account itself is made by Indo Account, so every app signs in with the same
    address. This page hands over to it and comes back when it is done. */
 (function () {
-  var INDO = "https://indoworkspace.github.io/Indo-Account/signup/";
+  var INDO = "https://indoaccount.indoworkspace.in/frontend/signup/";
   var here = location.href.split("#")[0];
   var door = document.createElement("p");
   door.id = "indo-account-door";
@@ -519,7 +519,7 @@
 /* This page is for the personal account. The door says so, and the server answers from that
    table only, so a personal sign in can never open the other one. */
 (function () {
-  var INDO = "https://indoworkspace.github.io/Indo-Account/signup/";
+  var INDO = "https://indoaccount.indoworkspace.in/frontend/signup/";
   var here = location.href.split("#")[0];
   var door = document.createElement("p");
   door.id = "indo-account-door";
@@ -529,7 +529,7 @@
   door.innerHTML = 'One Indo account for every app? <a id="indoDoorLink" href="#">Use Indo Account</a>';
   var form = document.querySelector("form") || document.body;
   form.parentNode.insertBefore(door, form.nextSibling);
-  door.querySelector("#indoDoorLink").href = INDO + "?kind=personal&return=" + encodeURIComponent(here);
+  door.querySelector("#indoDoorLink").href = INDO + "?next=mail&kind=personal&return=" + encodeURIComponent(here);
 })();
 </script>
 </body>
