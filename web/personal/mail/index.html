@@ -1349,6 +1349,11 @@ if (window.caches && caches.keys) {
   async function settleHandoff() {
     const url = new URL(location.href);
     const code = url.searchParams.get("code");
+    // Say what the address carried, even when it carried nothing: this line is the one that
+    // tells a sign in problem apart from a handoff problem.
+    window.__eyemailHandoff = code
+      ? `code seen (${code.length} chars)`
+      : `no code in the address (search: ${location.search.slice(0, 60) || "empty"})`;
     if (!code) return;
     url.searchParams.delete("code");
     try {
