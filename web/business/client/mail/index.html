@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-32.png" />
   <link rel="icon" type="image/svg+xml" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-180.png" />
-<link rel="manifest" href="../../manifest.webmanifest" />
+<link rel="manifest" href="../../../manifest.webmanifest" />
 <meta name="theme-color" content="#1857b8" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Eyemail" />
@@ -487,6 +487,11 @@
 
   .compose-select{width:100%;padding:9px 10px;border:1px solid var(--border-strong);
     border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:12.5px}
+  /* The second line under the address: the door to the account panel. */
+  .manage-account{display:block;margin-top:3px;font:500 10.5px/1.3 inherit;color:var(--text-3);
+    text-decoration:none;border-bottom:1px dotted transparent}
+  .manage-account:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  [data-rail="collapsed"] .manage-account{display:none}
 </style>
 </head>
 <body>
@@ -573,6 +578,7 @@
       <div class="user-txt">
         <b id="userNameLabel">Loading...</b>
         <span id="userEmailLabel">...</span>
+        <a class="manage-account" id="manageIndoAccount" href="https://indoaccount.indoworkspace.in/frontend/management/home/" target="_blank" rel="noopener">Manage your Indo Account</a>
       </div>
       <button class="iconbtn" id="logoutBtn" title="Sign out" style="width:28px;height:28px;flex:0 0 28px">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
@@ -845,19 +851,19 @@
           <span class="setrow-a">&#8250;</span>
         </button>
 
-        <a class="setrow" href="settings/terms-of-use/?v=3">
+        <a class="setrow" href="../settings/terms-of-use/?v=3">
           <span class="setrow-t"><b>Terms of Use</b><i>Legal</i></span>
           <span class="setrow-a">&#8250;</span>
         </a>
-        <a class="setrow" href="settings/privacy-policy/?v=3">
+        <a class="setrow" href="../settings/privacy-policy/?v=3">
           <span class="setrow-t"><b>Privacy Policy</b><i>Legal</i></span>
           <span class="setrow-a">&#8250;</span>
         </a>
-        <a class="setrow" href="settings/security/?v=3">
+        <a class="setrow" href="../settings/security/?v=3">
           <span class="setrow-t"><b>Security</b><i>Legal</i></span>
           <span class="setrow-a">&#8250;</span>
         </a>
-        <a class="setrow" href="settings/data-and-privacy/?v=3">
+        <a class="setrow" href="../settings/data-and-privacy/?v=3">
           <span class="setrow-t"><b>Data and Privacy</b><i>Legal</i></span>
           <span class="setrow-a">&#8250;</span>
         </a>
@@ -1053,11 +1059,11 @@
 
 <div class="toastwrap" id="toastWrap"></div>
 
-<link rel="stylesheet" href="settings/connections/connections.css" />
+<link rel="stylesheet" href="../settings/connections/connections.css" />
 <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
 <script type="module">
-  import { auth, db, BACKEND_URL } from "../../firebase-config.js";
-  import { mount as mountConnections } from "./settings/connections/connections.js";
+  import { auth, db, BACKEND_URL } from "../../../firebase-config.js";
+  import { mount as mountConnections } from "../settings/connections/connections.js";
   import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import { collection, doc, query, orderBy, onSnapshot, updateDoc, deleteDoc, writeBatch, limit, addDoc, getDocs, getDoc, setDoc, where }
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";

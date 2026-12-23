@@ -300,7 +300,7 @@
   function afterSignIn() {
     const next = new URLSearchParams(location.search).get("next") || "";
     if (next.startsWith("/") && !next.startsWith("//")) return next;
-    return "../../../business/client/app.html";
+    return "../../../business/client/mail/";
   }
 
   // Already signed in, and no link to open: the mailbox is where they belong.
@@ -482,6 +482,23 @@
       loginReady();
     }
   });
+</script>
+<script>
+/* This page is for the business account. The door says so, and the server answers from that
+   table only, so a business sign in can never open the other one. */
+(function () {
+  var INDO = "https://indoaccount.indoworkspace.in/frontend/login/";
+  var here = location.href.split("#")[0];
+  var door = document.createElement("p");
+  door.id = "indo-account-door";
+  door.setAttribute("data-indo-kind", "business");
+  door.className = "muted";
+  door.style.marginTop = "12px";
+  door.innerHTML = 'One Indo account for every app? <a id="indoDoorLink" href="#">Use Indo Account</a>';
+  var form = document.querySelector("form") || document.body;
+  form.parentNode.insertBefore(door, form.nextSibling);
+  door.querySelector("#indoDoorLink").href = INDO + "?next=mail&kind=business&return=" + encodeURIComponent(here);
+})();
 </script>
 </body>
 </html>

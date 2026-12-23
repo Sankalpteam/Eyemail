@@ -6,4 +6,4 @@ BACKEND_URL=https://eyemail-backend.onrender.com
 # The public web key, the same one in web/firebase-config.js. It starts with AIza.
 FIREBASE_API_KEY=
 
-FIRESTORE_PROJECT=eyemail-c3398
+FIRESTORE_PROJECT=eyemail-479dd
