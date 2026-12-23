@@ -1358,7 +1358,11 @@ if (window.caches && caches.keys) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code }),
       });
-      window.__eyemailHandoff = `exchange answered ${res.status}`;
+      if (!res.ok) {
+        // Carry the server's own sentence to the page, so the reason is visible, not guessed.
+        const why = await res.json().catch(() => ({}));
+        window.__eyemailHandoff = `exchange ${res.status}: ${(why && why.detail) || "no detail"}`;
+      }
       if (res.ok) {
         const data = await res.json().catch(() => ({}));
         if (data && data.address) localStorage.setItem("eyemailSessionAddress", data.address);
