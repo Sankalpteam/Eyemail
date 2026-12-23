@@ -1347,6 +1347,7 @@
       if (res.ok) {
         const data = await res.json().catch(() => ({}));
         if (data && data.address) localStorage.setItem("eyemailSessionAddress", data.address);
+        if (data && data.token) sessionStorage.setItem("eyemailSessionToken", data.token);
       }
     } catch (_) {}
     history.replaceState({}, "", url.pathname + (url.search || "") + url.hash);
@@ -1359,8 +1360,10 @@
     if (!user) {
       // No Firebase session, but there may be one from Indo Account. Ask our own server.
       let address = localStorage.getItem("eyemailSessionAddress") || "";
+      const held = sessionStorage.getItem("eyemailSessionToken") || "";
+      const headers = held ? { Authorization: `Bearer ${held}` } : {};
       try {
-        const res = await fetch(`${BACKEND_URL}/api/user/profile`, { credentials: "include" });
+        const res = await fetch(`${BACKEND_URL}/api/user/profile`, { credentials: "include", headers });
         if (res.ok) {
           const data = await res.json().catch(() => ({}));
           address = (data && data.profile && data.profile.email) || address;
