@@ -189,7 +189,12 @@
 
       <div id="alertBox" class="alert err hidden"></div>
 
-      <form id="loginForm">
+      <div id="indoLoginPanel">
+        <a id="indoLoginBtn" class="btn" href="https://indoaccount.indoworkspace.in/frontend/login/?next=https%3A%2F%2Feyemail.indoworkspace.in%2Fpersonal%2Fmail%2F&amp;kind=personal" style="display:block;text-align:center;text-decoration:none;line-height:44px">Sign in</a>
+        <p class="hint" style="margin-top:12px">New here? <a id="indoCreateLink" href="https://indoaccount.indoworkspace.in/frontend/signup/?next=https%3A%2F%2Feyemail.indoworkspace.in%2Fpersonal%2Fmail%2F&amp;kind=personal">Create your Indo Account</a></p>
+      </div>
+
+      <form id="loginForm" class="hidden">
         <div class="field">
           <label for="emailInput">Eyemail address</label>
           <input id="emailInput" type="email" autofocus required placeholder="yourname@eyemail.in" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" style="text-transform:lowercase" />
@@ -211,7 +216,6 @@
         <button id="loginBtn" type="submit" class="btn" disabled>Sign in</button>
       </form>
 
-      <p class="foot">New here? <a href="../signup/">Create your Eyemail</a></p>
       <p class="pwr">Powered by <b>Indo Workspace</b></p>
     </div>
   </section>
@@ -469,38 +473,6 @@
       loginReady();
     }
   });
-</script>
-<script>
-/* The same account signs in to every Indo app. This page offers that road as well. */
-(function () {
-  var INDO = "https://indoaccount.indoworkspace.in/frontend/login/";
-  var here = location.href.split("#")[0];
-  var door = document.createElement("p");
-  door.id = "indo-account-door";
-  door.className = "muted";
-  door.style.marginTop = "12px";
-  door.innerHTML = 'Signed up with Indo Account? <a id="indoDoorLink" href="#">Sign in there</a>';
-  var form = document.querySelector("form") || document.body;
-  form.parentNode.insertBefore(door, form.nextSibling);
-  door.querySelector("#indoDoorLink").href = INDO + "?return=" + encodeURIComponent(here);
-})();
-</script>
-<script>
-/* This page is for the personal account. The door says so, and the server answers from that
-   table only, so a personal sign in can never open the other one. */
-(function () {
-  var INDO = "https://indoaccount.indoworkspace.in/frontend/login/";
-  var here = location.href.split("#")[0];
-  var door = document.createElement("p");
-  door.id = "indo-account-door";
-  door.setAttribute("data-indo-kind", "personal");
-  door.className = "muted";
-  door.style.marginTop = "12px";
-  door.innerHTML = 'One Indo account for every app? <a id="indoDoorLink" href="#">Use Indo Account</a>';
-  var form = document.querySelector("form") || document.body;
-  form.parentNode.insertBefore(door, form.nextSibling);
-  door.querySelector("#indoDoorLink").href = INDO + "?next=" + encodeURIComponent("https://eyemail.indoworkspace.in/personal/mail/") + "&kind=personal";
-})();
 </script>
 </body>
 </html>
