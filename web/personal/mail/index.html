@@ -1408,7 +1408,14 @@ if (window.caches && caches.keys) {
         console.warn("mail: no session", detail);
         return;
       }
-      user = { email: address, displayName: null, getIdToken: async () => "" };
+      // The page reads user.uid for its paths and asks for a token on every call, so the
+      // stand-in has to answer both with what the exchange gave us.
+      user = {
+        uid: address,
+        email: address,
+        displayName: null,
+        getIdToken: async () => sessionStorage.getItem("eyemailSessionToken") || "",
+      };
     }
     currentUser = user;
     document.getElementById("userEmailLabel").textContent = user.email;
