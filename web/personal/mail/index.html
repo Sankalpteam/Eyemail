@@ -1344,12 +1344,15 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code }),
       });
+      window.__eyemailHandoff = `exchange answered ${res.status}`;
       if (res.ok) {
         const data = await res.json().catch(() => ({}));
         if (data && data.address) localStorage.setItem("eyemailSessionAddress", data.address);
         if (data && data.token) sessionStorage.setItem("eyemailSessionToken", data.token);
       }
-    } catch (_) {}
+    } catch (error) {
+      window.__eyemailHandoff = `exchange failed: ${error && error.message}`;
+    }
     history.replaceState({}, "", url.pathname + (url.search || "") + url.hash);
   }
 
@@ -1372,7 +1375,17 @@
           address = "";
         }
       } catch (_) { address = ""; }
-      if (!address) { window.location.href = "../../auth/personal/login/"; return; }
+      if (!address) {
+        // Say what happened instead of bouncing. A silent redirect hid this twice.
+        const box = document.getElementById("emailList");
+        const detail = window.__eyemailHandoff || "no code was seen in the address";
+        if (box) {
+          box.innerHTML = `<div class="empty">This page could not find a sign in (${detail}). ` +
+            `<a href="../../auth/personal/login/">Sign in again</a>.</div>`;
+        }
+        console.warn("mail: no session", detail);
+        return;
+      }
       user = { email: address, displayName: null, getIdToken: async () => "" };
     }
     currentUser = user;
