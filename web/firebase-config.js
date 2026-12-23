@@ -12,7 +12,7 @@ export const firebaseConfig = {
   measurementId: "G-KXM2T5T5JJ"
 };
 
-export const BACKEND_URL = "https://eyemailmcp.indoworkspace.in";
+export const BACKEND_URL = "https://eyemail-backend.onrender.com";
 export const DOMAIN_NAME = "eyemail.in";
 
 const app = initializeApp(firebaseConfig);
