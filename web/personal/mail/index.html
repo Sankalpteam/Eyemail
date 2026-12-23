@@ -1331,7 +1331,7 @@
 
   /* ---------- auth ---------- */
   onAuthStateChanged(auth, (user) => {
-    if (!user) { window.location.href = "../auth/personal/login.html"; return; }
+    if (!user) { window.location.href = "../auth/personal/login/"; return; }
     currentUser = user;
     document.getElementById("userEmailLabel").textContent = user.email;
     document.getElementById("userNameLabel").textContent = prefs.displayName || user.displayName || user.email.split("@")[0];
@@ -3256,7 +3256,7 @@
       if (!res.ok) throw new Error(data.detail || `Could not sign out the other devices (HTTP ${res.status}).`);
       clearPersonalLocal();
       await signOut(auth);
-      window.location.href = "../auth/personal/login.html";
+      window.location.href = "../auth/personal/login/";
     } catch (err) {
       toast(err.message);
       btn.disabled = false;
@@ -3475,7 +3475,7 @@
   document.getElementById("logoutBtn").addEventListener("click", async () => {
     clearPersonalLocal();
     await signOut(auth);
-    window.location.href = "../auth/personal/login.html";
+    window.location.href = "../auth/personal/login/";
   });
 
   /* ---------- keyboard ---------- */

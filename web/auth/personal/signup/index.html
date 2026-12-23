@@ -194,8 +194,8 @@
         <span class="s" id="step2"><i>2</i> Verify</span>
       </div>
       <div class="switch2 two">
-        <a class="on" href="signup.html">Personal mail</a>
-        <a class="" href="../business/admin/create-account.html">Admin account</a>
+        <a class="on" href="../signup/">Personal mail</a>
+        <a class="" href="../../business/admin/create-account/">Admin account</a>
       </div>
 
       <h1 id="signupTitle">Create your Eyemail</h1>
@@ -206,7 +206,7 @@
       <div id="indoCreatePanel">
         <p class="sub">Your account is made once, with Indo Account, and the same address then signs in to every app.</p>
         <a id="indoCreateBtn" class="btn" href="https://indoaccount.indoworkspace.in/frontend/signup/?next=https%3A%2F%2Feyemail.indoworkspace.in%2Fpersonal%2Fmail%2F&amp;kind=personal" style="display:block;text-align:center;text-decoration:none;line-height:44px">Create my account</a>
-        <p class="hint" style="margin-top:10px">Already have one? <a href="login.html">Sign in</a></p>
+        <p class="hint" style="margin-top:10px">Already have one? <a href="../login/">Sign in</a></p>
       </div>
 
       <form id="signupForm" class="hidden">
@@ -232,7 +232,7 @@
         </div>
         <div class="agree">
           <input id="signupAgree" type="checkbox" />
-          <label for="signupAgree">I agree to the <a href="../../personal/settings/terms-of-use/" target="_blank" rel="noopener">Terms of Use</a> and the <a href="../../personal/settings/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a>.</label>
+          <label for="signupAgree">I agree to the <a href="../../../personal/settings/terms-of-use/" target="_blank" rel="noopener">Terms of Use</a> and the <a href="../../../personal/settings/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a>.</label>
         </div>
         <button id="submitBtn" type="submit" class="btn" disabled>Create Eyemail account</button>
       </form>
@@ -249,14 +249,14 @@
         </div>
       </form>
 
-      <p class="foot" id="signupFoot">Already have one? <a href="login.html">Sign in</a></p>
+      <p class="foot" id="signupFoot">Already have one? <a href="../login/">Sign in</a></p>
       <p class="pwr">Powered by <b>Indo Workspace</b></p>
     </div>
   </section>
 </div>
 
 <script type="module">
-  import { auth, BACKEND_URL, DOMAIN_NAME } from "../../firebase-config.js";
+  import { auth, BACKEND_URL, DOMAIN_NAME } from "../../../firebase-config.js";
   import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
   const form = document.getElementById("signupForm");

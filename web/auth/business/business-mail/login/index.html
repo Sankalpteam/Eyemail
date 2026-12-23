@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-32.png" />
   <link rel="icon" type="image/svg+xml" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-180.png" />
-<link rel="manifest" href="../../../manifest.webmanifest" />
+<link rel="manifest" href="../../../../manifest.webmanifest" />
 <meta name="theme-color" content="#1857b8" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Eyemail" />
@@ -179,9 +179,9 @@
   <section class="formpane">
     <div class="card">
       <div class="switch2">
-        <a href="../../personal/login.html">Personal mail</a>
-        <a class="on" href="login.html">Business mail</a>
-        <a href="../admin/login/">Admin login</a>
+        <a href="../../../personal/login/">Personal mail</a>
+        <a class="on" href="../login/">Business mail</a>
+        <a href="../../admin/login/">Admin login</a>
       </div>
 
       <h1>Sign in</h1>
@@ -197,7 +197,7 @@
         <div class="field">
           <div class="row-between">
             <label for="passwordInput">Password</label>
-            <a id="forgotLink" href="forgot-password.html">Forgot password?</a>
+            <a id="forgotLink" href="../forgot-password/">Forgot password?</a>
           </div>
           <div class="row-between" style="align-items:center;gap:8px">
             <input id="passwordInput" type="password" required placeholder="Enter your password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" style="flex:1;width:auto" />
@@ -206,19 +206,19 @@
         </div>
         <div class="agree">
           <input id="loginAgree" type="checkbox" />
-          <label for="loginAgree">I agree to the <a href="../../../personal/settings/terms-of-use/" target="_blank" rel="noopener">Terms of Use</a> and the <a href="../../../personal/settings/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a>.</label>
+          <label for="loginAgree">I agree to the <a href="../../../../personal/settings/terms-of-use/" target="_blank" rel="noopener">Terms of Use</a> and the <a href="../../../../personal/settings/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a>.</label>
         </div>
         <button id="loginBtn" type="submit" class="btn" disabled>Sign in</button>
       </form>
 
-      <p class="foot">No account yet? <a href="../admin/create-account.html">Create a business account</a></p>
+      <p class="foot">No account yet? <a href="../../admin/create-account/">Create a business account</a></p>
       <p class="pwr">Powered by <b>Indo Workspace</b></p>
     </div>
   </section>
 </div>
 
 <script type="module">
-  import { auth, DOMAIN_NAME, BACKEND_URL } from "../../../firebase-config.js";
+  import { auth, DOMAIN_NAME, BACKEND_URL } from "../../../../firebase-config.js";
   import { signInWithEmailAndPassword, signInWithCustomToken, onAuthStateChanged, signOut }
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
@@ -405,7 +405,7 @@
     const typed = document.getElementById("emailInput").value.trim().toLowerCase();
     if (!typed) return;                       // nothing typed: leave the plain link
     e.preventDefault();
-    location.href = `forgot-password.html?email=${encodeURIComponent(typed)}`;
+    location.href = `forgot-password/?email=${encodeURIComponent(typed)}`;
   });
 
   loginForm.addEventListener("submit", async (e) => {

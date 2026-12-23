@@ -88,7 +88,7 @@
       if (!res.ok) throw new Error(data.detail || "The password could not be set.");
       msg.className = "msg ok";
       msg.textContent = "Saved. You can sign in with it now.";
-      setTimeout(() => { location.href = "login.html"; }, 1400);
+      setTimeout(() => { location.href = "login/"; }, 1400);
     } catch (err) {
       msg.className = "msg err";
       msg.textContent = err.message || "The password could not be set.";
