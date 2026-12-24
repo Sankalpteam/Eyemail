@@ -30,6 +30,8 @@ data class HomeState(
         get() {
             val base = mails.filter { mail ->
                 when (folder) {
+                    // "all" is every mail, from every folder, exactly as on the web.
+                    "all" -> true
                     "starred" -> mail.starred && mail.folder != "trash"
                     "labels" -> mail.folder != "trash" && mail.labels.isNotEmpty() &&
                         (selectedLabel == null || mail.labels.contains(selectedLabel))

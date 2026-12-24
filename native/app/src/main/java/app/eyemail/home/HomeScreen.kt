@@ -91,6 +91,7 @@ private val MAIL_ROWS = listOf(
     Row("drafts", "Drafts", Icons.Filled.Edit),
     Row("spam", "Spam", Icons.Filled.Warning),
     Row("trash", "Trash", Icons.Filled.Delete),
+    Row("all", "All mail", Icons.Filled.Menu),
 )
 
 private val WORKSPACE_ROWS = listOf(
