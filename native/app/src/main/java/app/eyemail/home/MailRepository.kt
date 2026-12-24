@@ -64,6 +64,14 @@ object MailRepository {
     }
 
 
+    /** One folder, newest first. */
+    suspend fun list(token: String, folder: String, pageSize: Int = 50): List<Mail> =
+        fetchFolder(token, folder, pageSize)
+
+    /** Starred is its own list, because the panel has a Starred row. */
+    suspend fun listStarred(token: String, pageSize: Int = 50): List<Mail> =
+        fetchFolder(token, "starred", pageSize)
+
     /**
      * One folder, newest first, asked of the server.
      *
