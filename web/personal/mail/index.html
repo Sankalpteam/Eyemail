@@ -237,6 +237,10 @@ if (window.caches && caches.keys) {
   .reader-gone{margin:6px 0 0;font-size:11.5px;line-height:1.5;color:#8a5a00;background:#fff6e5;border:1px solid #f0dcb4;border-radius:8px;padding:7px 9px}
   .reader-head{padding:16px 20px 13px;border-bottom:1px solid var(--border)}
   .reader-head h2{margin:0 0 10px;font-size:21px;line-height:1.3;letter-spacing:-.025em;max-width:56ch}
+  /* The back arrow is on the subject line, top left, where a person looks for it. */
+  .reader-top{display:flex;align-items:flex-start;gap:10px}
+  .reader-top h2{flex:1;min-width:0}
+  .reader-top .reader-back{flex:0 0 auto;width:32px;height:32px;align-items:center;justify-content:center;margin-top:-3px}
   .sender{display:flex;align-items:center;gap:11px}
   .sender .avatar{width:38px;height:38px;flex:0 0 38px;border-radius:12px;font-size:13px}
   .sender-txt b{display:block;font-size:13.2px;line-height:1.25}
@@ -288,7 +292,7 @@ if (window.caches && caches.keys) {
   /* One arrow, first in the row: on a phone the menu button is gone, and the back arrow
      returns to the mail list at once. */
   @media (max-width:1180px){
-    .reader-back{display:inline-flex;order:-1}
+    .reader-back{display:inline-flex}
     .reader-menu{display:none}
   }
   /* The drawer's way back: on a phone the menu covers the list, so it carries its own
@@ -718,7 +722,12 @@ if (window.caches && caches.keys) {
 
       <div id="mailDetail" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0">
         <div class="reader-head">
-          <h2 id="detailSubject"></h2>
+          <div class="reader-top">
+            <button class="iconbtn reader-back" id="backToListBtn" title="Back" aria-label="Back">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>
+            </button>
+            <h2 id="detailSubject"></h2>
+          </div>
           <p class="reader-gone hidden" id="detailGone">This mail is no longer in this folder. It may have been moved or deleted on another device.</p>
           <div class="sender">
             <div class="avatar" id="detailAvatar">E</div>
@@ -745,7 +754,6 @@ if (window.caches && caches.keys) {
           <button class="tb" id="printBtn">Print</button>
           <div class="spacer"></div>
           <button class="tb danger" id="deleteBtn">Trash</button>
-          <button class="tb reader-back" id="backToListBtn" title="Back" aria-label="Back"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg></button>
         </div>
 
         <div class="body-scroll">
