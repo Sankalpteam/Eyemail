@@ -175,14 +175,6 @@ private fun EyemailApp() {
 
         Screen.Settings -> SettingsScreen(
             onBack = { screen = Screen.SignedIn },
-            onAccountDeleted = {
-                sessionEmail = ""
-                screen = Screen.Login
-            },
-            onSignedOutEverywhere = {
-                sessionEmail = ""
-                screen = Screen.Login
-            },
         )
 
         Screen.SignedIn -> HomeScreen(

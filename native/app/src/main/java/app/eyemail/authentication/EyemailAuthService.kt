@@ -27,7 +27,6 @@ object EyemailAuthService {
 
     class ApiError(message: String) : Exception(message)
 
-    data class SignupResult(val email: String, val maskedRecoveryEmail: String)
     data class Session(
         val uid: String,
         val email: String,
@@ -98,33 +97,6 @@ object EyemailAuthService {
         else -> detail
     }
 
-    /** Firebase sign-in over REST, so the app needs no google-services.json yet. */
-    suspend fun signIn(email: String, password: String): Session {
-        val body = JSONObject()
-            .put("email", email)
-            .put("password", password)
-            .put("returnSecureToken", true)
-        val key = BuildConfig.FIREBASE_API_KEY.trim()
-        if (key.isBlank()) {
-            throw ApiError(
-                "This build has no Firebase key at all. Set FIREBASE_API_KEY in the repository " +
-                    "secrets and rebuild.",
-            )
-        }
-        val json = post(
-            "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=$key",
-            body,
-            absolute = true,
-        )
-        return Session(
-            uid = json.optString("localId"),
-            email = json.optString("email", email),
-            idToken = json.optString("idToken"),
-            refreshToken = json.optString("refreshToken"),
-            expiresInSeconds = json.optString("expiresIn").toLongOrNull() ?: 3600L,
-        )
-    }
-
     /**
      * Trade the one time code the Indo Account sign in hands back for our own session.
      *
@@ -164,101 +136,5 @@ object EyemailAuthService {
                 expiresInSeconds = 30L * 24L * 3600L,
             )
         }
-    }
-
-    /** Does this login have a mailbox behind it? Asked before entering the mailbox. */
-    suspend fun mailboxExists(idToken: String): Boolean = withContext(Dispatchers.IO) {
-        val request = Request.Builder()
-            .url("${BuildConfig.BACKEND_URL}/api/user/profile")
-            .header("Authorization", "Bearer $idToken")
-            .get()
-            .build()
-        client.newCall(request).execute().use { response ->
-            when (response.code) {
-                200 -> true
-                404 -> false
-                // Anything else is the server being unsure, not a missing mailbox. Do not
-                // lock a person out because a server was waking up.
-                else -> true
-            }
-        }
-    }
-
-    suspend fun checkUsername(username: String): Boolean = withContext(Dispatchers.IO) {
-        val request = Request.Builder()
-            .url("${BuildConfig.BACKEND_URL}/api/check-username/$username")
-            .get()
-            .build()
-        client.newCall(request).execute().use { response ->
-            val raw = response.body?.string().orEmpty()
-            val json = runCatching { JSONObject(raw) }.getOrDefault(JSONObject())
-            // Unknown is not "taken": the server decides at signup, and a blip here must not
-            // tell someone their own name is unavailable.
-            json.optBoolean("available", true)
-        }
-    }
-
-    suspend fun signup(username: String, name: String, recoveryEmail: String, password: String): SignupResult {
-        val body = JSONObject()
-            .put("username", username)
-            .put("name", name)
-            .put("recovery_email", recoveryEmail)
-            .put("password", password)
-        val json = post("/api/auth/signup", body)
-        return SignupResult(
-            email = json.optString("email", "$username@${BuildConfig.DOMAIN_NAME}"),
-            maskedRecoveryEmail = json.optString("maskedRecoveryEmail", recoveryEmail),
-        )
-    }
-
-    suspend fun verifySignupOtp(otp: String, idToken: String) {
-        post("/api/auth/verify-signup-otp", JSONObject().put("otp", otp), idToken)
-    }
-
-    suspend fun sendSignupOtp(recoveryEmail: String) {
-        post("/api/auth/send-signup-otp", JSONObject().put("recovery_email", recoveryEmail))
-    }
-
-    suspend fun registerMailbox(
-        username: String,
-        name: String,
-        recoveryEmail: String,
-        idToken: String,
-        termsVersion: String,
-        termsAcceptedAt: String,
-        accountType: String = "personal",
-    ) {
-        val body = JSONObject()
-            .put("username", username)
-            .put("name", name)
-            .put("recovery_email", recoveryEmail)
-            // What was accepted, and when: the server keeps it with the profile.
-            .put("terms_version", termsVersion)
-            .put("terms_accepted_at", termsAcceptedAt)
-            // The kind of mailbox decides whether a plan and a domain exist at all.
-            .put("account_type", accountType)
-        post("/api/auth/register-mailbox", body, idToken)
-    }
-
-    /** The uid is inside the token already, so no second call is needed to read it. */
-    fun uidFromToken(idToken: String): String {
-        val payload = idToken.split(".").getOrNull(1) ?: return ""
-        val json = String(android.util.Base64.decode(payload, android.util.Base64.URL_SAFE or android.util.Base64.NO_PADDING))
-        return runCatching { JSONObject(json).optString("user_id") }.getOrDefault("")
-    }
-
-    /** Ends every session; the web calls this from Sign out of all devices. */
-    suspend fun signOutAll(idToken: String) {
-        post("/api/auth/sign-out-all", JSONObject(), idToken)
-    }
-
-    /** Removes the mailbox, its mail and the login. Not reversible. */
-    suspend fun deleteAccount(idToken: String) {
-        post("/api/auth/delete-account", JSONObject(), idToken)
-    }
-
-    suspend fun forgotPassword(eyemail: String): String {
-        val json = post("/api/auth/forgot-password", JSONObject().put("eyemail", eyemail))
-        return json.optString("maskedRecoveryEmail")
     }
 }

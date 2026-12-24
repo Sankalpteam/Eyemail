@@ -1,14 +1,6 @@
 package app.eyemail.settings.account
 
+/** The account pane shows the address and the door to Indo Account, nothing else. */
 data class AccountState(
-    val displayName: String = "",
     val email: String = "",
-    val recoveryEmail: String = "",
-    val sendingReset: Boolean = false,
-    val resetNote: String = "",
-    val resetError: String = "",
-    val signingOutAll: Boolean = false,
-    val deleting: Boolean = false,
-    val actionNote: String = "",
-    val actionError: String = "",
 )

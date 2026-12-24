@@ -56,10 +56,12 @@ import app.eyemail.settings.connections.ConnectionsSection
  * and each section in its own folder behind them.
  */
 @Composable
+/** Where the Indo Account door goes: their own panel, inside the app. */
+private const val INDO_ACCOUNT_HOME = "https://indoaccount.indoworkspace.in/frontend/management/home/"
+
+@Composable
 fun SettingsScreen(
     onBack: () -> Unit,
-    onAccountDeleted: () -> Unit,
-    onSignedOutEverywhere: () -> Unit,
     viewModel: SettingsViewModel? = null,
 ) {
     // The view model needs the application context, and a default argument cannot read one,
@@ -68,10 +70,7 @@ fun SettingsScreen(
     val settingsViewModel = viewModel ?: androidx.lifecycle.viewmodel.compose.viewModel(
         factory = viewModelFactory {
             initializer {
-                SettingsViewModel(
-                    onSignedOutEverywhere = onSignedOutEverywhere,
-                    appContext = context,
-                )
+                SettingsViewModel(appContext = context)
             }
         },
     )
@@ -284,10 +283,9 @@ fun SettingsScreen(
             when (state.section) {
                 SettingsState.Section.Account -> AccountSection(
                     state = state.account,
-                    onName = settingsViewModel::setName,
-                    onSendReset = settingsViewModel::sendResetLink,
-                    onSignOutAll = settingsViewModel::signOutEverywhere,
-                    onDelete = { settingsViewModel.deleteAccount(onAccountDeleted) },
+                    onOpenIndoAccount = {
+                        webLegal = INDO_ACCOUNT_HOME to "Indo Account"
+                    },
                 )
 
                 SettingsState.Section.Appearance -> AppearanceSection(

@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import app.eyemail.BuildConfig
 import app.eyemail.authentication.AuthSessionStore
 import app.eyemail.authentication.SessionKeeper
-import app.eyemail.authentication.EyemailAuthService
 import app.eyemail.home.MailRepository
 import app.eyemail.settings.about.AboutState
 import app.eyemail.settings.notifications.NotificationPermission
@@ -16,7 +15,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class SettingsViewModel(
-    private val onSignedOutEverywhere: () -> Unit = {},
     private val appContext: android.content.Context,
 ) : ViewModel() {
 
@@ -28,7 +26,6 @@ class SettingsViewModel(
         _state.update {
             it.copy(
                 account = it.account.copy(
-                    displayName = SettingsStore.displayName(),
                     email = AuthSessionStore.email().orEmpty(),
                 ),
                 appearance = it.appearance.copy(
@@ -147,8 +144,7 @@ class SettingsViewModel(
                         loading = false,
                         accountType = profile.optString("accountType", "personal"),
                         account = it.account.copy(
-                            recoveryEmail = profile.optString("recoveryEmail"),
-                            displayName = it.account.displayName.ifBlank { profile.optString("name") },
+                            email = profile.optString("email").ifBlank { AuthSessionStore.email().orEmpty() },
                         ),
                         storage = it.storage.copy(
                             usedBytes = profile.optLong("storageUsedBytes", 0),
@@ -160,11 +156,6 @@ class SettingsViewModel(
                 _state.update { it.copy(loading = false, error = e.message ?: "Could not load the profile.") }
             }
         }
-    }
-
-    fun setName(value: String) {
-        SettingsStore.setDisplayName(value)
-        _state.update { it.copy(account = it.account.copy(displayName = value)) }
     }
 
     fun setTheme(value: String) {
@@ -245,72 +236,6 @@ class SettingsViewModel(
         }
         _state.update {
             it.copy(notifications = it.notifications.copy(enabled = enabled, permissionGranted = granted, blocked = blocked))
-        }
-    }
-
-    fun signOutEverywhere() {
-        _state.update { it.copy(account = it.account.copy(signingOutAll = true, actionNote = "", actionError = "")) }
-        viewModelScope.launch {
-            try {
-                EyemailAuthService.signOutAll(SessionKeeper.validToken())
-                // The tokens are dead on the server, so the session here goes too, and with
-                // it anything half written in this phone's composer.
-                AuthSessionStore.clear()
-                app.eyemail.home.compose.ComposeDraftStore.clear(appContext)
-                _state.update {
-                    it.copy(account = it.account.copy(signingOutAll = false, actionNote = "Every device has been signed out."))
-                }
-                onSignedOutEverywhere()
-            } catch (e: Exception) {
-                _state.update {
-                    it.copy(account = it.account.copy(signingOutAll = false, actionError = e.message ?: "Could not sign out the other devices."))
-                }
-            }
-        }
-    }
-
-    fun deleteAccount(onDeleted: () -> Unit) {
-        _state.update { it.copy(account = it.account.copy(deleting = true, actionNote = "", actionError = "")) }
-        viewModelScope.launch {
-            try {
-                EyemailAuthService.deleteAccount(SessionKeeper.validToken())
-                AuthSessionStore.clear()
-                app.eyemail.home.compose.ComposeDraftStore.clear(appContext)
-                SettingsStore.clear()
-                _state.update { it.copy(account = it.account.copy(deleting = false)) }
-                onDeleted()
-            } catch (e: Exception) {
-                _state.update {
-                    it.copy(account = it.account.copy(deleting = false, actionError = e.message ?: "Could not delete the account."))
-                }
-            }
-        }
-    }
-
-    /** Password is never set here: the server mails a link to the recovery address. */
-    fun sendResetLink() {
-        _state.update { it.copy(account = it.account.copy(sendingReset = true, resetNote = "", resetError = "")) }
-        viewModelScope.launch {
-            try {
-                val masked = EyemailAuthService.forgotPassword(_state.value.account.email)
-                _state.update {
-                    it.copy(
-                        account = it.account.copy(
-                            sendingReset = false,
-                            resetNote = "Reset link sent to $masked. Check Inbox and Spam.",
-                        ),
-                    )
-                }
-            } catch (e: Exception) {
-                _state.update {
-                    it.copy(
-                        account = it.account.copy(
-                            sendingReset = false,
-                            resetError = e.message ?: "Could not send the reset mail.",
-                        ),
-                    )
-                }
-            }
         }
     }
 }
