@@ -159,32 +159,26 @@
       ? "You can stop this app at any time in Settings, Connections."
       : "Sign in with your Eyemail account to allow this app.";
     if (!signedIn) {
-      // The sign in is the Indo Account one, and it comes straight back to this page.
-      const back = new URL(location.pathname + location.search, location.origin);
-      back.searchParams.delete("code");
-      signinLink.href =
-        "https://indoaccount.indoworkspace.in/frontend/login/?next=" +
-        encodeURIComponent(back.toString()) + "&kind=personal&handoff_app=EYEMAIL";
+      // The sign in is the Indo Account one. The page remembers where it was, so the
+      // mailbox sends the person straight back here once the sign in is done.
+      signinLink.href = "../../auth/personal/login/";
+      signinLink.addEventListener("click", () => {
+        try { localStorage.setItem("eyemailBackTo", location.pathname + location.search); } catch (_) {}
+      });
     }
   };
 
-  // Coming back from the Indo Account sign in with a one time code: trade it for our
-  // session, then the Allow buttons are live.
-  (async function consumeCode() {
-    const code = params.get("code");
-    if (!code) return;
-    try {
-      const res = await fetch(`${BACKEND}/api/auth/indo-exchange`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code, kind: "personal" }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.token) throw new Error(data.detail || "Could not finish the sign in.");
-      window.__setToken(data.token, data.address || "");
-    } catch (err) {
-      fail(err.message || "Could not finish the sign in.");
-    }
+  // Coming back from the sign in: the mailbox page hands the session name over in the
+  // address, so Allow is live without a second sign in.
+  (function useSessionFromAddress() {
+    const sess = params.get("sess") || "";
+    const who = params.get("who") || "";
+    if (!sess) return;
+    window.__setToken(sess, who);
+    params.delete("sess");
+    params.delete("who");
+    const clean = location.pathname + (params.toString() ? "?" + params.toString() : "");
+    try { history.replaceState({}, "", clean); } catch (_) {}
   })();
 
   async function send(allow) {

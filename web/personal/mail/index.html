@@ -1341,6 +1341,25 @@ if (window.caches && caches.keys) {
         const data = await res.json().catch(() => ({}));
         if (data && data.address) localStorage.setItem("eyemailSessionAddress", data.address);
         if (data && data.token) sessionStorage.setItem("eyemailSessionToken", data.token);
+        // A page that sent the person here to sign in gets them back, with the session
+        // name in the address so it can finish what it was doing. Only our own site is
+        // honoured, so this cannot be used to send anyone away.
+        let back = url.searchParams.get("back") || "";
+        // A page that sent the person to sign in leaves the way back here, so a full page
+        // load (not only the code handoff) brings them home.
+        try {
+          const kept = localStorage.getItem("eyemailBackTo") || "";
+          if (!back && kept) { back = kept; localStorage.removeItem("eyemailBackTo"); }
+        } catch (_) {}
+        if (data && data.token && back.startsWith("/") && !back.startsWith("//")) {
+          url.searchParams.delete("back");
+          history.replaceState({}, "", url.pathname + (url.search || "") + url.hash);
+          const target = new URL(back, location.origin);
+          target.searchParams.set("sess", data.token);
+          if (data.address) target.searchParams.set("who", data.address);
+          location.replace(target.toString());
+          return;
+        }
       }
     } catch (error) {
       window.__eyemailHandoff = `exchange failed: ${error && error.message}`;
