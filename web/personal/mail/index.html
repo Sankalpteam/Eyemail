@@ -1217,12 +1217,6 @@ if (window.caches && caches.keys) {
   /** What a mailbox may see: a plan and a domain belong to a business account only. */
   function applyAccountType(kind) {
     const business = String(kind || "personal").toLowerCase() === "business";
-    const note = document.getElementById("deleteAccountNote");
-    if (note) {
-      note.textContent = business
-        ? "Removes the mailbox, its mail, the login, the domain, every address on it, the connector and the plan. Cannot be undone."
-        : "Removes the mailbox, its mail and the login. Cannot be undone.";
-    }
     ["openDomainBtn", "openBillingBtn"].forEach((id) => {
       const row = document.getElementById(id);
       if (!row) return;
@@ -3387,57 +3381,6 @@ if (window.caches && caches.keys) {
     } catch (err) {
       toast(err.message);
       btn.disabled = false;
-    }
-  });
-
-  // delete the account
-  document.getElementById("deleteAccountBtn")?.addEventListener("click", async () => {
-    const btn = document.getElementById("deleteAccountBtn");
-    // A business mailbox carries more than mail, so it says so before asking, and the
-    // domain has to be typed as well as the address.
-    const business = String(profile.accountType || "personal").toLowerCase() === "business";
-    // The list of domains is read now if it has not been read yet, so the warning is true.
-    if (business && !window.__domains) {
-      try { await loadDomains(); } catch (_) {}
-    }
-    const domains = business ? (window.__domains || []).map((d) => d.domain) : [];
-    const alsoGoes = business
-      ? `\n\nThis also gives back:${domains.length ? "\n  " + domains.join("\n  ") : "\n  no domain"}` +
-        "\n  every address on it, the connector, and the plan."
-      : "";
-    const typed = window.prompt(
-      `This deletes ${currentUser.email}, every mail in it, and the login.${alsoGoes}` +
-      `\n\nType your address to confirm.`);
-    if (!typed) return;
-    if (typed.trim().toLowerCase() !== currentUser.email.toLowerCase()) {
-      toast("Address did not match. Nothing was deleted.");
-      return;
-    }
-    if (business && domains.length) {
-      const typedDomain = window.prompt(
-        `Type the domain that goes with this mailbox, or Cancel to stop.\n${domains.join(", ")}`);
-      if (!typedDomain) return;
-      if (!domains.includes(typedDomain.trim().toLowerCase())) {
-        toast("Domain did not match. Nothing was deleted.");
-        return;
-      }
-    }
-    btn.disabled = true;
-    btn.textContent = "Deleting...";
-    try {
-      const token = await currentUser.getIdToken();
-      const res = await fetch(`${BACKEND_URL}/api/auth/delete-account`, {
-        method: "POST", headers: { Authorization: `Bearer ${token}` },
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "Could not delete the account.");
-      clearPersonalLocal();
-      await signOut(auth);
-      window.location.href = "../../auth/";
-    } catch (err) {
-      toast(err.message);
-      btn.disabled = false;
-      btn.textContent = "Delete account";
     }
   });
 
