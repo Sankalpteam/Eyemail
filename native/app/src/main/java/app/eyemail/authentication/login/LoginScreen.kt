@@ -1,29 +1,29 @@
 package app.eyemail.authentication.login
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
-import androidx.compose.foundation.clickable
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -32,14 +32,18 @@ import app.eyemail.BuildConfig
 import app.eyemail.Ey
 import app.eyemail.authentication.Alert
 import app.eyemail.authentication.BrandHeader
-import app.eyemail.authentication.EyField
 import app.eyemail.authentication.FooterCredit
 import app.eyemail.authentication.LinkRow
 import app.eyemail.authentication.PrimaryButton
+import app.eyemail.authentication.TermsBox
+import app.eyemail.authentication.indo.IndoSignInPage
 
 /**
- * Sign in. Same words, same order, same colours as the web sign-in page:
- * address, password, one button, then the two ways out of it.
+ * Sign in. Two doors, one above the other: the personal mailbox and the business mailbox.
+ *
+ * Both open the Indo Account page inside the app, so the password is typed on their own
+ * page and the person never leaves the app. The admin panel stays in a browser; it has no
+ * door here.
  */
 @Composable
 fun LoginScreen(
@@ -51,9 +55,10 @@ fun LoginScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     // A legal page opened from the box. Null shows the form.
-    var openPage by androidx.compose.runtime.remember {
-        androidx.compose.runtime.mutableStateOf<Pair<String, String>?>(null)
-    }
+    var openPage by remember { mutableStateOf<Pair<String, String>?>(null) }
+    // The side whose Indo Account page is open, or null while the form is showing.
+    var indoKind by remember { mutableStateOf<String?>(null) }
+
     val signedIn by viewModel.signedIn.collectAsStateWithLifecycle()
 
     LaunchedEffect(signedIn) {
@@ -69,12 +74,12 @@ fun LoginScreen(
 
     val page = openPage
     if (page != null) {
-        androidx.compose.foundation.layout.Column(
-            modifier = androidx.compose.ui.Modifier.fillMaxSize().background(app.eyemail.Ey.Bg),
+        Column(
+            modifier = Modifier.fillMaxSize().background(Ey.Bg),
         ) {
             app.eyemail.authentication.PageHeader(title = page.second, onBack = { openPage = null })
             androidx.compose.foundation.layout.Box(
-                modifier = androidx.compose.ui.Modifier.weight(1f),
+                modifier = Modifier.weight(1f),
             ) {
                 app.eyemail.settings.WebPageView(
                     url = page.first + "?inapp=1",
@@ -83,6 +88,19 @@ fun LoginScreen(
                 )
             }
         }
+        return
+    }
+
+    val openKind = indoKind
+    if (openKind != null) {
+        IndoSignInPage(
+            kind = openKind,
+            onCode = { code ->
+                indoKind = null
+                viewModel.signInWithCode(code)
+            },
+            onBack = { indoKind = null },
+        )
         return
     }
 
@@ -102,77 +120,48 @@ fun LoginScreen(
         ) {
             BrandHeader(
                 title = "Sign in",
-                subtitle = "Enter your @${BuildConfig.DOMAIN_NAME} address and password.",
+                subtitle = "Choose the mailbox you want, then sign in with your Indo Account.",
             )
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(22.dp))
 
-            val emailFocus = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
-            val passwordFocus = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
-
-            // The cursor is in the address field when the screen first opens, so nobody has
-            // to tap twice to start. Only the first time: coming back from a page must not
-            // take the cursor away from the password.
-            var focusedOnce by androidx.compose.runtime.remember {
-                androidx.compose.runtime.mutableStateOf(false)
+            Row(
+                modifier = Modifier.fillMaxSize(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                KindButton(
+                    label = "Personal mail",
+                    selected = state.kind == "personal",
+                    enabled = !state.busy,
+                    onClick = { viewModel.onKind("personal") },
+                    modifier = Modifier.weight(1f),
+                )
+                KindButton(
+                    label = "Business mail",
+                    selected = state.kind == "business",
+                    enabled = !state.busy,
+                    onClick = { viewModel.onKind("business") },
+                    modifier = Modifier.weight(1f),
+                )
             }
-            androidx.compose.runtime.LaunchedEffect(Unit) {
-                if (!focusedOnce) {
-                    focusedOnce = true
-                    runCatching { emailFocus.requestFocus() }
-                }
-            }
 
-            EyField(
-                label = "Eyemail address",
-                modifier = Modifier.focusRequester(emailFocus),
-                value = state.email,
-                onValueChange = viewModel::onEmail,
-                placeholder = "yourname@eyemail.in",
-                hint = when {
-                    state.email.contains("@") && !state.email.lowercase()
-                        .endsWith("@${BuildConfig.DOMAIN_NAME}") ->
-                        "That is not an Eyemail address. Sign in with your @${BuildConfig.DOMAIN_NAME} one."
-                    else -> "Type the name only and we add @${BuildConfig.DOMAIN_NAME}."
-                },
-                keyboardType = KeyboardType.Email,
-                enabled = !state.busy,
-                onNext = { passwordFocus.requestFocus() },
+            Spacer(Modifier.height(16.dp))
+
+            Text(
+                if (state.kind == "business")
+                    "Your mailbox is created by your company's admin. Sign in with your Indo Account to open it."
+                else "Your mailbox lives on @${BuildConfig.DOMAIN_NAME}. Sign in with your Indo Account to open it.",
+                fontSize = 12.5.sp,
+                color = Ey.Text2,
             )
 
-            Spacer(Modifier.height(14.dp))
-
-            EyField(
-                label = "Password",
-                modifier = Modifier.focusRequester(passwordFocus),
-                value = state.password,
-                onValueChange = viewModel::onPassword,
-                placeholder = "Enter your password",
-                // No length rule here: a password that exists is tried, whatever its length.
-                hint = null,
-                keyboardType = KeyboardType.Password,
-                imeAction = ImeAction.Done,
-                onImeAction = viewModel::signIn,
-                isPassword = true,
-                enabled = !state.busy,
-                labelAction = {
-                    Text(
-                        "Forgot password?",
-                        fontSize = 12.5.sp,
-                        color = Ey.Accent,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.clickable(enabled = !state.busy, onClick = { onForgot(state.email) }),
-                    )
-                },
-            )
-
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(16.dp))
             Alert(state.error, isError = true)
 
             Spacer(Modifier.height(6.dp))
 
             // The box sits right above the button, so the last thing to do is visible.
-            app.eyemail.authentication.TermsBox(
+            TermsBox(
                 checked = state.agreed,
                 onChange = viewModel::onAgree,
                 onOpenTerms = { openPage = app.eyemail.settings.terms_of_use.TermsOfUsePage.URL to "Terms of Use" },
@@ -185,14 +174,12 @@ fun LoginScreen(
                 text = if (state.busy) "Signing in..." else "Sign in",
                 loading = state.busy,
                 enabled = state.canSubmit,
-                onClick = viewModel::signIn,
+                onClick = { indoKind = state.kind },
             )
 
             if (state.error.isNotBlank()) {
-                // Under the button, so a refusal does not push the form around, and the
-                // way out is still one tap for a different account.
                 TextButton(onClick = viewModel::startOver) {
-                    Text("Use a different address", fontSize = 12.5.sp, color = Ey.Accent)
+                    Text("Start again", fontSize = 12.5.sp, color = Ey.Accent)
                 }
             }
 
@@ -200,7 +187,7 @@ fun LoginScreen(
 
             LinkRow(
                 prompt = "New here?",
-                action = "Create your Eyemail",
+                action = "Create your Indo Account",
                 onClick = onSignup,
             )
 
@@ -208,4 +195,28 @@ fun LoginScreen(
             FooterCredit()
         }
     }
+}
+
+/** One of the two doors. The chosen one is filled, the other is only outlined. */
+@Composable
+private fun KindButton(
+    label: String,
+    selected: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val background = if (selected) Ey.Accent else Ey.Surface
+    val ink = if (selected) androidx.compose.ui.graphics.Color.White else Ey.Text
+    Text(
+        text = label,
+        fontSize = 13.sp,
+        fontWeight = FontWeight.SemiBold,
+        color = ink,
+        modifier = modifier
+            .background(background, androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(vertical = 12.dp),
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+    )
 }

@@ -2,7 +2,6 @@ package app.eyemail.authentication.login
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.eyemail.BuildConfig
 import app.eyemail.authentication.AuthSessionStore
 import app.eyemail.authentication.EyemailAuthService
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,9 +18,10 @@ class LoginViewModel : ViewModel() {
     private val _signedIn = MutableStateFlow(false)
     val signedIn: StateFlow<Boolean> = _signedIn.asStateFlow()
 
-    fun onEmail(value: String) = _state.update { it.copy(email = value, error = "") }
-
-    fun onPassword(value: String) = _state.update { it.copy(password = value, error = "") }
+    /** Which door is open: the personal mailbox or the business one. */
+    fun onKind(value: String) = _state.update {
+        it.copy(kind = if (value == "business") "business" else "personal", error = "")
+    }
 
     /** The terms box. Remembered on this device, so the next sign in starts ticked. */
     fun onAgree(value: Boolean) {
@@ -41,7 +41,7 @@ class LoginViewModel : ViewModel() {
     /** Coming back to this screen always starts from a clean form. */
     fun reset() {
         _state.update {
-            it.copy(password = "", busy = false, error = "", agreed = AuthSessionStore.termsAgreed())
+            it.copy(busy = false, error = "", agreed = AuthSessionStore.termsAgreed())
         }
     }
 
@@ -51,62 +51,17 @@ class LoginViewModel : ViewModel() {
         _state.update { LoginState(agreed = AuthSessionStore.termsAgreed()) }
     }
 
-    fun signIn() {
-        val current = _state.value
-        if (current.busy) return
-        if (current.email.isBlank() || current.password.isEmpty()) return
-        if (!current.agreed) {
-            // The button explains itself, but the keyboard's Done does not, so say it here.
-            _state.update { it.copy(error = "Tick the box to agree to the Terms of Use and the Privacy Policy.") }
+    /** The one time code came back from the Indo Account page: finish the sign in with it. */
+    fun signInWithCode(code: String) {
+        if (code.isBlank()) {
+            _state.update { it.copy(error = "The sign in did not come back with a code. Try again.") }
             return
         }
         _state.update { it.copy(busy = true, error = "") }
 
-        val typed = current.email.trim().lowercase()
-        if (typed.contains("@") && !typed.endsWith("@${BuildConfig.DOMAIN_NAME}")) {
-            _state.update {
-                it.copy(
-                    busy = false,
-                    error = "That is not an Eyemail address. Sign in with your @${BuildConfig.DOMAIN_NAME} one.",
-                )
-            }
-            return
-        }
-
         viewModelScope.launch {
             try {
-                val address = if (current.email.contains("@")) {
-                    current.email.trim().lowercase()
-                } else {
-                    "${current.email.trim().lowercase()}@${BuildConfig.DOMAIN_NAME}"
-                }
-                val session = EyemailAuthService.signIn(address, current.password)
-
-                // Signing in proves the password. It does not prove the mailbox exists.
-                // Ask the server before letting anyone in, so a login without a mailbox
-                // is told here, where they can act, instead of inside an empty inbox.
-                val hasMailbox = runCatching { EyemailAuthService.mailboxExists(session.idToken) }
-                    .getOrDefault(true)
-                if (!hasMailbox) {
-                    _state.update {
-                        it.copy(
-                            busy = false,
-                            error = "This sign in has no mailbox behind it. Create the mailbox " +
-                                "again, or sign in with another address.",
-                        )
-                    }
-                    return@launch
-                }
-
-                if (session.idToken.isBlank() || session.refreshToken.isBlank()) {
-                    _state.update {
-                        it.copy(
-                            busy = false,
-                            error = "The sign in did not come back complete. Try again in a moment.",
-                        )
-                    }
-                    return@launch
-                }
+                val session = EyemailAuthService.exchangeIndoCode(code, _state.value.kind)
 
                 if (!AuthSessionStore.isReady()) {
                     _state.update {
