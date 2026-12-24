@@ -56,6 +56,14 @@ object MailRepository {
     class ApiError(message: String) : Exception(message)
 
     /** ISO 8601 in UTC, made with the classes API 24 has, not java.time. */
+    /** The sentence a failed call sent back, in either shape the server uses. */
+    private fun readError(raw: String): String = runCatching {
+        val json = JSONObject(raw)
+        json.optString("detail").takeIf { it.isNotBlank() }
+            ?: json.optJSONObject("error")?.optString("message")?.takeIf { it.isNotBlank() }
+            ?: "Could not reach the mailbox."
+    }.getOrNull() ?: "Could not reach the mailbox."
+
     private fun isoNow(): String {
         val pattern = "yyyy-MM-dd'T'HH:mm:ss'Z'"
         val format = java.text.SimpleDateFormat(pattern, java.util.Locale.US)
