@@ -1,6 +1,6 @@
 package app.eyemail.settings
 
-import app.eyemail.settings.billing.BillingState
+import app.eyemail.business.billing.BillingState
 
 import app.eyemail.settings.account.AccountState
 import app.eyemail.settings.about.AboutState

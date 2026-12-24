@@ -1,4 +1,4 @@
-package app.eyemail.settings.billing
+package app.eyemail.business.billing
 
 /** What the Billing page is showing at this moment. */
 data class BillingState(

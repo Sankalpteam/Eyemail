@@ -1,4 +1,4 @@
-package app.eyemail.settings.billing
+package app.eyemail.business.billing
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row

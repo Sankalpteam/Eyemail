@@ -1,4 +1,4 @@
-package app.eyemail.home.customdomain
+package app.eyemail.business.customdomain
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

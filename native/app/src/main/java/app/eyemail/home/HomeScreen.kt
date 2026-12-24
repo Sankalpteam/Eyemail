@@ -66,7 +66,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import app.eyemail.Ey
 import app.eyemail.authentication.AuthSessionStore
 import app.eyemail.home.compose.ComposePane
-import app.eyemail.home.customdomain.CustomDomainScreen
+import app.eyemail.business.customdomain.CustomDomainScreen
 import app.eyemail.home.drafts.DraftsScreen
 import app.eyemail.home.inbox.InboxScreen
 import app.eyemail.home.labels.LabelsScreen

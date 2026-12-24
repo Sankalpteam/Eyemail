@@ -1,6 +1,6 @@
 package app.eyemail.settings
 
-import app.eyemail.settings.billing.BillingSection
+import app.eyemail.business.billing.BillingSection
 
 import android.annotation.SuppressLint
 import android.view.ViewGroup
