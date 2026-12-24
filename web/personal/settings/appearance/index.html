@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="Eyemail settings: The version, the build, and the pages that explain the service." />
+<meta name="description" content="Eyemail settings: Light or dark, and how much space each mail takes." />
 <meta name="robots" content="noindex" />
-<link rel="canonical" href="https://eyemail.indoworkspace.in/settings/about.html" />
+<link rel="canonical" href="https://eyemail.indoworkspace.in/personal/settings/appearance/" />
   <link rel="icon" type="image/png" sizes="48x48" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-48.png" />
   <link rel="icon" type="image/png" sizes="96x96" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-96.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-192.png" />
@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-<title>About — Eyemail settings</title>
+<title>Appearance — Eyemail settings</title>
 <style>
   :root{--bg:#eef1f4;--surface:#fff;--text:#101a2b;--text-2:#4a5a6a;--text-3:#8494a3;--accent:#1857b8;--border:#e2e8ee;--danger:#b4232c;--danger-soft:#fdecec}
   @media (prefers-color-scheme: dark){:root{--bg:#0d141d;--surface:#131c26;--text:#eaf0f5;--text-2:#a4b4c2;--text-3:#6f8290;--accent:#6fa8ff;--border:#22303d;--danger:#ff8a8a;--danger-soft:#2a1518}}
@@ -62,32 +62,45 @@
 <script>
   if (location.search.indexOf("inapp=1") !== -1) document.body.classList.add("inapp");
 </script>
-<div class="top"><div class="in"><a class="back" href="../mail/"?settings=1" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></a><b>About</b></div></div>
+<div class="top"><div class="in"><a class="back" href="../../mail/"?settings=1" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></a><b>Appearance</b></div></div>
 <div class="wrap">
-<h1>About</h1>
-<p class="sub">The version, the build, and the pages that explain the service.</p>
+<h1>Appearance</h1>
+<p class="sub">Light or dark, and how much space each mail takes.</p>
 
-<h2>This app</h2>
+<h2>Theme</h2>
 <div class="card">
-  <div class="row"><div class="t"><b>Eyemail</b><span>Business mail on your own domain</span></div><span class="v" id="vVersion">1.0</span></div>
-  <div class="row"><div class="t"><b>Build</b><span>The commit this version was built from</span></div><span class="v" id="vBuild">main</span></div>
-  <div class="row"><div class="t"><b>Mail delivery</b><span>Cloudflare receives, Brevo sends</span></div><span class="v">free plan</span></div>
+  <div class="row">
+    <div class="t"><b>Theme</b><span>Light or dark</span></div>
+    <div class="seg" id="segTheme"><button data-v="light">Light</button><button data-v="dark">Dark</button></div>
+  </div>
+  <div class="row">
+    <div class="t"><b>Row height</b><span>How much space each mail takes in the list</span></div>
+    <div class="seg" id="segDensity"><button data-v="comfortable">Comfortable</button><button data-v="compact">Compact</button></div>
+  </div>
 </div>
-
-<h2>Pages</h2>
-<div class="card">
-  <div class="row"><div class="t"><b>Terms of Use</b><span>The agreement for holding a mailbox</span></div><a class="btn" href="terms-of-use/">Open</a></div>
-  <div class="row"><div class="t"><b>Privacy Policy</b><span>What we hold and why</span></div><a class="btn" href="privacy-policy/">Open</a></div>
-  <div class="row"><div class="t"><b>Security</b><span>What we do to protect a mailbox</span></div><a class="btn" href="security/">Open</a></div>
-  <div class="row"><div class="t"><b>Data and Privacy</b><span>See, export, correct or delete your data</span></div><a class="btn" href="data-and-privacy/">Open</a></div>
-</div>
-
-<p class="note">Eyemail is built and run by Indo Workspace. Write to support@eyemail.in for anything about the service.</p>
+<p class="note">The choice is kept on this device, so a phone and a laptop can differ.</p>
+<script>
+  const prefsKey = "eyemail_prefs";
+  const read = () => { try { return JSON.parse(localStorage.getItem(prefsKey) || "{}"); } catch (_) { return {}; } };
+  const write = (p) => { try { localStorage.setItem(prefsKey, JSON.stringify(p)); } catch (_) {} };
+  function paint() {
+    const p = read();
+    document.querySelectorAll("#segTheme button").forEach((b) => b.classList.toggle("on", (p.theme || "light") === b.dataset.v));
+    document.querySelectorAll("#segDensity button").forEach((b) => b.classList.toggle("on", (p.density || "comfortable") === b.dataset.v));
+  }
+  document.querySelectorAll("#segTheme button").forEach((b) => b.addEventListener("click", () => {
+    const p = read(); p.theme = b.dataset.v; write(p); paint();
+  }));
+  document.querySelectorAll("#segDensity button").forEach((b) => b.addEventListener("click", () => {
+    const p = read(); p.density = b.dataset.v; write(p); paint();
+  }));
+  paint();
+</script>
 
 <div class="foot">
-  <a href="account.html">Account</a><a href="appearance.html">Appearance</a><a href="mail.html">Mail</a>
-  <a href="notifications.html">Notifications</a><a href="storage/">Storage</a><a href="about.html">About</a>
-  <a href="terms-of-use/">Terms</a><a href="privacy-policy/">Privacy</a>
+  <a href="../account/">Account</a><a href="../appearance/">Appearance</a><a href="../mail/">Mail</a>
+  <a href="../notifications/">Notifications</a><a href="../storage/">Storage</a><a href="../about/">About</a>
+  <a href="../terms-of-use/">Terms</a><a href="../privacy-policy/">Privacy</a>
 </div>
 </div>
 
