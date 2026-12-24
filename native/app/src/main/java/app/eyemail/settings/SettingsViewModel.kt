@@ -149,6 +149,7 @@ class SettingsViewModel(
                         storage = it.storage.copy(
                             usedBytes = profile.optLong("storageUsedBytes", 0),
                             limitBytes = profile.optLong("storageLimitBytes", 1L shl 30),
+                            plan = profile.optString("plan").ifBlank { "free" },
                         ),
                     )
                 }

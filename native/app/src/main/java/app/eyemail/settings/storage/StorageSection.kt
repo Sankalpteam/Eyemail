@@ -17,10 +17,12 @@ import androidx.compose.ui.unit.sp
 import app.eyemail.Ey
 import app.eyemail.settings.SectionTitle
 import app.eyemail.settings.SettingRow
+import app.eyemail.settings.SmallButton
 
 @Composable
 fun StorageSection(
     state: StorageState,
+    onOpenPlans: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxWidth().padding(14.dp)) {
@@ -43,12 +45,19 @@ fun StorageSection(
         }
 
         Text(
-            "Free plan storage: ${state.limitGb} GB of mail. Deleting a mail frees its space; emptying Trash is " +
+            "${state.planWord}: ${state.limitGb} GB of mail. Deleting a mail frees its space; emptying Trash is " +
                 "what actually gives it back, and Trash is cleared automatically after 30 days.",
             fontSize = 11.sp,
             lineHeight = 16.sp,
             color = Ey.Text3,
         )
         Spacer(Modifier.height(8.dp))
+
+        // The one plan a personal mailbox can buy, right under the meter, as on the web.
+        if (state.canBuy) {
+            SettingRow("₹99 a month", "2 GB of storage, 150 outside mails a day, 30 recipients a message") {
+                SmallButton("Set up now", onClick = onOpenPlans)
+            }
+        }
     }
 }

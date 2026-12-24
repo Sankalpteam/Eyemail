@@ -56,6 +56,9 @@ import app.eyemail.settings.connections.ConnectionsSection
  * and each section in its own folder behind them.
  */
 @Composable
+/** The page that sells the plan, opened inside the app, the same one the web shows. */
+private const val STORAGE_PAGE = "https://eyemail.indoworkspace.in/personal/settings/storage/"
+
 /** Where the Indo Account door goes: their own panel, inside the app. */
 private const val INDO_ACCOUNT_HOME = "https://indoaccount.indoworkspace.in/frontend/management/home/"
 
@@ -309,7 +312,10 @@ fun SettingsScreen(
                     onRefresh = settingsViewModel::refreshNotifications,
                 )
 
-                SettingsState.Section.Storage -> StorageSection(state = state.storage)
+                SettingsState.Section.Storage -> StorageSection(
+                    state = state.storage,
+                    onOpenPlans = { webLegal = STORAGE_PAGE to "Storage" },
+                )
                 SettingsState.Section.Connections -> ConnectionsSection()
 
                 SettingsState.Section.Billing -> BillingSection(
