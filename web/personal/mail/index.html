@@ -1010,6 +1010,11 @@ if (window.caches && caches.keys) {
             <p class="setnote"><span id="storagePlanNote">Storage</span>: <span id="storageLimitNote">1 GB</span> of mail. Deleting a mail frees its space; emptying Trash is what
             actually gives it back, and Trash is cleared automatically after 30 days.</p>
           </div>
+          <div class="setting" style="display:block">
+            <div><b>₹99 a month</b><span>2 GB of storage, 150 outside mails a day, 30 recipients a message</span></div>
+            <button type="button" class="tb" id="storageBuyBtn" style="margin-top:8px">Set up now</button>
+            <p class="setnote" id="storageBuyNote"></p>
+          </div>
         </section>
 
         <section class="setpane hidden" data-pane="connections">
@@ -3140,6 +3145,12 @@ if (window.caches && caches.keys) {
   document.getElementById("closeBillingBtn").addEventListener("click", () =>
     document.getElementById("billingModal").classList.add("hidden"));
   document.getElementById("buyBusiness")?.addEventListener("click", () => startPayment("plus"));
+  document.getElementById("storageBuyBtn")?.addEventListener("click", async () => {
+    const note = document.getElementById("storageBuyNote");
+    note.textContent = "Starting the payment…";
+    await startPayment("plus");
+    if (!note.textContent || note.textContent.startsWith("Starting")) note.textContent = "";
+  });
   document.getElementById("setBackBtn").addEventListener("click", () => {
     const inSection = document.getElementById("setRows").classList.contains("hidden");
     if (inSection) showSettingsList();
