@@ -2193,7 +2193,9 @@ if (window.caches && caches.keys) {
   // A mail is changed through Firestore while there is a Firebase session. With the Indo
   // Account sign in there is none, so the server does the same small write for this mailbox.
   async function patchMail(id, patch) {
-    if (!serverMode) {
+    // A real Firebase session can write straight to Firestore. Without one (the Indo Account
+    // sign in), the server does the write, whatever else the page believes about its mode.
+    if (auth && auth.currentUser) {
       await updateDoc(doc(db, "users", currentUser.uid, "emails", id), patch);
       return;
     }
@@ -2210,7 +2212,7 @@ if (window.caches && caches.keys) {
   // instead of failing silently.
   async function writeMail(id, patch, errMsg) {
     try {
-      await updateDoc(doc(db, "users", currentUser.uid, "emails", id), patch);
+      await patchMail(id, patch);
       return true;
     } catch (err) {
       toast(errMsg || "Could not update this message. Check your connection.");
