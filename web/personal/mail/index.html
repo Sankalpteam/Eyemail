@@ -183,7 +183,9 @@ if (window.caches && caches.keys) {
   @media (min-width:1181px){ .list-menu{display:none} }
   .app.rail-open .list-menu{display:none}
   /* The drawer's own scrim closes it, so its collapse button has no job while it is open. */
-  .app.rail-open .rail-menu{display:none}
+  /* The drawer is closed by its scrim and opened by the list's own button, so the
+     rail's collapse control is never needed. */
+  .rail-menu{display:none}
   .selrow{display:flex;align-items:center;gap:9px;padding:9px 14px;border-bottom:1px solid var(--border);
     background:var(--surface-2);font-size:12px;color:var(--text-2)}
   .selrow input[type=checkbox]{width:15px;height:15px;accent-color:var(--accent);cursor:pointer}
