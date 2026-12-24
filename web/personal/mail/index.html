@@ -1256,8 +1256,8 @@ if (window.caches && caches.keys) {
       const name = prefs.displayName || profile.name || user.email.split("@")[0];
       document.getElementById("userNameLabel").textContent = name;
       document.getElementById("userInitials").textContent = initials(name);
-      document.getElementById("settingRecovery").textContent = profile.recoveryEmail || "not set";
-      document.getElementById("settingAddress").textContent = user.email;
+      const addressEl = document.getElementById("settingAddress");
+      if (addressEl) addressEl.textContent = user.email;
       // A mailbox made before the limit was stored has no limit field. Falling back to
       // 1 byte made the meter read "0.00 MB / 0 GB", which looks like nothing is there.
       const setUsed = Number(profile.storageUsedBytes) || 0;
@@ -3354,7 +3354,8 @@ if (window.caches && caches.keys) {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.detail || "That code is not correct.");
       status.textContent = "Recovery email updated.";
-      document.getElementById("settingRecovery").textContent = data.recoveryEmail;
+      const recEl = document.getElementById("settingRecovery");
+      if (recEl) recEl.textContent = data.recoveryEmail;
       document.getElementById("recoveryCodeRow").classList.add("hidden");
       document.getElementById("recoveryCodeInput").value = "";
     } catch (err) {
