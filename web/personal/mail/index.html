@@ -1413,6 +1413,7 @@ if (window.caches && caches.keys) {
       user = {
         uid: address,
         email: address,
+        indoSession: true,
         displayName: null,
         getIdToken: async () => sessionStorage.getItem("eyemailSessionToken") || "",
       };
@@ -1439,9 +1440,44 @@ if (window.caches && caches.keys) {
     } catch (_) {}
   });
 
+  /* ---------- the mailbox, read on the server ---------- */
+  // The app used to stream its mail straight from Firestore. With the Indo Account sign in
+  // there is no Firebase session, so the stream has nothing to read with. The server can
+  // read the same mailbox for this person only, so the page asks it, folder by folder.
+  let serverMode = false;
+  async function loadFromServer(user) {
+    const box = document.getElementById("emailList");
+    try {
+      const token = await user.getIdToken();
+      const res = await fetch(`${BACKEND_URL}/api/messages?folder=${encodeURIComponent(currentFolder || "inbox")}&limit_count=${pageLimit}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json().catch(() => ({}));
+      allEmails = (data.messages || []).map((m) => ({ ...m, id: m.id }));
+      pageIsFull = allEmails.length >= pageLimit;
+      collectLabels();
+      updateUnreadBadge();
+      renderList();
+      renderLoadMore();
+      updateFolderExtras();
+      return true;
+    } catch (error) {
+      if (box && !allEmails.length) {
+        box.innerHTML = `<div class="empty">The mail could not be read: ${(error && error.message) || "no answer"}.</div>`;
+      }
+      return false;
+    }
+  }
+
   /* ---------- mail stream, a page at a time ---------- */
   function startMailStream(user) {
     if (mailUnsub) mailUnsub();
+    if (user && user.indoSession) {
+      serverMode = true;
+      loadFromServer(user);
+      return;
+    }
     const q = query(collection(db, "users", user.uid, "emails"),
                     orderBy("createdAt", "desc"), limit(pageLimit));
     mailUnsub = onSnapshot(q, (snap) => {
@@ -2635,6 +2671,9 @@ if (window.caches && caches.keys) {
       composeModal.classList.add("hidden");
       document.getElementById("draftState").textContent = "";
       loadProfile(currentUser);
+      // The list is read from the server now, so it is asked again: the sent copy is there
+      // at once, and nobody has to refresh the page to see what they just sent.
+      if (serverMode) loadFromServer(currentUser);
       toast("Message sent");
     } catch (err) {
       // An error with no words would show an empty red box, which reads as a broken page.
@@ -3499,6 +3538,7 @@ if (window.caches && caches.keys) {
   /* ---------- folder nav ---------- */
   function goFolder(f) {
     currentFolder = f;
+    if (serverMode && currentUser) loadFromServer(currentUser);
     currentLabel = null;
     selected.clear();
     document.querySelectorAll(".folder-btn").forEach((b) => b.classList.toggle("active", b.dataset.folder === f));
