@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -29,6 +30,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.eyemail.Ey
+import app.eyemail.home.Attachment
 import app.eyemail.authentication.Alert
 import app.eyemail.authentication.PrimaryButton
 import app.eyemail.settings.SettingsStore
@@ -41,7 +43,7 @@ fun ComposePane(
     initialBody: String = "",
     initialCc: List<String> = emptyList(),
     initialBcc: List<String> = emptyList(),
-    onSend: (to: String, subject: String, body: String, cc: List<String>, bcc: List<String>, fromAddress: String) -> Unit,
+    onSend: (to: String, subject: String, body: String, cc: List<String>, bcc: List<String>, fromAddress: String, attachments: List<Attachment>) -> Unit,
     onCancel: () -> Unit,
     error: String = "",
     busy: Boolean = false,
@@ -50,6 +52,39 @@ fun ComposePane(
     modifier: Modifier = Modifier,
 ) {
     val undoSeconds = SettingsStore.undoSeconds()
+
+    // Files already uploaded for this mail. The upload happens the moment one is chosen, so
+    // Send is never a long wait, and the server keeps the file under this account's prefix.
+    var files by remember { mutableStateOf(listOf<Attachment>()) }
+    var attaching by remember { mutableStateOf(false) }
+    var attachNote by remember { mutableStateOf("") }
+    val pickerScope = androidx.compose.runtime.rememberCoroutineScope()
+    val filePicker = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.GetMultipleContents()
+    ) { uris ->
+        if (uris.isEmpty()) return@rememberLauncherForActivityResult
+        attaching = true
+        attachNote = "Uploading…"
+        pickerScope.launch {
+            val token = app.eyemail.authentication.SessionKeeper.validToken()
+            val added = mutableListOf<Attachment>()
+            for (uri in uris) {
+                try {
+                    val resolver = context.contentResolver
+                    val bytes = resolver.openInputStream(uri)?.use { it.readBytes() } ?: continue
+                    val mime = resolver.getType(uri) ?: "application/octet-stream"
+                    val name = queryFileName(resolver, uri) ?: "file"
+                    added += app.eyemail.home.MailRepository.uploadAttachment(token, name, bytes, mime)
+                } catch (e: Exception) {
+                    attachNote = e.message ?: "That file could not be added."
+                }
+            }
+            files = files + added
+            attaching = false
+            if (added.isNotEmpty()) attachNote = "${files.size} file(s), up to 25 MB together"
+            pickerScope.launch { }
+        }
+    }
     var waiting by remember { mutableStateOf(0) }
 
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -95,6 +130,7 @@ fun ComposePane(
             cc.split(",", ";").map { it.trim() }.filter { it.contains("@") },
             bcc.split(",", ";").map { it.trim() }.filter { it.contains("@") },
             fromAddress,
+            files,
         )
     }
 
@@ -170,6 +206,42 @@ fun ComposePane(
         )
 
         Spacer(Modifier.height(10.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        ) {
+            app.eyemail.settings.SmallButton(
+                text = if (attaching) "Uploading…" else "Attach files",
+                onClick = { filePicker.launch("*/*") },
+                enabled = !attaching && !busy,
+            )
+            if (attachNote.isNotBlank()) {
+                Text(attachNote, fontSize = 11.sp, color = Ey.Text3)
+            }
+        }
+        files.forEachIndexed { index, file ->
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            ) {
+                Text(
+                    file.name,
+                    fontSize = 12.sp,
+                    color = Ey.Text,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                )
+                Text("${Math.max(1, file.size / 1024)} KB", fontSize = 11.sp, color = Ey.Text3)
+                app.eyemail.settings.SmallButton(
+                    text = "Remove",
+                    onClick = { files = files.filterIndexed { i, _ -> i != index } },
+                    enabled = !busy,
+                )
+            }
+        }
+
+        Spacer(Modifier.height(10.dp))
         Alert(error, isError = true)
         Spacer(Modifier.height(12.dp))
 
@@ -201,6 +273,7 @@ fun ComposePane(
                             cc.split(",", ";").map { it.trim() }.filter { it.contains("@") },
                             bcc.split(",", ";").map { it.trim() }.filter { it.contains("@") },
                             fromAddress,
+                            files,
                         )
                     } else {
                         waiting = undoSeconds
@@ -244,5 +317,17 @@ private fun ComposeField(
             ),
             modifier = Modifier.fillMaxWidth(),
         )
+    }
+}
+
+/** The name the picker shows for a file, so the person sees what they attached. */
+private fun queryFileName(resolver: android.content.ContentResolver, uri: android.net.Uri): String? {
+    return try {
+        resolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+            ?.use { cursor ->
+                if (cursor.moveToFirst()) cursor.getString(0) else null
+            }
+    } catch (_: Exception) {
+        null
     }
 }

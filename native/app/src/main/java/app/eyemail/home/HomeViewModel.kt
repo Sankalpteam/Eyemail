@@ -433,6 +433,7 @@ class HomeViewModel : ViewModel() {
         cc: List<String> = emptyList(),
         bcc: List<String> = emptyList(),
         fromAddress: String = "",
+        attachments: List<Attachment> = emptyList(),
         onDone: (String?) -> Unit,
     ) {
         // The button is disabled while sending, but the guard belongs here too: a double
@@ -444,7 +445,7 @@ class HomeViewModel : ViewModel() {
         sending = true
         viewModelScope.launch {
             try {
-                MailRepository.send(token(), to, subject, body, cc, bcc, fromAddress)
+                MailRepository.send(token(), to, subject, body, cc, bcc, fromAddress, attachments)
                 (listOf(to) + cc).map { it.trim() }.filter { it.contains("@") }.forEach { addr ->
                     try { MailRepository.saveContact(token(), addr) } catch (_: Exception) {}
                 }

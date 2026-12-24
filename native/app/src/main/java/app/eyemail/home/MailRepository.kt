@@ -26,6 +26,15 @@ data class Mail(
     val createdAt: String,
     val labels: List<String>,
     val cc: String = "",
+    val attachments: List<Attachment> = emptyList(),
+)
+
+/** One file on a mail. The bytes sit in R2; this is the handle the mail carries. */
+data class Attachment(
+    val key: String = "",
+    val name: String = "",
+    val size: Long = 0,
+    val type: String = "application/octet-stream",
 )
 
 /**
@@ -105,6 +114,18 @@ object MailRepository {
             (0 until arr.length()).map { arr.optString(it) }
         }.getOrDefault(emptyList()),
         cc = item.optString("cc"),
+        attachments = runCatching {
+            val arr = item.optJSONArray("attachments") ?: JSONArray()
+            (0 until arr.length()).mapNotNull { i ->
+                val f = arr.optJSONObject(i) ?: return@mapNotNull null
+                Attachment(
+                    key = f.optString("key"),
+                    name = f.optString("name"),
+                    size = f.optLong("size", 0),
+                    type = f.optString("type").ifBlank { "application/octet-stream" },
+                )
+            }
+        }.getOrDefault(emptyList()),
     )
 
     /** One small change to one mail, done by the server that owns the mailbox. */
@@ -191,6 +212,50 @@ object MailRepository {
         }
     }
 
+    /** Upload one file. It goes to R2 and the mail keeps only its handle. */
+    suspend fun uploadAttachment(token: String, name: String, bytes: ByteArray, mime: String): Attachment =
+        withContext(Dispatchers.IO) {
+            val body = okhttp3.MultipartBody.Builder().setType(okhttp3.MultipartBody.FORM)
+                .addFormDataPart("file", name, bytes.toRequestBody(mime.toMediaType()))
+                .build()
+            val request = Request.Builder()
+                .url("${BuildConfig.BACKEND_URL}/api/attachments")
+                .header("Authorization", "Bearer $token")
+                .post(body)
+                .build()
+            client.newCall(request).execute().use { response ->
+                val raw = response.body?.string().orEmpty()
+                if (!response.isSuccessful) {
+                    if (response.code == 401) app.eyemail.authentication.SessionExpired.announce()
+                    val detail = runCatching { JSONObject(raw).optString("detail") }.getOrNull()
+                    throw ApiError(detail?.takeIf { it.isNotBlank() } ?: "That file could not be added.")
+                }
+                val json = runCatching { JSONObject(raw) }.getOrElse { JSONObject() }
+                Attachment(
+                    key = json.optString("key"),
+                    name = json.optString("name"),
+                    size = json.optLong("size", 0),
+                    type = json.optString("type").ifBlank { "application/octet-stream" },
+                )
+            }
+        }
+
+    /** The file itself, for its owner only. */
+    suspend fun downloadAttachment(token: String, key: String): ByteArray =
+        withContext(Dispatchers.IO) {
+            val request = Request.Builder()
+                .url("${BuildConfig.BACKEND_URL}/api/attachments/${android.net.Uri.encode(key)}")
+                .header("Authorization", "Bearer $token")
+                .get()
+                .build()
+            client.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) {
+                    throw ApiError("That file is not there any more.")
+                }
+                response.body?.bytes() ?: ByteArray(0)
+            }
+        }
+
     /** Send through the backend, the same endpoint the web composer uses. */
     suspend fun send(
         token: String,
@@ -200,9 +265,15 @@ object MailRepository {
         cc: List<String> = emptyList(),
         bcc: List<String> = emptyList(),
         fromAddress: String = "",
+        attachments: List<Attachment> = emptyList(),
     ): Unit =
         withContext(Dispatchers.IO) {
+            val files = JSONArray()
+            attachments.forEach { f ->
+                files.put(JSONObject().put("key", f.key).put("name", f.name).put("size", f.size).put("type", f.type))
+            }
             val payload = JSONObject()
+                .put("attachments", files)
                 .put("to", to)
                 .put("subject", subject)
                 .put("body", body)

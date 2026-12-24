@@ -33,7 +33,12 @@ import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -213,6 +218,61 @@ fun ReaderPane(
                 }
             }
 
+            // Files this mail carries. Each one saves to the phone when tapped.
+            if (mail.attachments.isNotEmpty()) {
+                Spacer(Modifier.height(12.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    mail.attachments.forEach { file ->
+                        var saving by remember { mutableStateOf(false) }
+                        val scope = androidx.compose.runtime.rememberCoroutineScope()
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(Ey.Surface2, RoundedCornerShape(10.dp))
+                                .clickable(enabled = !saving) {
+                                    saving = true
+                                    scope.launch {
+                                        try {
+                                            val token = app.eyemail.authentication.SessionKeeper.validToken()
+                                            val bytes = app.eyemail.home.MailRepository
+                                                .downloadAttachment(token, file.key)
+                                            saveToDownloads(context, file.name, bytes)
+                                            android.widget.Toast.makeText(
+                                                context,
+                                                "${file.name} saved to Downloads",
+                                                android.widget.Toast.LENGTH_SHORT,
+                                            ).show()
+                                        } catch (e: Exception) {
+                                            android.widget.Toast.makeText(
+                                                context,
+                                                e.message ?: "That file could not be opened.",
+                                                android.widget.Toast.LENGTH_SHORT,
+                                            ).show()
+                                        } finally {
+                                            saving = false
+                                        }
+                                    }
+                                }
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                file.name,
+                                fontSize = 12.sp,
+                                color = Ey.Text,
+                                modifier = Modifier.weight(1f),
+                                maxLines = 1,
+                            )
+                            Text(
+                                if (saving) "Saving…" else "${Math.max(1, file.size / 1024)} KB",
+                                fontSize = 11.sp,
+                                color = Ey.Text3,
+                            )
+                        }
+                    }
+                }
+            }
+
             Spacer(Modifier.height(14.dp))
 
             // The mail itself, on white, in our type. Light, never dark.
@@ -315,5 +375,27 @@ private fun ActionChip(text: String, onClick: () -> Unit) {
             .padding(horizontal = 10.dp, vertical = 7.dp),
     ) {
         Text(text, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = Ey.Text2)
+    }
+}
+
+/** Save one file where the phone's own Files app can find it. */
+private fun saveToDownloads(context: android.content.Context, name: String, bytes: ByteArray) {
+    val safe = name.ifBlank { "file" }
+    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+        val values = android.content.ContentValues().apply {
+            put(android.provider.MediaStore.Downloads.DISPLAY_NAME, safe)
+            put(android.provider.MediaStore.Downloads.MIME_TYPE, "application/octet-stream")
+            put(android.provider.MediaStore.Downloads.IS_PENDING, 1)
+        }
+        val resolver = context.contentResolver
+        val uri = resolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+            ?: throw IllegalStateException("Could not save the file.")
+        resolver.openOutputStream(uri)?.use { it.write(bytes) }
+        values.clear()
+        values.put(android.provider.MediaStore.Downloads.IS_PENDING, 0)
+        resolver.update(uri, values, null, null)
+    } else {
+        val dir = context.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS) ?: context.filesDir
+        java.io.File(dir, safe).writeBytes(bytes)
     }
 }
