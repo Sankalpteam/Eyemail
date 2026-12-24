@@ -2096,7 +2096,7 @@ if (window.caches && caches.keys) {
     renderDetail(m);
     appEl.classList.remove("rail-open");
     appEl.classList.add("reader-open");
-    if (!m.read) updateDoc(doc(db, "users", currentUser.uid, "emails", id), { read: true }).catch(() => {});
+    if (!m.read) patchMail(id, { read: true }).catch(() => {});
   }
 
   function renderDetail(m, gone = false) {
@@ -2190,6 +2190,22 @@ if (window.caches && caches.keys) {
   }
 
   /* ---------- actions ---------- */
+  // A mail is changed through Firestore while there is a Firebase session. With the Indo
+  // Account sign in there is none, so the server does the same small write for this mailbox.
+  async function patchMail(id, patch) {
+    if (!serverMode) {
+      await updateDoc(doc(db, "users", currentUser.uid, "emails", id), patch);
+      return;
+    }
+    const token = await currentUser.getIdToken();
+    const res = await fetch(`${BACKEND_URL}/api/messages/update`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify({ id, patch }),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  }
+
   // One place for every Firestore write, so a rejected rule shows a message
   // instead of failing silently.
   async function writeMail(id, patch, errMsg) {
@@ -2730,7 +2746,7 @@ if (window.caches && caches.keys) {
     box.querySelectorAll("[data-label-pick]").forEach((cb) => cb.addEventListener("change", async () => {
       const cur = new Set(m.labels || []);
       cb.checked ? cur.add(cb.dataset.labelPick) : cur.delete(cb.dataset.labelPick);
-      await updateDoc(doc(db, "users", currentUser.uid, "emails", m.id), { labels: [...cur] });
+      await patchMail(m.id, { labels: [...cur] });
     }));
   }
 
@@ -2745,7 +2761,7 @@ if (window.caches && caches.keys) {
     if (m) {
       const cur = new Set(m.labels || []);
       cur.add(name);
-      await updateDoc(doc(db, "users", currentUser.uid, "emails", m.id), { labels: [...cur] });
+      await patchMail(m.id, { labels: [...cur] });
     }
     toast(`Label "${name}" added`);
   });
@@ -3597,8 +3613,11 @@ if (window.caches && caches.keys) {
     savePrefs(); applyPrefs();
   });
 
-  document.getElementById("refreshBtn").addEventListener("click", () => {
-    renderList();
+  document.getElementById("refreshBtn").addEventListener("click", async () => {
+    // Refreshing used to redraw what was already on screen. It now asks the server for the
+    // folder again, so a mail that arrived a second ago is really there.
+    if (serverMode && currentUser) await loadFromServer(currentUser);
+    else renderList();
     if (currentUser) loadProfile(currentUser);
     toast("Refreshed");
   });
