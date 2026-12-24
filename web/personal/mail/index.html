@@ -2049,6 +2049,9 @@ if (window.caches && caches.keys) {
       draftDocId = draft.id;
       openCompose(draft.to || "", draft.subject || "", draft.body || "", "Draft",
                   (draft.cc || []).join(", "), (draft.bcc || []).join(", "));
+      // The files this draft was written with come back with it.
+      composeFiles = Array.isArray(draft.attachments) ? draft.attachments.slice() : [];
+      renderAttachList();
       document.getElementById("draftState").textContent = "editing draft";
       return;
     }
@@ -2417,6 +2420,8 @@ if (window.caches && caches.keys) {
       subject, body,
       snippet: body.replace(/\s+/g, " ").slice(0, 120),
       folder: "drafts", read: true, starred: false,
+      // The files chosen so far travel with the draft, so closing the box keeps them.
+      attachments: composeFiles,
       updatedAt: new Date().toISOString(),
     };
     // A draft keeps the time it was started; only the edit time moves.

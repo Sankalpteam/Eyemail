@@ -479,6 +479,7 @@ class HomeViewModel : ViewModel() {
         subject: String,
         body: String,
         cc: List<String> = emptyList(),
+        attachments: List<Attachment> = emptyList(),
         onDone: (String?) -> Unit = {},
     ) {
         if (to.isBlank() && subject.isBlank() && body.isBlank()) {
@@ -487,7 +488,7 @@ class HomeViewModel : ViewModel() {
         }
         viewModelScope.launch {
             val outcome = runCatching {
-                MailRepository.saveDraft(token(), to, subject, body, cc)
+                MailRepository.saveDraft(token(), to, subject, body, cc, attachments)
             }
             if (outcome.isSuccess && _state.value.folder == "drafts") load()
             onDone(outcome.exceptionOrNull()?.message)

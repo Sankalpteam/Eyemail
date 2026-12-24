@@ -191,9 +191,15 @@ object MailRepository {
         subject: String,
         body: String,
         cc: List<String> = emptyList(),
+        attachments: List<Attachment> = emptyList(),
     ) {
         withContext(Dispatchers.IO) {
+            val files = JSONArray()
+            attachments.forEach { f ->
+                files.put(JSONObject().put("key", f.key).put("name", f.name).put("size", f.size).put("type", f.type))
+            }
             val payload = JSONObject()
+                .put("attachments", files)
                 .put("to", to)
                 .put("subject", subject)
                 .put("body", body)
