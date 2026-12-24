@@ -59,6 +59,7 @@ fun ComposePane(
     var attaching by remember { mutableStateOf(false) }
     var attachNote by remember { mutableStateOf("") }
     val pickerScope = androidx.compose.runtime.rememberCoroutineScope()
+    val pickerContext = androidx.compose.ui.platform.LocalContext.current
     val filePicker = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.GetMultipleContents()
     ) { uris ->
@@ -70,7 +71,7 @@ fun ComposePane(
             val added = mutableListOf<Attachment>()
             for (uri in uris) {
                 try {
-                    val resolver = context.contentResolver
+                    val resolver = pickerContext.contentResolver
                     val bytes = resolver.openInputStream(uri)?.use { it.readBytes() } ?: continue
                     val mime = resolver.getType(uri) ?: "application/octet-stream"
                     val name = queryFileName(resolver, uri) ?: "file"

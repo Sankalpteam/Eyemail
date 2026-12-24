@@ -55,7 +55,6 @@ import app.eyemail.settings.connections.ConnectionsSection
  * Settings, full screen on a phone, with the six sections as tabs across the top
  * and each section in its own folder behind them.
  */
-@Composable
 /** The page that sells the plan, opened inside the app, the same one the web shows. */
 private const val STORAGE_PAGE = "https://eyemail.indoworkspace.in/personal/settings/storage/"
 
