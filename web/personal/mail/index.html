@@ -801,11 +801,7 @@ if (window.caches && caches.keys) {
         <div><b>Free</b><span>1 GB, 50 outside mails a day, 20 recipients a message</span></div>
       </div>
       <div class="setting" style="display:block">
-        <div><b>₹49 a month</b><span>2 GB, 150 outside mails a day, 30 recipients a message</span></div>
-        <button type="button" class="tb" id="buyBasic" style="margin-top:8px">Set up now</button>
-      </div>
-      <div class="setting" style="display:block">
-        <div><b>₹99 a month</b><span>5 GB, 500 outside mails a day, your own domain</span></div>
+        <div><b>₹99 a month</b><span>2 GB, 150 outside mails a day, 30 recipients a message</span></div>
         <button type="button" class="tb" id="buyBusiness" style="margin-top:8px">Set up now</button>
       </div>
       <p class="setnote" id="billingNote"></p>
@@ -3143,8 +3139,7 @@ if (window.caches && caches.keys) {
   });
   document.getElementById("closeBillingBtn").addEventListener("click", () =>
     document.getElementById("billingModal").classList.add("hidden"));
-  document.getElementById("buyBasic")?.addEventListener("click", () => startPayment("basic"));
-  document.getElementById("buyBusiness")?.addEventListener("click", () => startPayment("business"));
+  document.getElementById("buyBusiness")?.addEventListener("click", () => startPayment("plus"));
   document.getElementById("setBackBtn").addEventListener("click", () => {
     const inSection = document.getElementById("setRows").classList.contains("hidden");
     if (inSection) showSettingsList();

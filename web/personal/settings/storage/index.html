@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="description" content="Eyemail settings: The space you use, what counts, and emptying Trash." />
 <meta name="robots" content="noindex" />
-<link rel="canonical" href="https://eyemail.indoworkspace.in/settings/storage.html" />
+<link rel="canonical" href="https://eyemail.indoworkspace.in/personal/settings/storage/" />
   <link rel="icon" type="image/png" sizes="48x48" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-48.png" />
   <link rel="icon" type="image/png" sizes="96x96" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-96.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-192.png" />
@@ -62,7 +62,7 @@
 <script>
   if (location.search.indexOf("inapp=1") !== -1) document.body.classList.add("inapp");
 </script>
-<div class="top"><div class="in"><a class="back" href="../mail/"?settings=1" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></a><b>Storage</b></div></div>
+<div class="top"><div class="in"><a class="back" href="../mail.html?settings=1" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></a><b>Storage</b></div></div>
 <div class="wrap">
 <h1>Storage</h1>
 <p class="sub">The space you use, what counts, and emptying Trash.</p>
@@ -80,6 +80,15 @@
   </div>
 </div>
 
+<h2>Plan</h2>
+<div class="card">
+  <div class="row">
+    <div class="t"><b>₹99 a month</b><span>2 GB of storage, 150 outside mails a day, 30 recipients a message</span></div>
+    <button class="btn" id="bPlan">Set up now</button>
+  </div>
+  <p class="note" id="planNote" style="padding:0 16px 12px">One plan, one price. The space changes the moment the payment is confirmed.</p>
+</div>
+
 <h2>What counts</h2>
 <ul>
   <li>Every message you hold, with its attachments.</li>
@@ -87,7 +96,7 @@
   <li>When the mailbox is full, sending stops until you free space.</li>
 </ul>
 <script type="module">
-  import { auth, BACKEND_URL } from "../../firebase-config.js";
+  import { auth, BACKEND_URL } from "../../../firebase-config.js";
   import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
   const used = document.getElementById("vUsed");
@@ -102,15 +111,24 @@
     return m < 10 ? `${m.toFixed(1)} MB` : `${Math.round(m)} MB`;
   }
 
-  onAuthStateChanged(auth, async (user) => {
-    if (!user) {
+  // The session from the Indo Account sign in lives in this tab, so the page can read the
+  // mailbox's own numbers without a Firebase login.
+  async function currentToken() {
+    const held = sessionStorage.getItem("eyemailSessionToken") || "";
+    if (held) return held;
+    const user = auth && auth.currentUser;
+    return user ? await user.getIdToken() : "";
+  }
+
+  onAuthStateChanged(auth, async () => {
+    const token = await currentToken();
+    if (!token) {
       used.textContent = "Sign in to see your usage";
       bar.style.width = "0%";
       line.textContent = "Open Storage from your mailbox to see your own numbers.";
       return;
     }
     try {
-      const token = await user.getIdToken();
       const res = await fetch(`${BACKEND_URL}/api/user/profile`, {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -131,15 +149,42 @@
     }
   });
 
+  document.getElementById("bPlan").addEventListener("click", async () => {
+    const note = document.getElementById("planNote");
+    const btn = document.getElementById("bPlan");
+    btn.disabled = true;
+    note.textContent = "Starting the payment…";
+    try {
+      const token = await currentToken();
+      const res = await fetch(`${BACKEND_URL}/api/billing/order`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        body: JSON.stringify({ plan: "plus" }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Could not start the payment.");
+      if (window.Cashfree) {
+        window.Cashfree({ mode: data.env === "production" ? "production" : "sandbox" })
+          .checkout({ paymentSessionId: data.sessionId, redirectTarget: "_self" });
+      } else {
+        note.textContent = "The payment page did not load. Reload and try again.";
+      }
+    } catch (err) {
+      note.textContent = err.message || "Could not start the payment.";
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
   document.getElementById("bEmpty").addEventListener("click", () => {
     line.textContent = "Open Storage from your mailbox to empty Trash, so the delete is tied to your account.";
   });
 </script>
 
 <div class="foot">
-  <a href="account.html">Account</a><a href="appearance.html">Appearance</a><a href="mail.html">Mail</a>
-  <a href="notifications.html">Notifications</a><a href="storage.html">Storage</a><a href="about.html">About</a>
-  <a href="terms-of-use/">Terms</a><a href="privacy-policy/">Privacy</a>
+  <a href="../account.html">Account</a><a href="../appearance.html">Appearance</a><a href="../mail.html">Mail</a>
+  <a href="../notifications.html">Notifications</a><a href="../storage/">Storage</a><a href="../about.html">About</a>
+  <a href="../terms-of-use/">Terms</a><a href="../privacy-policy/">Privacy</a>
 </div>
 </div>
 
