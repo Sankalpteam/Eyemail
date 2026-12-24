@@ -3307,110 +3307,13 @@ if (window.caches && caches.keys) {
   }
 
   // change recovery email, proved with a code
-  document.getElementById("changeRecoveryBtn")?.addEventListener("click", () => {
-    document.getElementById("recoveryForm").classList.toggle("hidden");
-  });
-
-  document.getElementById("sendRecoveryCodeBtn")?.addEventListener("click", async () => {
-    const status = document.getElementById("recoveryStatus");
-    const btn = document.getElementById("sendRecoveryCodeBtn");
-    const email = document.getElementById("newRecoveryEmail").value.trim();
-    if (!email || !email.includes("@")) { status.textContent = "Type the new address first."; return; }
-    btn.disabled = true;
-    status.textContent = "Sending...";
-    try {
-      const token = await currentUser.getIdToken();
-      const res = await fetch(`${BACKEND_URL}/api/auth/send-recovery-otp`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ recovery_email: email }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "Could not send the code.");
-      status.textContent = `Code sent to ${data.maskedRecoveryEmail}.`;
-      document.getElementById("recoveryCodeRow").classList.remove("hidden");
-    } catch (err) {
-      status.textContent = err.message;
-    } finally {
-      btn.disabled = false;
-    }
-  });
-
-  document.getElementById("verifyRecoveryBtn")?.addEventListener("click", async () => {
-    const status = document.getElementById("recoveryStatus");
-    const btn = document.getElementById("verifyRecoveryBtn");
-    const otp = document.getElementById("recoveryCodeInput").value.trim();
-    btn.disabled = true;
-    status.textContent = "Checking...";
-    try {
-      const token = await currentUser.getIdToken();
-      const res = await fetch(`${BACKEND_URL}/api/auth/verify-recovery-otp`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ otp }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "That code is not correct.");
-      status.textContent = "Recovery email updated.";
-      const recEl = document.getElementById("settingRecovery");
-      if (recEl) recEl.textContent = data.recoveryEmail;
-      document.getElementById("recoveryCodeRow").classList.add("hidden");
-      document.getElementById("recoveryCodeInput").value = "";
-    } catch (err) {
-      status.textContent = err.message;
-    } finally {
-      btn.disabled = false;
-    }
-  });
-
   // sign out everywhere
-  document.getElementById("signOutAllBtn")?.addEventListener("click", async () => {
-    const btn = document.getElementById("signOutAllBtn");
-    if (!window.confirm("Sign out of every device, including this one?")) return;
-    btn.disabled = true;
-    try {
-      const token = await currentUser.getIdToken();
-      const res = await fetch(`${BACKEND_URL}/api/auth/sign-out-all`, {
-        method: "POST", headers: { Authorization: `Bearer ${token}` },
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || `Could not sign out the other devices (HTTP ${res.status}).`);
-      clearPersonalLocal();
-      await signOut(auth);
-      window.location.href = "../../auth/personal/login/";
-    } catch (err) {
-      toast(err.message);
-      btn.disabled = false;
-    }
-  });
-
   // undo send preference
   document.querySelectorAll("#undoSeg button").forEach((b) => b.addEventListener("click", () => {
     prefs.undoSeconds = Number(b.dataset.undo);
     savePrefs();
     applyPrefs();
   }));
-
-  document.getElementById("changePasswordBtn")?.addEventListener("click", async () => {
-    const status = document.getElementById("pwStatus");
-    const btn = document.getElementById("changePasswordBtn");
-    btn.disabled = true;
-    status.textContent = "Sending...";
-    try {
-      const res = await fetch(`${BACKEND_URL}/api/auth/forgot-password`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ eyemail: currentUser.email }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "Could not send the link.");
-      status.textContent = `Reset link sent to ${data.maskedRecoveryEmail}. Check Inbox and Spam.`;
-    } catch (err) {
-      status.textContent = err.message;
-    } finally {
-      btn.disabled = false;
-    }
-  });
 
   document.getElementById("settingName")?.addEventListener("input", (e) => {
     prefs.displayName = e.target.value.trim();
