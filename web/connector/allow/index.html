@@ -170,6 +170,19 @@
     }
   };
 
+  // The browser may already be signed in from another tab. The session cookie says so, so
+  // the person is not asked to sign in again just to allow an app.
+  (async function useCookieSession() {
+    if (params.get("sess")) return;
+    try {
+      const res = await fetch(`${BACKEND}/api/user/profile`, { credentials: "include" });
+      if (!res.ok) return;
+      const data = await res.json().catch(() => ({}));
+      const who = (data.profile && data.profile.email) || "";
+      if (who) window.__setToken("cookie", who);
+    } catch (_) {}
+  })();
+
   // Coming back from the sign in: the mailbox page hands the session name over in the
   // address, so Allow is live without a second sign in.
   (function useSessionFromAddress() {
@@ -197,9 +210,10 @@
     try {
       const res = await fetch(`${BACKEND}/mcp/oauth/authorize`, {
         method: "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${idToken}`,
+          ...(idToken && idToken !== "cookie" ? { Authorization: `Bearer ${idToken}` } : {}),
         },
         body: JSON.stringify({
           client_id: clientId,
