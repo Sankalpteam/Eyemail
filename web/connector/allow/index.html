@@ -144,6 +144,8 @@
   // The buttons used to be visible before the sign in resolved, and a quick press went out
   // without a token, which the server refused with "Sign in to allow an app".
   let idToken = "";
+  window.__allowToken = () => idToken;
+
   window.__setToken = (token, email) => {
     idToken = token || "";
     if (email) {
@@ -225,28 +227,9 @@
 </script>
 
 <script type="module">
-  // The mailbox sign in, on the same origin, so an open session is picked up without asking.
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { firebaseConfig } from "../../firebase-config.js";
-
-  try {
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        window.__setToken("", "");
-        return;
-      }
-      try {
-        const token = await user.getIdToken();
-        window.__setToken(token, user.email || "");
-      } catch (err) {
-        window.__setToken("", user.email || "");
-      }
-    });
-  } catch (err) {
-    // Without the sign in the page can still explain itself, and it says what is missing.
+  // The sign in is the Indo Account one now, so the session arrives in the address from the
+  // mailbox page and nothing here has to ask Firebase who is signed in.
+  if (!window.__allowToken()) {
     window.__setToken("", "");
   }
 </script>
