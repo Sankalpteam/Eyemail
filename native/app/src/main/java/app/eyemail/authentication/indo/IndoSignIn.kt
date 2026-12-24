@@ -26,10 +26,18 @@ object IndoSignIn {
     const val RETURN_BASE = "https://eyemail.indoworkspace.in/personal/mail/"
 
     /** The sign in address for one side: personal or business. */
-    fun loginUrl(kind: String): String {
+    fun loginUrl(kind: String): String = pageUrl("login", kind)
+
+    /** The same for the other two pages: creating an account and getting a password back. */
+    fun pageUrl(page: String, kind: String = "personal"): String {
         val side = if (kind == "business") "business" else "personal"
+        val step = when (page) {
+            "signup" -> "signup"
+            "forgot" -> "forgot"
+            else -> "login"
+        }
         val next = Uri.encode(RETURN_BASE + "?inapp=1")
-        return "$BASE/login/?next=$next&kind=$side&handoff_app=EYEMAIL"
+        return "$BASE/$step/?next=$next&kind=$side&handoff_app=EYEMAIL"
     }
 
     /** The one time code in the address the page comes back to, or null while it is still elsewhere. */
@@ -45,12 +53,17 @@ fun IndoSignInPage(
     kind: String,
     onCode: (String) -> Unit,
     onBack: () -> Unit,
+    page: String = "login",
 ) {
     Column(
         modifier = Modifier.fillMaxSize().background(Ey.Bg).statusBarsPadding(),
     ) {
         PageHeader(
-            title = if (kind == "business") "Business mail sign in" else "Personal mail sign in",
+            title = when (page) {
+                "signup" -> "Create your Indo Account"
+                "forgot" -> "Reset your password"
+                else -> if (kind == "business") "Business mail sign in" else "Personal mail sign in"
+            },
             onBack = onBack,
         )
         AndroidView(
@@ -82,7 +95,7 @@ fun IndoSignInPage(
                                 target.startsWith(IndoSignIn.RETURN_BASE))
                         }
                     }
-                    loadUrl(IndoSignIn.loginUrl(kind))
+                    loadUrl(IndoSignIn.pageUrl(page, kind))
                 }
             },
         )
