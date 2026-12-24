@@ -770,6 +770,8 @@ if (window.caches && caches.keys) {
     <div class="cfld" style="padding-top:0;border-top:0">
       <button type="button" class="tb" id="ccToggle" style="padding:4px 8px;font-size:11px">Cc / Bcc</button>
       <button type="button" class="tb" id="saveDraftBtn" style="padding:4px 8px;font-size:11px">Save draft</button>
+      <button type="button" class="tb" id="attachBtn" style="padding:4px 8px;font-size:11px">Attach files</button>
+      <input type="file" id="attachInput" multiple class="hidden" />
     </div>
     <div class="cfld"><span class="lbl">Subject</span>
       <input id="composeSubject" type="text" required placeholder="Subject" />
@@ -777,6 +779,8 @@ if (window.caches && caches.keys) {
     <div class="cbody">
       <div class="alert hidden" id="composeAlert"></div>
       <textarea id="composeBody" required placeholder="Write your message..."></textarea>
+      <div id="attachList" style="display:flex;flex-direction:column;gap:6px;margin-top:8px"></div>
+      <p class="setnote" id="attachNote" style="margin-top:6px"></p>
     </div>
     <div class="cfoot">
       <button class="send" id="sendMailBtn" type="submit">Send</button>
@@ -2092,6 +2096,8 @@ if (window.caches && caches.keys) {
     } else {
       bodyEl.textContent = parts.main || "(empty message)";
     }
+    // The files this mail carries, each one a button that saves it to the device.
+    bodyEl.insertAdjacentHTML("beforeend", attachmentRow(m));
 
     const quoteBox = document.getElementById("quoteBox");
     if (parts.quote) {
@@ -2385,6 +2391,8 @@ if (window.caches && caches.keys) {
     document.getElementById("composeSubject").value = subject;
     // The signature is added when the mail is sent, never written into the box.
     document.getElementById("composeBody").value = body;
+    composeFiles = [];
+    renderAttachList();
     composeModal.classList.remove("hidden");
     fillContacts();
     document.getElementById("composeTo").focus();
@@ -2564,6 +2572,98 @@ if (window.caches && caches.keys) {
     draftDocId = null;
   });
 
+  /* ---------- attachments ---------- */
+  // A file is uploaded the moment it is chosen, so sending is never a long wait, and the
+  // server holds it under this account's own prefix.
+  let composeFiles = [];
+
+  function renderAttachList() {
+    const box = document.getElementById("attachList");
+    const note = document.getElementById("attachNote");
+    if (!box) return;
+    box.innerHTML = composeFiles.map((f, i) => `
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:11.5px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(f.name)}</span>
+        <span class="setnote" style="margin:0">${Math.max(1, Math.round(f.size / 1024))} KB</span>
+        <button type="button" class="tb" data-drop-file="${i}">Remove</button>
+      </div>`).join("");
+    if (note) note.textContent = composeFiles.length ? `${composeFiles.length} file(s), up to 25 MB together` : "";
+    box.querySelectorAll("[data-drop-file]").forEach((b) => {
+      b.addEventListener("click", () => {
+        composeFiles.splice(Number(b.dataset.dropFile), 1);
+        renderAttachList();
+      });
+    });
+  }
+
+  async function uploadFiles(list) {
+    const note = document.getElementById("attachNote");
+    for (const file of Array.from(list || [])) {
+      try {
+        if (note) note.textContent = `Uploading ${file.name}…`;
+        const token = await currentUser.getIdToken();
+        const form = new FormData();
+        form.append("file", file);
+        const res = await fetch(`${BACKEND_URL}/api/attachments`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+          body: form,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || "That file could not be added.");
+        composeFiles.push({ key: data.key, name: data.name, size: data.size, type: data.type });
+      } catch (err) {
+        toast(err.message || "That file could not be added.");
+      }
+    }
+    renderAttachList();
+  }
+
+  document.getElementById("attachBtn")?.addEventListener("click", () => {
+    document.getElementById("attachInput").click();
+  });
+
+  document.getElementById("attachInput")?.addEventListener("change", async (e) => {
+    await uploadFiles(e.target.files);
+    e.target.value = "";
+  });
+
+  /** The files of one mail, as buttons that fetch them with the session and save them. */
+  function attachmentRow(m) {
+    const files = Array.isArray(m.attachments) ? m.attachments : [];
+    if (!files.length) return "";
+    return `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">` + files.map((f) => `
+      <button type="button" class="tb" data-download-file="${escapeHtml(f.key)}" data-download-name="${escapeHtml(f.name)}">
+        ${escapeHtml(f.name)} · ${Math.max(1, Math.round((f.size || 0) / 1024))} KB
+      </button>`).join("") + `</div>`;
+  }
+
+  async function downloadAttachment(key, name) {
+    try {
+      const token = await currentUser.getIdToken();
+      const res = await fetch(`${BACKEND_URL}/api/attachments/${encodeURIComponent(key)}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error("That file is not there any more.");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name || "file";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    } catch (err) {
+      toast(err.message || "That file could not be opened.");
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest && e.target.closest("[data-download-file]");
+    if (btn) downloadAttachment(btn.getAttribute("data-download-file"), btn.getAttribute("data-download-name"));
+  });
+
   function parseAddrs(raw) {
     return String(raw || "").split(/[,;\s]+/).map((x) => x.trim().toLowerCase()).filter(Boolean);
   }
@@ -2584,7 +2684,7 @@ if (window.caches && caches.keys) {
     const res = await fetch(`${BACKEND_URL}/api/send-email`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
-      body: JSON.stringify({ to, subject, body, cc, bcc, fromAddress: fromAddress() })
+      body: JSON.stringify({ to, subject, body, cc, bcc, fromAddress: fromAddress(), attachments: composeFiles })
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
@@ -2654,6 +2754,8 @@ if (window.caches && caches.keys) {
         draftDocId = null;
       }
       composeModal.classList.add("hidden");
+      composeFiles = [];
+      renderAttachList();
       document.getElementById("draftState").textContent = "";
       loadProfile(currentUser);
       // The list is read from the server now, so it is asked again: the sent copy is there
