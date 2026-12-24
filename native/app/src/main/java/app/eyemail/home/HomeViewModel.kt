@@ -72,17 +72,17 @@ class HomeViewModel : ViewModel() {
             try {
                 val size = _state.value.pageSize
                 val mails = when (folder) {
-                    "starred" -> MailRepository.listStarred(uid(), token(), size)
+                    "starred" -> MailRepository.listStarred(token(), size)
                     // A label can sit on any mail, so this looks at every folder.
                     "labels" -> listOf("inbox", "sent", "drafts", "spam", "trash")
                         .flatMap { each ->
-                            runCatching { MailRepository.list(uid(), token(), each, size) }
+                            runCatching { MailRepository.list(token(), each, size) }
                                 .getOrDefault(emptyList())
                         }
                         .distinctBy { it.id }
                         .sortedByDescending { it.createdAt }
                     "domain" -> emptyList()
-                    else -> MailRepository.list(uid(), token(), folder, size)
+                    else -> MailRepository.list(token(), folder, size)
                 }
                 _state.update {
                     it.copy(
@@ -178,7 +178,7 @@ class HomeViewModel : ViewModel() {
                 var failedFolders = 0
                 val everywhere = listOf("inbox", "sent", "drafts", "spam", "trash")
                     .flatMap { folder ->
-                        runCatching { MailRepository.list(uid(), token(), folder, 50) }
+                        runCatching { MailRepository.list(token(), folder, 50) }
                             .getOrElse {
                                 failedFolders += 1
                                 emptyList()
@@ -239,35 +239,35 @@ class HomeViewModel : ViewModel() {
                     when (action) {
                         "read" -> {
                             optimistic(mail.id) { it.copy(read = true) }
-                            MailRepository.setRead(uid(), token(), mail.id, true)
+                            MailRepository.setRead(token(), mail.id, true)
                         }
                         "unread" -> {
                             optimistic(mail.id) { it.copy(read = false) }
-                            MailRepository.setRead(uid(), token(), mail.id, false)
+                            MailRepository.setRead(token(), mail.id, false)
                         }
                         "star" -> {
                             optimistic(mail.id) { it.copy(starred = true) }
-                            MailRepository.setStarred(uid(), token(), mail.id, true)
+                            MailRepository.setStarred(token(), mail.id, true)
                         }
                         "spam" -> {
                             optimistic(mail.id) { it.copy(folder = "spam") }
-                            MailRepository.moveTo(uid(), token(), mail.id, "spam")
+                            MailRepository.moveTo(token(), mail.id, "spam")
                         }
                         "notspam" -> {
                             optimistic(mail.id) { it.copy(folder = "inbox") }
-                            MailRepository.moveTo(uid(), token(), mail.id, "inbox")
+                            MailRepository.moveTo(token(), mail.id, "inbox")
                         }
                         "trash" -> {
                             optimistic(mail.id) { it.copy(folder = "trash") }
-                            MailRepository.moveTo(uid(), token(), mail.id, "trash")
+                            MailRepository.moveTo(token(), mail.id, "trash")
                         }
                         "restore" -> {
                             optimistic(mail.id) { it.copy(folder = "inbox") }
-                            MailRepository.moveTo(uid(), token(), mail.id, "inbox")
+                            MailRepository.moveTo(token(), mail.id, "inbox")
                         }
                         "forever" -> {
                             _state.update { s -> s.copy(mails = s.mails.filterNot { it.id == mail.id }) }
-                            MailRepository.deleteForever(uid(), token(), mail.id)
+                            MailRepository.deleteForever(token(), mail.id)
                         }
                     }
                 } catch (e: Exception) {
@@ -315,7 +315,7 @@ class HomeViewModel : ViewModel() {
         }
         viewModelScope.launch {
             try {
-                MailRepository.setLabels(uid(), token(), mail.id, next)
+                MailRepository.setLabels(token(), mail.id, next)
             } catch (e: Exception) {
                 _state.update { it.copy(error = e.message ?: "Could not save the label.") }
                 load()
@@ -374,7 +374,7 @@ class HomeViewModel : ViewModel() {
         optimistic(mail.id) { it.copy(read = read) }
         viewModelScope.launch {
             try {
-                MailRepository.setRead(uid(), token(), mail.id, read)
+                MailRepository.setRead(token(), mail.id, read)
             } catch (e: Exception) {
                 optimistic(mail.id) { it.copy(read = !read) }
                 // A tap that silently undoes itself reads as a dead control.
@@ -388,7 +388,7 @@ class HomeViewModel : ViewModel() {
         optimistic(mail.id) { it.copy(starred = next) }
         viewModelScope.launch {
             try {
-                MailRepository.setStarred(uid(), token(), mail.id, next)
+                MailRepository.setStarred(token(), mail.id, next)
             } catch (e: Exception) {
                 optimistic(mail.id) { it.copy(starred = !next) }
                 _state.update { it.copy(error = e.message ?: "Could not change that mail.") }
@@ -401,7 +401,7 @@ class HomeViewModel : ViewModel() {
         optimistic(mail.id) { it.copy(folder = folder) }
         viewModelScope.launch {
             try {
-                MailRepository.moveTo(uid(), token(), mail.id, folder)
+                MailRepository.moveTo(token(), mail.id, folder)
             } catch (e: Exception) {
                 optimistic(mail.id) { it.copy(folder = previous) }
                 // Saying nothing made a failed move look like a dead button.
@@ -467,7 +467,7 @@ class HomeViewModel : ViewModel() {
             return
         }
         viewModelScope.launch {
-            runCatching { MailRepository.deleteForever(uid(), token(), mailId) }
+            runCatching { MailRepository.deleteForever(token(), mailId) }
             onDone()
         }
     }
@@ -486,7 +486,7 @@ class HomeViewModel : ViewModel() {
         }
         viewModelScope.launch {
             val outcome = runCatching {
-                MailRepository.saveDraft(uid(), token(), to, subject, body, cc)
+                MailRepository.saveDraft(token(), to, subject, body, cc)
             }
             if (outcome.isSuccess && _state.value.folder == "drafts") load()
             onDone(outcome.exceptionOrNull()?.message)

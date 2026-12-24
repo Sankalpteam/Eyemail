@@ -117,7 +117,7 @@ object PushRegistrar {
                 if (token != null) {
                     SettingsStore.setDeviceToken(token)
                     val outcome = runCatching {
-                        MailRepository.registerPushToken(uid, freshId, token)
+                        MailRepository.registerPushToken(freshId, token)
                     }
                     if (outcome.isSuccess) {
                         SettingsStore.setPushState(true, reason)

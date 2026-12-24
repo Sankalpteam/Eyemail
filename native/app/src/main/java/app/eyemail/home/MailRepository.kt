@@ -125,25 +125,25 @@ object MailRepository {
         }
     }
 
-    suspend fun setRead(uid: String, token: String, mailId: String, read: Boolean) {
+    suspend fun setRead(token: String, mailId: String, read: Boolean) {
         patchMail(token, mailId, JSONObject().put("read", read))
     }
 
-    suspend fun setStarred(uid: String, token: String, mailId: String, starred: Boolean) {
+    suspend fun setStarred(token: String, mailId: String, starred: Boolean) {
         patchMail(token, mailId, JSONObject().put("starred", starred))
     }
 
-    suspend fun setLabels(uid: String, token: String, mailId: String, labels: List<String>) {
+    suspend fun setLabels(token: String, mailId: String, labels: List<String>) {
         patchMail(token, mailId, JSONObject().put("labels", JSONArray(labels)))
     }
 
-    suspend fun moveTo(uid: String, token: String, mailId: String, folder: String) {
+    suspend fun moveTo(token: String, mailId: String, folder: String) {
         val patch = JSONObject().put("folder", folder)
         if (folder == "trash") patch.put("trashedAt", isoNow())
         patchMail(token, mailId, patch)
     }
 
-    suspend fun deleteForever(uid: String, token: String, mailId: String) {
+    suspend fun deleteForever(token: String, mailId: String) {
         withContext(Dispatchers.IO) {
             val body = JSONObject().put("ids", JSONArray().put(mailId))
             val request = Request.Builder()
@@ -165,7 +165,6 @@ object MailRepository {
      * document the web writes, so it appears on both sides.
      */
     suspend fun saveDraft(
-        uid: String,
         token: String,
         to: String,
         subject: String,
@@ -225,7 +224,7 @@ object MailRepository {
         }
 
     /** The phone's Firebase token, so the server can reach this device when mail lands. */
-    suspend fun registerPushToken(uid: String, token: String, fcmToken: String) {
+    suspend fun registerPushToken(token: String, fcmToken: String) {
         withContext(Dispatchers.IO) {
             val body = JSONObject().put("token", fcmToken)
             val request = Request.Builder()
