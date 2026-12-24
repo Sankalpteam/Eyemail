@@ -257,7 +257,12 @@ if (window.caches && caches.keys) {
   .prose{max-width:70ch;font-size:13.4px;line-height:1.72;color:var(--text-2);white-space:pre-wrap}
   .thread{border-top:1px solid var(--border);margin-top:20px;padding-top:14px;max-width:70ch}
   .thread h4{margin:0 0 8px;font:600 10.5px/1 "Azeret Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3)}
-  .thread-item{border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--surface-2);cursor:pointer}
+  /* A conversation, read like one: what came in sits left with room on the right, what
+     went out sits right with room on the left, so the direction is clear at a glance. */
+  .thread-item{border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--surface-2);cursor:pointer;
+    width:90%;box-sizing:border-box}
+  .thread-item.in{margin-right:auto}
+  .thread-item.out{margin-left:auto;background:var(--accent-soft);border-color:var(--accent-border,var(--border-strong))}
   .thread-item:hover{border-color:var(--border-strong)}
   .thread-item.now{border-color:var(--accent);background:var(--accent-soft)}
   .thread-top{display:flex;align-items:center;gap:8px;min-width:0}
@@ -2175,15 +2180,19 @@ if (window.caches && caches.keys) {
     const base = String(m.subject || "").replace(/^(re|fwd):\s*/i, "").trim().toLowerCase();
     const thread = allEmails
       .filter((x) => String(x.subject || "").replace(/^(re|fwd):\s*/i, "").trim().toLowerCase() === base)
-      .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+      // Oldest first, so the conversation reads downwards the way it happened.
+      .sort((a, b) => String(a.createdAt || "").localeCompare(String(b.createdAt || "")));
 
     const box = document.getElementById("threadBox");
     if (thread.length > 1) {
       box.classList.remove("hidden");
       document.getElementById("threadList").innerHTML = thread.slice(0, 8).map((t) => {
-        const out = t.from === currentUser.email;
+        // A mail of ours is one we sent: the Sent folder says so even when the address is
+        // written in a different case.
+        const out = t.folder === "sent" ||
+          String(t.from || "").toLowerCase() === String(currentUser.email || "").toLowerCase();
         const person = out ? (t.to || "") : (t.fromName || t.from || "");
-        return `<div class="thread-item ${t.id === m.id ? "now" : ""}" data-thread="${t.id}">
+        return `<div class="thread-item ${out ? "out" : "in"} ${t.id === m.id ? "now" : ""}" data-thread="${t.id}">
           <div class="thread-top">
             <span class="dir ${out ? "out" : ""}">${out ? "Sent" : "Received"}</span>
             <b>${escapeHtml(person)}</b>
