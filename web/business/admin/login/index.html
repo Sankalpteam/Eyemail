@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<meta name="application-name" content="Eyemail" />
+<title>Admin sign in — Eyemail</title>
+<link rel="icon" type="image/png" sizes="48x48" href="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-48.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{--bg:#eef1f4;--surface:#fff;--text:#101a2b;--text-2:#4a5a6a;--text-3:#8494a3;--accent:#1857b8;--border:#e2e8ee;--danger:#b23b3b}
+  @media (prefers-color-scheme: dark){:root{--bg:#0d141d;--surface:#131c26;--text:#eaf0f5;--text-2:#a4b4c2;--text-3:#6f8290;--accent:#6fa8ff;--border:#22303d;--danger:#ff8b8b}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif}
+  .wrap{max-width:400px;margin:0 auto;padding:56px 20px 60px}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:26px}
+  .brand img{width:30px;height:30px;border-radius:8px}
+  .brand b{font-size:15px}
+  h1{font-size:21px;margin:0 0 4px;letter-spacing:-.02em}
+  .sub{color:var(--text-3);font-size:13px;margin:0 0 20px}
+  label{display:block;font-size:12.5px;font-weight:600;margin:0 0 6px}
+  input{width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:10px;background:var(--surface);
+    color:var(--text);font:inherit;margin-bottom:14px}
+  button{width:100%;padding:12px;border:0;border-radius:10px;background:var(--accent);color:#fff;
+    font:inherit;font-weight:600;cursor:pointer}
+  button:disabled{opacity:.6;cursor:default}
+  .err{color:var(--danger);font-size:13px;margin:12px 0 0}
+  .foot{font-size:12px;color:var(--text-3);margin-top:18px;text-align:center}
+  .foot a{color:var(--accent);text-decoration:none}
+  .plain{background:none;border:0;padding:0;margin:0 0 14px;color:var(--accent);font:inherit;
+    font-size:12.5px;font-weight:600;cursor:pointer;text-decoration:underline;width:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <img src="https://eyemail.indoworkspace.in/branding/app-icons/eyemail-96.png" alt="" />
+    <b>Eyemail</b>
+  </div>
+
+  <h1>Admin sign in</h1>
+  <p class="sub">For a business owner, and for the platform. It cannot open a mailbox.</p>
+
+  <form id="loginForm">
+    <label for="email">Your address</label>
+    <input id="email" type="email" required placeholder="you@yourcompany.in" autocomplete="username"
+           autocapitalize="none" autocorrect="off" spellcheck="false" style="text-transform:lowercase" />
+
+    <label for="password">Password</label>
+    <input id="password" type="password" required placeholder="Your password" autocomplete="current-password" />
+    <button type="button" id="showPassword" class="plain">Show password</button>
+
+    <button id="submitBtn" type="submit">Sign in</button>
+    <p class="err" id="err" hidden></p>
+  </form>
+
+  <p class="foot">
+    Not an admin? <a href="../../../auth/">Sign in to a mailbox</a>
+  </p>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { firebaseConfig } from "../../../firebase-config.js";
+
+  const BACKEND = "https://eyemailmcp.indoworkspace.in";
+  const form = document.getElementById("loginForm");
+  const errEl = document.getElementById("err");
+  const submitBtn = document.getElementById("submitBtn");
+
+  const showBtn = document.getElementById("showPassword");
+  const passInput = document.getElementById("password");
+  showBtn.addEventListener("click", () => {
+    const showing = passInput.type === "text";
+    passInput.type = showing ? "password" : "text";
+    showBtn.textContent = showing ? "Show password" : "Hide password";
+  });
+
+  function fail(message) {
+    errEl.hidden = false;
+    errEl.textContent = message;
+  }
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    errEl.hidden = true;
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Signing in…";
+    const email = document.getElementById("email").value.trim().toLowerCase();
+    const password = passInput.value;
+
+    try {
+      const cred = await signInWithEmailAndPassword(auth, email, password);
+      const token = await cred.user.getIdToken();
+      const res = await fetch(`${BACKEND}/api/admin/whoami`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.admin) {
+        // A mailbox holder is not an admin. Say so and leave the session off.
+        await signOut(auth);
+        throw new Error("That account is not an admin. Use the mailbox sign in instead.");
+      }
+      window.location.href = "../";
+    } catch (err) {
+      const raw = String(err.message || "");
+      fail(
+        /invalid|credential|not-found/i.test(raw)
+          ? "That address and password do not match."
+          : raw || "Could not sign in."
+      );
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Sign in";
+    }
+  });
+</script>
+</body>
+</html>
