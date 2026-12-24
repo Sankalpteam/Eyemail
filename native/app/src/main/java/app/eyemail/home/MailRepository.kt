@@ -11,7 +11,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
-/** One mail, as the app needs it. Firestore speaks in typed values; this is the plain shape. */
+/** One mail, as the app needs it. */
 data class Mail(
     val id: String,
     val from: String,
@@ -29,10 +29,11 @@ data class Mail(
 )
 
 /**
- * Firestore over REST, plus the two backend calls the mailbox needs.
+ * Every mailbox call the app makes, in one place.
  *
- * The web app talks to Firestore directly with the browser SDK; here the same
- * documents are read and written with the same rules, using the signed in token.
+ * It used to read and write Firestore directly with a Firebase session. With the Indo
+ * Account sign in there is no such session, so the same work is asked of the backend,
+ * which holds the mailbox and answers for the caller's own mail only.
  */
 object MailRepository {
 
@@ -53,237 +54,115 @@ object MailRepository {
         return format.format(java.util.Date())
     }
 
-    private fun docsUrl(uid: String, tail: String = ""): String {
-        val project = BuildConfig.FIRESTORE_PROJECT
-        val base = "https://firestore.googleapis.com/v1/projects/$project/databases/(default)/documents"
-        return "$base/users/$uid/emails$tail"
-    }
-
-    private fun value(field: JSONObject?, name: String): String =
-        field?.optJSONObject(name)?.optString("stringValue").orEmpty()
-
-    private fun boolValue(field: JSONObject?, name: String): Boolean =
-        field?.optJSONObject(name)?.optBoolean("booleanValue", false) ?: false
-
-    private fun labels(field: JSONObject?): List<String> {
-        val arr = field?.optJSONObject("labels")?.optJSONObject("arrayValue")?.optJSONArray("values")
-            ?: return emptyList()
-        return (0 until arr.length()).mapNotNull { i ->
-            arr.optJSONObject(i)?.optString("stringValue")?.takeIf { it.isNotBlank() }
-        }
-    }
-
-    private fun toMail(doc: JSONObject): Mail {
-        val fields = doc.optJSONObject("fields")
-        val name = doc.optString("name")
-        return Mail(
-            id = name.substringAfterLast('/'),
-            from = value(fields, "from"),
-            fromName = value(fields, "fromName").ifBlank { value(fields, "from") },
-            to = value(fields, "to"),
-            subject = value(fields, "subject").ifBlank { "(No Subject)" },
-            snippet = value(fields, "snippet"),
-            body = value(fields, "body"),
-            folder = value(fields, "folder").ifBlank { "inbox" },
-            read = boolValue(fields, "read"),
-            starred = boolValue(fields, "starred"),
-            createdAt = value(fields, "createdAt"),
-            labels = labels(fields),
-            cc = readCc(fields),
-        )
-    }
-
-    /** The server writes Cc twice: a list for the web, a joined string for the phone. */
-    private fun readCc(fields: JSONObject?): String {
-        val node = fields?.optJSONObject("cc") ?: return ""
-        node.optString("stringValue").takeIf { it.isNotBlank() }?.let { return it }
-        val values = node.optJSONObject("arrayValue")?.optJSONArray("values") ?: return ""
-        return (0 until values.length()).mapNotNull { index ->
-            values.optJSONObject(index)?.optString("stringValue")?.takeIf { it.isNotBlank() }
-        }.joinToString(", ")
-    }
-
-    private suspend fun get(url: String, token: String): JSONObject = withContext(Dispatchers.IO) {
-        val request = Request.Builder().url(url).header("Authorization", "Bearer $token").get().build()
-        client.newCall(request).execute().use { response ->
-            val raw = response.body?.string().orEmpty()
-            if (!response.isSuccessful) {
-                if (response.code == 401) app.eyemail.authentication.SessionExpired.announce()
-                throw ApiError(readError(raw))
-            }
-            JSONObject(raw)
-        }
-    }
-
-    private suspend fun patch(url: String, token: String, fields: JSONObject): Unit = withContext(Dispatchers.IO) {
-        val body = JSONObject().put("fields", fields).toString().toRequestBody(JSON)
-        val request = Request.Builder()
-            .url(url)
-            .header("Authorization", "Bearer $token")
-            .patch(body)
-            .build()
-        client.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) {
-                if (response.code == 401) app.eyemail.authentication.SessionExpired.announce()
-                throw ApiError(readError(response.body?.string().orEmpty()))
-            }
-        }
-    }
-
-    private suspend fun delete(url: String, token: String) = withContext(Dispatchers.IO) {
-        val request = Request.Builder().url(url).header("Authorization", "Bearer $token").delete().build()
-        client.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) {
-                if (response.code == 401) app.eyemail.authentication.SessionExpired.announce()
-                throw ApiError(readError(response.body?.string().orEmpty()))
-            }
-        }
-    }
-
-    private fun readError(raw: String): String = runCatching {
-        val json = if (raw.trimStart().startsWith("[")) {
-            JSONArray(raw).optJSONObject(0)
-        } else {
-            JSONObject(raw)
-        }
-        json?.optJSONObject("error")?.optString("message")?.takeIf { it.isNotBlank() }
-    }.getOrNull() ?: "Could not reach the mailbox."
 
     /**
-     * One folder, newest first, asked of Firestore itself.
+     * One folder, newest first, asked of the server.
      *
-     * A plain list call would return the newest mails of the whole mailbox and the
-     * app would then filter them, which made Trash and Spam look empty whenever the
-     * newest mail happened to be in the inbox. This asks for the folder.
+     * The app used to read Firestore itself with a Firebase session. With the Indo Account
+     * sign in there is no such session, so the same read is asked of the backend, which
+     * holds the mailbox and answers for the caller's own mail only.
      */
-    suspend fun list(uid: String, token: String, folder: String, pageSize: Int = 50): List<Mail> {
-        val query = JSONObject().put(
-            "structuredQuery",
-            JSONObject()
-                .put("from", JSONArray().put(JSONObject().put("collectionId", "emails")))
-                .put(
-                    "where",
-                    JSONObject().put(
-                        "fieldFilter",
-                        JSONObject()
-                            .put("field", JSONObject().put("fieldPath", "folder"))
-                            .put("op", "EQUAL")
-                            .put("value", JSONObject().put("stringValue", folder)),
-                    ),
-                )
-                // No orderBy here on purpose: folder plus a sort needs a composite
-                // index, which this app cannot create. The list is sorted on the phone.
-                .put("limit", pageSize),
-        )
-
-        val project = BuildConfig.FIRESTORE_PROJECT
-        val url = "https://firestore.googleapis.com/v1/projects/$project/databases/(default)/documents" +
-            "/users/$uid:runQuery"
-
-        val raw = postForArray(url, token, query)
-        val out = mutableListOf<Mail>()
-        for (i in 0 until raw.length()) {
-            val item = raw.optJSONObject(i) ?: continue
-            val doc = item.optJSONObject("document") ?: continue   // rows without a document are the end
-            out.add(toMail(doc))
-        }
-        return out.sortedByDescending { it.createdAt }
-    }
-
-    /** Starred is its own list, because the panel has a Starred row. */
-    suspend fun listStarred(uid: String, token: String, pageSize: Int = 50): List<Mail> {
-        val query = JSONObject().put(
-            "structuredQuery",
-            JSONObject()
-                .put("from", JSONArray().put(JSONObject().put("collectionId", "emails")))
-                .put(
-                    "where",
-                    JSONObject().put(
-                        "fieldFilter",
-                        JSONObject()
-                            .put("field", JSONObject().put("fieldPath", "starred"))
-                            .put("op", "EQUAL")
-                            .put("value", JSONObject().put("booleanValue", true)),
-                    ),
-                )
-                .put("limit", pageSize),
-        )
-        val project = BuildConfig.FIRESTORE_PROJECT
-        val url = "https://firestore.googleapis.com/v1/projects/$project/databases/(default)/documents" +
-            "/users/$uid:runQuery"
-        val raw = postForArray(url, token, query)
-        val out = mutableListOf<Mail>()
-        for (i in 0 until raw.length()) {
-            val doc = raw.optJSONObject(i)?.optJSONObject("document") ?: continue
-            out.add(toMail(doc))
-        }
-        return out.sortedByDescending { it.createdAt }
-    }
-
-    private suspend fun postForArray(url: String, token: String, body: JSONObject): JSONArray =
+    private suspend fun fetchFolder(token: String, folder: String, pageSize: Int): List<Mail> =
         withContext(Dispatchers.IO) {
+            val url = "${BuildConfig.BACKEND_URL}/api/messages?folder=$folder&limit=$pageSize"
             val request = Request.Builder()
                 .url(url)
                 .header("Authorization", "Bearer $token")
-                .post(body.toString().toRequestBody(JSON))
+                .get()
                 .build()
             client.newCall(request).execute().use { response ->
                 val text = response.body?.string().orEmpty()
                 if (!response.isSuccessful) {
-                if (response.code == 401) app.eyemail.authentication.SessionExpired.announce()
-                throw ApiError(readError(text))
-            }
-                // runQuery answers with an array of results, not one object.
-                JSONArray(text)
+                    if (response.code == 401) app.eyemail.authentication.SessionExpired.announce()
+                    throw ApiError(readError(text))
+                }
+                val json = runCatching { JSONObject(text) }.getOrElse { JSONObject() }
+                val rows = json.optJSONArray("messages") ?: JSONArray()
+                val out = mutableListOf<Mail>()
+                for (i in 0 until rows.length()) {
+                    val item = rows.optJSONObject(i) ?: continue
+                    out.add(toMail(item))
+                }
+                out.sortedByDescending { it.createdAt }
             }
         }
 
+    /** One row of the server's answer, in the shape the screens already use. */
+    private fun toMail(item: JSONObject): Mail = Mail(
+        id = item.optString("id"),
+        from = item.optString("from"),
+        fromName = item.optString("fromName"),
+        to = item.optString("to"),
+        subject = item.optString("subject"),
+        snippet = item.optString("snippet"),
+        body = item.optString("body"),
+        folder = item.optString("folder"),
+        read = item.optBoolean("read", false),
+        starred = item.optBoolean("starred", false),
+        createdAt = item.optString("createdAt"),
+        labels = runCatching {
+            val arr = item.optJSONArray("labels") ?: JSONArray()
+            (0 until arr.length()).map { arr.optString(it) }
+        }.getOrDefault(emptyList()),
+        cc = item.optString("cc"),
+    )
+
+    /** One small change to one mail, done by the server that owns the mailbox. */
+    private suspend fun patchMail(token: String, mailId: String, patch: JSONObject) {
+        withContext(Dispatchers.IO) {
+            val body = JSONObject().put("id", mailId).put("patch", patch)
+            val request = Request.Builder()
+                .url("${BuildConfig.BACKEND_URL}/api/messages/update")
+                .header("Authorization", "Bearer $token")
+                .post(body.toString().toRequestBody(JSON))
+                .build()
+            client.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) {
+                    if (response.code == 401) app.eyemail.authentication.SessionExpired.announce()
+                    throw ApiError(readError(response.body?.string().orEmpty()))
+                }
+            }
+        }
+    }
+
     suspend fun setRead(uid: String, token: String, mailId: String, read: Boolean) {
-        patch(docsUrl(uid, "/$mailId") + "?updateMask.fieldPaths=read", token,
-            JSONObject().put("read", JSONObject().put("booleanValue", read)))
+        patchMail(token, mailId, JSONObject().put("read", read))
     }
 
     suspend fun setStarred(uid: String, token: String, mailId: String, starred: Boolean) {
-        patch(docsUrl(uid, "/$mailId") + "?updateMask.fieldPaths=starred", token,
-            JSONObject().put("starred", JSONObject().put("booleanValue", starred)))
+        patchMail(token, mailId, JSONObject().put("starred", starred))
     }
 
     suspend fun setLabels(uid: String, token: String, mailId: String, labels: List<String>) {
-        val values = org.json.JSONArray()
-        labels.forEach { values.put(JSONObject().put("stringValue", it)) }
-        patch(
-            docsUrl(uid, "/$mailId") + "?updateMask.fieldPaths=labels",
-            token,
-            JSONObject().put(
-                "labels",
-                JSONObject().put("arrayValue", JSONObject().put("values", values)),
-            ),
-        )
+        patchMail(token, mailId, JSONObject().put("labels", JSONArray(labels)))
     }
 
     suspend fun moveTo(uid: String, token: String, mailId: String, folder: String) {
-        // Trash keeps a clock from the moment the mail went in, not from when it arrived.
-        // Only the folder is sent on every other move: writing a null into a masked field
-        // made the whole patch fail, so a deleted mail stayed where it was.
-        val fields = JSONObject().put("folder", JSONObject().put("stringValue", folder))
-        // Firestore wants one parameter per field. A comma separated value is rejected as an
-        // invalid property path, which is why every delete failed while a single field move
-        // worked.
-        var mask = "updateMask.fieldPaths=folder"
-        if (folder == "trash") {
-            fields.put("trashedAt", JSONObject().put("stringValue", java.time.Instant.now().toString()))
-            mask += "&updateMask.fieldPaths=trashedAt"
-        }
-        patch(docsUrl(uid, "/$mailId") + "?$mask", token, fields)
+        val patch = JSONObject().put("folder", folder)
+        if (folder == "trash") patch.put("trashedAt", isoNow())
+        patchMail(token, mailId, patch)
     }
 
     suspend fun deleteForever(uid: String, token: String, mailId: String) {
-        delete(docsUrl(uid, "/$mailId"), token)
+        withContext(Dispatchers.IO) {
+            val body = JSONObject().put("ids", JSONArray().put(mailId))
+            val request = Request.Builder()
+                .url("${BuildConfig.BACKEND_URL}/api/messages/delete")
+                .header("Authorization", "Bearer $token")
+                .post(body.toString().toRequestBody(JSON))
+                .build()
+            client.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) {
+                    if (response.code == 401) app.eyemail.authentication.SessionExpired.announce()
+                    throw ApiError(readError(response.body?.string().orEmpty()))
+                }
+            }
+        }
     }
 
     /**
-     * A draft is a mail in the drafts folder, marked as not sent. It is stored the same
-     * way the web stores one, so it appears on both sides.
+     * A draft is a mail in the drafts folder, marked as not sent. The server writes the same
+     * document the web writes, so it appears on both sides.
      */
     suspend fun saveDraft(
         uid: String,
@@ -293,30 +172,22 @@ object MailRepository {
         body: String,
         cc: List<String> = emptyList(),
     ) {
-        val fields = JSONObject()
-            .put("from", JSONObject().put("stringValue", uid))
-            .put("fromName", JSONObject().put("stringValue", "Me"))
-            .put("to", JSONObject().put("stringValue", to))
-            .put("cc", JSONObject().put("stringValue", cc.joinToString(", ")))
-            .put("subject", JSONObject().put("stringValue", subject))
-            .put("body", JSONObject().put("stringValue", body))
-            .put("snippet", JSONObject().put("stringValue", body.take(120)))
-            .put("folder", JSONObject().put("stringValue", "drafts"))
-            .put("read", JSONObject().put("booleanValue", true))
-            .put("starred", JSONObject().put("booleanValue", false))
-            .put("createdAt", JSONObject().put("stringValue", isoNow()))
-
-        val request = Request.Builder()
-            .url(docsUrl(uid, ""))
-            .header("Authorization", "Bearer $token")
-            .post(JSONObject().put("fields", fields).toString().toRequestBody(JSON))
-            .build()
         withContext(Dispatchers.IO) {
+            val payload = JSONObject()
+                .put("to", to)
+                .put("subject", subject)
+                .put("body", body)
+                .put("cc", JSONArray(cc))
+            val request = Request.Builder()
+                .url("${BuildConfig.BACKEND_URL}/api/messages/draft")
+                .header("Authorization", "Bearer $token")
+                .post(payload.toString().toRequestBody(JSON))
+                .build()
             client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
-                if (response.code == 401) app.eyemail.authentication.SessionExpired.announce()
-                throw ApiError(readError(response.body?.string().orEmpty()))
-            }
+                    if (response.code == 401) app.eyemail.authentication.SessionExpired.announce()
+                    throw ApiError(readError(response.body?.string().orEmpty()))
+                }
             }
         }
     }
