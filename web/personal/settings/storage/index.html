@@ -80,8 +80,8 @@
   </div>
 </div>
 
-<h2>Plan</h2>
-<div class="card">
+<h2 id="planHeading">Plan</h2>
+<div class="card" id="planCard">
   <div class="row">
     <div class="t"><b>₹99 a month</b><span>2 GB of storage, 150 outside mails a day, 30 recipients a message</span></div>
     <button class="btn" id="bPlan">Set up now</button>
@@ -142,6 +142,13 @@
       bar.style.width = `${pct}%`;
       bar.style.background = pct >= 100 ? "var(--danger)" : "var(--accent)";
       line.textContent = `${mb(Math.max(0, limitBytes - usedBytes))} free`;
+      // The plan block is a door to buy, so it goes once the plan is on.
+      const plan = String(p.plan || "free").toLowerCase();
+      const show = plan === "free" ? "" : "none";
+      const planCard = document.getElementById("planCard");
+      if (planCard) planCard.style.display = show;
+      const planHeading = document.getElementById("planHeading");
+      if (planHeading) planHeading.style.display = show;
     } catch (_) {
       used.textContent = "Could not read your usage";
       bar.style.width = "0%";

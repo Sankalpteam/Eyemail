@@ -966,7 +966,7 @@ if (window.caches && caches.keys) {
             <p class="setnote"><span id="storagePlanNote">Storage</span>: <span id="storageLimitNote">1 GB</span> of mail. Deleting a mail frees its space; emptying Trash is what
             actually gives it back, and Trash is cleared automatically after 30 days.</p>
           </div>
-          <div class="setting">
+          <div class="setting" id="storagePlanRow">
             <div><b>₹99 a month</b><span>2 GB of storage, 150 outside mails a day, 30 recipients a message</span></div>
             <button type="button" class="tb" id="storageBuyBtn">Set up now</button>
           </div>
@@ -1269,11 +1269,15 @@ if (window.caches && caches.keys) {
       // The ceiling belongs to the plan, so name the plan the person is actually on.
       const planName = String(profile.plan || "free").toLowerCase();
       const planWord = planName === "free" ? "Free plan storage"
+        : planName === "plus" ? "₹99 plan storage"
         : planName === "basic" ? "Basic plan storage"
         : planName === "business" ? "Business plan storage" : "Storage";
       const noteEl = document.getElementById("storagePlanNote");
       if (noteEl) noteEl.textContent = planWord;
-      const planLabel = planName === "basic" ? "₹49 PLAN" : planName === "business" ? "₹99 PLAN" : "FREE PLAN";
+      // A paid plan needs no "Set up now": the row is only there to sell it once.
+      const planRow = document.getElementById("storagePlanRow");
+      if (planRow) planRow.classList.toggle("hidden", planName !== "free");
+      const planLabel = planName === "plus" ? "₹99 PLAN" : planName === "basic" ? "₹49 PLAN" : planName === "business" ? "₹99 PLAN" : "FREE PLAN";
       const rowPlanEl = document.getElementById("billingPlan");
       if (rowPlanEl) rowPlanEl.textContent = planLabel;
       const limitEl = document.getElementById("storageLimitNote");
