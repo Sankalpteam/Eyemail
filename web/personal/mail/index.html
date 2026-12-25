@@ -1484,7 +1484,9 @@ if (window.caches && caches.keys) {
     const box = document.getElementById("emailList");
     try {
       const token = await user.getIdToken();
-      const res = await fetch(`${BACKEND_URL}/api/messages?folder=${encodeURIComponent(currentFolder || "inbox")}&limit_count=${pageLimit}`, {
+      // One read for the whole mailbox: the folder is sorted out on the page, so switching
+      // folders costs no extra read.
+      const res = await fetch(`${BACKEND_URL}/api/messages?folder=all&limit_count=${pageLimit}`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -3596,7 +3598,7 @@ if (window.caches && caches.keys) {
   /* ---------- folder nav ---------- */
   function goFolder(f) {
     currentFolder = f;
-    if (serverMode && currentUser) loadFromServer(currentUser);
+    // The whole mailbox is already here; the folder is only a filter, so no server read.
     currentLabel = null;
     selected.clear();
     document.querySelectorAll(".folder-btn").forEach((b) => b.classList.toggle("active", b.dataset.folder === f));
