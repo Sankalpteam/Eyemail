@@ -2158,7 +2158,14 @@ if (window.caches && caches.keys) {
     }
     appEl.classList.remove("rail-open");
     appEl.classList.add("reader-open");
-    if (!m.read) patchMail(id, { read: true }).catch(() => {});
+    if (!m.read) {
+      // Say it is read here and now: the server write does not redraw the list, so the
+      // mail sat there looking unread until the page was loaded again.
+      m.read = true;
+      updateUnreadBadge();
+      renderList();
+      patchMail(id, { read: true }).catch(() => { m.read = false; updateUnreadBadge(); renderList(); });
+    }
   }
 
   function renderDetail(m, gone = false) {
