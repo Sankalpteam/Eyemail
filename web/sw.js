@@ -98,14 +98,19 @@ self.addEventListener("push", (event) => {
   }
 
   event.waitUntil(
-    self.registration.showNotification(payload.title, {
-      body: payload.body,
-      icon: payload.icon || "./branding/app-icons/eyemail-192.png",
-      badge: payload.badge || "./branding/app-icons/eyemail-96.png",
-      data: { url: payload.url },
-      tag: "eyemail-mail",
-      renotify: true,
-    }),
+    // Tell an open mailbox tab that a mail came, so the list can read itself again
+    // instead of waiting for someone to press Refresh.
+    self.clients.matchAll({ type: "window", includeUncontrolled: true })
+      .then((list) => list.forEach((c) => c.postMessage({ type: "eyemail-push" })))
+      .catch(() => {})
+      .then(() => self.registration.showNotification(payload.title, {
+        body: payload.body,
+        icon: payload.icon || "./branding/app-icons/eyemail-192.png",
+        badge: payload.badge || "./branding/app-icons/eyemail-96.png",
+        data: { url: payload.url },
+        tag: "eyemail-mail",
+        renotify: true,
+      })),
   );
 });
 
