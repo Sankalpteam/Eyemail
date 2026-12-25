@@ -1474,7 +1474,13 @@ if (window.caches && caches.keys) {
   // there is no Firebase session, so the stream has nothing to read with. The server can
   // read the same mailbox for this person only, so the page asks it, folder by folder.
   let serverMode = false;
+  // One read at a time. Coming back to the tab and pressing Refresh both ask for the same
+  // list, and two reads in flight at once used to pile up: the slower one won and the list
+  // sat there looking stuck.
+  let serverLoading = false;
   async function loadFromServer(user) {
+    if (serverLoading) return false;
+    serverLoading = true;
     const box = document.getElementById("emailList");
     try {
       const token = await user.getIdToken();
@@ -1492,10 +1498,13 @@ if (window.caches && caches.keys) {
       updateFolderExtras();
       return true;
     } catch (error) {
+      // Keep whatever is already on screen; only an empty mailbox needs the line.
       if (box && !allEmails.length) {
         box.innerHTML = `<div class="empty">The mail could not be read: ${(error && error.message) || "no answer"}.</div>`;
       }
       return false;
+    } finally {
+      serverLoading = false;
     }
   }
 
@@ -3643,10 +3652,9 @@ if (window.caches && caches.keys) {
   document.getElementById("refreshBtn").addEventListener("click", async () => {
     // Refreshing used to redraw what was already on screen. It now asks the server for the
     // folder again, so a mail that arrived a second ago is really there.
-    if (serverMode && currentUser) await loadFromServer(currentUser);
-    else renderList();
+    const ok = (serverMode && currentUser) ? await loadFromServer(currentUser) : (renderList(), true);
     if (currentUser) loadProfile(currentUser);
-    toast("Refreshed");
+    toast(ok ? "Refreshed" : "Could not reach the server. Try again in a moment.");
   });
 
   document.getElementById("logoutBtn").addEventListener("click", async (e) => {
