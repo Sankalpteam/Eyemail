@@ -2071,6 +2071,11 @@ if (window.caches && caches.keys) {
       toast(`Deleted ${data.deleted} message${data.deleted === 1 ? "" : "s"}`);
       // The space came back, so the meter must show it without a reload.
       loadProfile(currentUser);
+      // And the list must be empty straight away, not after a page reload.
+      allEmails = allEmails.filter((m) => m.folder !== "trash");
+      selected.clear();
+      renderList();
+      if (serverMode) loadFromServer(currentUser);
     } catch (err) {
       toast(err.message);
     } finally {
@@ -2361,6 +2366,8 @@ if (window.caches && caches.keys) {
 
       toast(data.deleted === 1 ? "Deleted permanently" : `${data.deleted} messages deleted`);
       if (currentUser) loadProfile(currentUser);
+      // Read the list again from the server, so a deleted mail cannot sit there until reload.
+      if (serverMode) loadFromServer(currentUser);
     } catch (err) {
       // Put them back so nothing disappears silently
       allEmails = allEmails.concat(removed);
