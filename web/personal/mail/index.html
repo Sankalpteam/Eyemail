@@ -1420,7 +1420,10 @@ if (window.caches && caches.keys) {
           address = (data && data.profile && data.profile.email) || address;
           if (address) localStorage.setItem("eyemailSessionAddress", address);
         }
-      } catch (_) { address = ""; }
+      } catch (_) {
+        // A slow or dropped network is not a sign out. Keep the address we already hold,
+        // so the mailbox opens when the connection comes back instead of asking to sign in.
+      }
       if (!address) {
         // Say what happened instead of bouncing. A silent redirect hid this twice.
         const box = document.getElementById("emailList");
