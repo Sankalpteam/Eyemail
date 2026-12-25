@@ -2117,6 +2117,26 @@ if (window.caches && caches.keys) {
     openMailCopy = m;
     renderList();
     renderDetail(m);
+    // The list carries headers only when the mail store is R2, so the body is asked for
+    // the moment a mail is opened: one byte range, not the whole month.
+    if (!m.body && !m.bodyLoading) {
+      m.bodyLoading = true;
+      const heldToken = sessionStorage.getItem("eyemailSessionToken") || "";
+      fetch(`${BACKEND_URL}/api/messages/${encodeURIComponent(id)}`, {
+        credentials: "include",
+        headers: heldToken ? { Authorization: `Bearer ${heldToken}` } : {},
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          const got = data && data.message;
+          if (got && typeof got.body === "string") {
+            m.body = got.body;
+            if (selectedEmailId === id) renderDetail(m);
+          }
+        })
+        .catch(() => {})
+        .finally(() => { m.bodyLoading = false; });
+    }
     appEl.classList.remove("rail-open");
     appEl.classList.add("reader-open");
     if (!m.read) patchMail(id, { read: true }).catch(() => {});
