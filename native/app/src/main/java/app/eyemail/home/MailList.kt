@@ -185,7 +185,7 @@ fun FilterChips(
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val chips = listOf("all" to "All", "unread" to "Unread", "starred" to "Starred")
+    val chips = listOf("all" to "All", "unread" to "Unread", "starred" to "Starred", "month" to "This month")
     Row(
         modifier = modifier
             .fillMaxWidth()

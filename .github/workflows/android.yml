@@ -1,10 +1,8 @@
 name: Build the Android app
 
+# The APK is built only when asked for, from the Actions tab. A push to the app must not
+# spend twenty minutes building one nobody asked for.
 on:
-  push:
-    paths:
-      - "native/**"
-      - ".github/workflows/android.yml"
   workflow_dispatch:
 
 jobs:

@@ -7,6 +7,8 @@ data class HomeState(
     val addresses: List<Pair<String, String>> = emptyList(),
     val contacts: List<Pair<String, String>> = emptyList(),
     val folder: String = "inbox",
+    // The chips above the list, as the web has them: all, unread, starred, this month.
+    val filter: String = "all",
     val mails: List<Mail> = emptyList(),
     val query: String = "",
     val openMailId: String? = null,
@@ -38,9 +40,15 @@ data class HomeState(
                     else -> mail.folder == folder
                 }
             }
-            if (query.isBlank()) return base
+            val chips = when (filter) {
+                "unread" -> base.filter { !it.read }
+                "starred" -> base.filter { it.starred }
+                "month" -> base.filter { thisMonth(it.createdAt) }
+                else -> base
+            }
+            if (query.isBlank()) return chips
             val parsed = app.eyemail.home.search.SearchQuery.parse(query)
-            return base.filter(parsed::matches)
+            return chips.filter(parsed::matches)
         }
 
     val openMail: Mail?
@@ -51,4 +59,15 @@ data class HomeState(
 
     val storageFull: Boolean
         get() = storageLimit > 0 && storageUsed >= storageLimit
+}
+
+/** True when the mail came this calendar month, the way the web's "This month" chip reads. */
+private fun thisMonth(stamp: String): Boolean {
+    return try {
+        val date = java.time.OffsetDateTime.parse(stamp)
+        val now = java.time.OffsetDateTime.now()
+        date.year == now.year && date.monthValue == now.monthValue
+    } catch (_: Exception) {
+        false
+    }
 }

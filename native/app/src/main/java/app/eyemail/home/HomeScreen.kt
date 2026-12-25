@@ -507,6 +507,12 @@ fun HomeScreen(
                     }
                 }
 
+                // The same four chips the web shows, above the list.
+                FilterChips(
+                    selected = state.filter,
+                    onSelect = viewModel::setFilter,
+                )
+
                 Box(modifier = Modifier.weight(1f).fillMaxWidth().background(Ey.Surface)) {
                     when (state.folder) {
                         "starred" -> StarredScreen(

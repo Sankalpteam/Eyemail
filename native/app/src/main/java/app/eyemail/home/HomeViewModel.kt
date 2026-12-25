@@ -137,6 +137,11 @@ class HomeViewModel : ViewModel() {
         }
     }
 
+    /** One of the chips above the list: all, unread, starred, this month. */
+    fun setFilter(filter: String) {
+        _state.update { it.copy(filter = filter, selected = emptySet()) }
+    }
+
     fun openFolder(folder: String) {
         // Picking the Labels row itself means "all labels", not the one picked last time.
         if (folder == "labels") _state.update { it.copy(selectedLabel = null) }

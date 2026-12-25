@@ -120,7 +120,7 @@ fun LoginScreen(
         ) {
             BrandHeader(
                 title = "Sign in",
-                subtitle = "Choose the mailbox you want, then sign in with your Indo Account.",
+                subtitle = "Enter your @${BuildConfig.DOMAIN_NAME} address and password.",
             )
 
             Spacer(Modifier.height(22.dp))
