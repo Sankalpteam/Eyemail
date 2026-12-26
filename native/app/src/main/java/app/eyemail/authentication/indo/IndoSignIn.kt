@@ -36,7 +36,9 @@ object IndoSignIn {
             "forgot" -> "forgot"
             else -> "login"
         }
-        val next = Uri.encode(RETURN_BASE + "?inapp=1")
+        // Exactly the address the web page uses. A query on it made the Indo Account page
+        // refuse the next and send the person to its management panel instead.
+        val next = Uri.encode(RETURN_BASE)
         return "$BASE/$step/?next=$next&kind=$side&handoff_app=EYEMAIL"
     }
 
