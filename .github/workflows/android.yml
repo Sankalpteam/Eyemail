@@ -1,9 +1,12 @@
 name: Build the Android app
 
-# The APK is built only when asked for, from the Actions tab. A push to the app must not
-# spend twenty minutes building one nobody asked for.
+# The APK is built from the Actions tab, or once when this file itself changes, so the
+# owner can ask for one and the build starts on the push that asks for it.
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/android.yml"
 
 jobs:
   build:
