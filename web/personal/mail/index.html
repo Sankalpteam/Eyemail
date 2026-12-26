@@ -1309,7 +1309,8 @@ if (window.caches && caches.keys) {
       // A paid plan needs no "Set up now": the row is only there to sell it once.
       const planRow = document.getElementById("storagePlanRow");
       if (planRow) planRow.classList.toggle("hidden", planName !== "free");
-      const planLabel = planName === "plus" ? "₹99 PLAN" : planName === "basic" ? "₹49 PLAN" : planName === "business" ? "₹99 PLAN" : "FREE PLAN";
+      // One paid plan only: Rs 99. The old Rs 49 plan is no longer sold.
+      const planLabel = planName === "free" ? "FREE PLAN" : "₹99 PLAN";
       const rowPlanEl = document.getElementById("billingPlan");
       if (rowPlanEl) rowPlanEl.textContent = planLabel;
       const limitEl = document.getElementById("storageLimitNote");
@@ -1922,9 +1923,9 @@ if (window.caches && caches.keys) {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.detail || "Could not read your plan");
       const plan = String(data.plan || "free");
-      const word = plan === "business" ? "₹99 plan" : plan === "basic" ? "₹49 plan" : "Free plan";
+      const word = plan === "free" ? "Free plan" : "₹99 plan";
       nowEl.textContent = data.planEndsAt ? `${word}, until ${String(data.planEndsAt).slice(0, 10)}` : word;
-      const word2 = plan === "free" ? "FREE PLAN" : plan === "basic" ? "₹49 PLAN" : "₹99 PLAN";
+      const word2 = plan === "free" ? "FREE PLAN" : "₹99 PLAN";
       const railPlanEl = document.getElementById("billingPlan");
       if (railPlanEl) railPlanEl.textContent = word2;
       if (noteEl && !data.configured) noteEl.textContent = "Payments are not switched on yet, so the buttons do nothing today.";
