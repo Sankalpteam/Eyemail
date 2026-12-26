@@ -1985,25 +1985,30 @@ if (window.caches && caches.keys) {
     const bar = document.getElementById("bulkBar");
     bar.classList.toggle("hidden", selected.size === 0);
 
-    // Each folder gets the actions that make sense there.
+    // Each folder gets only the actions that mean something there.
     const inTrash = currentFolder === "trash";
-    const inSpam = currentFolder === "spam";
+    const allowed = {
+      trash: ["read", "unread", "star", "restore"],
+      spam: ["read", "unread", "star", "notspam", "trash"],
+      sent: ["star", "trash"],
+      drafts: ["trash"],
+      all: ["read", "unread", "star", "spam"],
+    }[currentFolder] || ["read", "unread", "star", "spam", "trash"];
+
     // "Mark read" over mail that is already read does nothing; say so by not offering it.
     const picked = allEmails.filter((m) => selected.has(m.id));
     const allRead = picked.length > 0 && picked.every((m) => m.read);
     const allUnread = picked.length > 0 && picked.every((m) => !m.read);
-    const readBtn = bar.querySelector('[data-bulk="read"]');
-    const unreadBtn = bar.querySelector('[data-bulk="unread"]');
-    if (readBtn) readBtn.classList.toggle("hidden", allRead);
-    if (unreadBtn) unreadBtn.classList.toggle("hidden", allUnread);
 
-    bar.querySelectorAll("[data-only]").forEach((btn) => {
-      let wanted;
-      if (btn.dataset.only === "trash") wanted = inTrash;
-      else if (btn.dataset.only === "spam") wanted = inSpam;
-      else wanted = !inTrash;                 // normal: Spam and Trash are offered
-      if (btn.dataset.bulk === "spam") wanted = !inTrash && !inSpam;
+    bar.querySelectorAll("[data-bulk]").forEach((btn) => {
+      let wanted = allowed.includes(btn.dataset.bulk);
+      if (btn.dataset.bulk === "read" && allRead) wanted = false;
+      if (btn.dataset.bulk === "unread" && allUnread) wanted = false;
       btn.classList.toggle("hidden", !wanted);
+    });
+    // Empty trash belongs to Trash alone.
+    bar.querySelectorAll("[data-only]").forEach((btn) => {
+      if (!btn.dataset.bulk) btn.classList.toggle("hidden", btn.dataset.only !== "trash" || !inTrash);
     });
   }
 
@@ -2229,7 +2234,8 @@ if (window.caches && caches.keys) {
     }
 
     document.getElementById("starBtn").textContent = m.starred ? "Starred" : "Star";
-    document.getElementById("deleteBtn").textContent = m.folder === "trash" ? "Delete forever" : "Trash";
+    document.getElementById("deleteBtn").textContent =
+      (m.folder === "trash" || m.folder === "spam") ? "Delete forever" : "Trash";
 
     // The conversation, newest first, each line saying which way it went.
     const base = String(m.subject || "").replace(/^(re|fwd):\s*/i, "").trim().toLowerCase();
@@ -2420,7 +2426,7 @@ if (window.caches && caches.keys) {
     if (btn.disabled) return;
     btn.disabled = true;
     try {
-      if (m.folder === "trash") await deleteForever([m]);
+      if (m.folder === "trash" || m.folder === "spam") await deleteForever([m]);
       else await moveToTrash([m]);
     } finally {
       btn.disabled = false;
