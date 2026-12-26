@@ -19,9 +19,9 @@ fun AppearanceSection(
 ) {
     Column(modifier = modifier.fillMaxWidth().padding(14.dp)) {
         SectionTitle("Appearance")
-        SettingRow("Theme", "Light or dark") {
+        SettingRow("Theme", "Light, dark or the phone's own") {
             SegmentedRow(
-                options = listOf("light" to "Light", "dark" to "Dark"),
+                options = listOf("light" to "Light", "dark" to "Dark", "system" to "System"),
                 selected = state.theme,
                 onSelect = onTheme,
             )

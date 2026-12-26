@@ -19,24 +19,28 @@ import app.eyemail.R
  * side by side. Change them here only when the web changes them.
  */
 object Ey {
-    val Bg = Color(0xFFEEF1F4)
-    val Surface = Color(0xFFFFFFFF)
-    val Surface2 = Color(0xFFF7F9FA)
-    val Border = Color(0xFFEAEAEC)
-    val BorderStrong = Color(0xFFD9DADD)
-    val Text = Color(0xFF101A2B)
-    val Text2 = Color(0xFF4A5A6A)
-    val Text3 = Color(0xFF8494A3)
-    val Accent = Color(0xFF1857B8)
-    val Accent2 = Color(0xFF0F3D86)
-    val AccentSoft = Color(0xFFE8EFFB)
+    // Every colour reads the theme as it is drawn, so choosing Dark in Settings changes the
+    // screen at once. They used to be fixed light values and the choice did nothing.
+    private val dark get() = app.eyemail.settings.ThemeState.dark
+
+    val Bg: Color get() = if (dark) Color(0xFF0E141B) else Color(0xFFEEF1F4)
+    val Surface: Color get() = if (dark) Color(0xFF151D27) else Color(0xFFFFFFFF)
+    val Surface2: Color get() = if (dark) Color(0xFF1B2430) else Color(0xFFF7F9FA)
+    val Border: Color get() = if (dark) Color(0xFF263140) else Color(0xFFEAEAEC)
+    val BorderStrong: Color get() = if (dark) Color(0xFF33414F) else Color(0xFFD9DADD)
+    val Text: Color get() = if (dark) Color(0xFFE8EDF3) else Color(0xFF101A2B)
+    val Text2: Color get() = if (dark) Color(0xFFA9B7C6) else Color(0xFF4A5A6A)
+    val Text3: Color get() = if (dark) Color(0xFF7C8B9C) else Color(0xFF8494A3)
+    val Accent: Color get() = if (dark) Color(0xFF4C8DE8) else Color(0xFF1857B8)
+    val Accent2: Color get() = if (dark) Color(0xFF2A63BC) else Color(0xFF0F3D86)
+    val AccentSoft: Color get() = if (dark) Color(0xFF1B2A42) else Color(0xFFE8EFFB)
     /** The button gradient, straight from the web: 150deg, accent to accent-2. */
-    val ButtonGradient = Brush.linearGradient(listOf(Color(0xFF1857B8), Color(0xFF0F3D86)))
+    val ButtonGradient: Brush get() = Brush.linearGradient(listOf(Accent, Accent2))
     // The web's own red and green, not Tailwind's: danger #b23b3b, ok #1d7a52
-    val Danger = Color(0xFFB23B3B)
-    val DangerSoft = Color(0xFFFBEAEA)
-    val Ok = Color(0xFF1D7A52)
-    val OkSoft = Color(0xFFE6F4EC)
+    val Danger: Color get() = if (dark) Color(0xFFE07070) else Color(0xFFB23B3B)
+    val DangerSoft: Color get() = if (dark) Color(0xFF3A2020) else Color(0xFFFBEAEA)
+    val Ok: Color get() = if (dark) Color(0xFF4FC08D) else Color(0xFF1D7A52)
+    val OkSoft: Color get() = if (dark) Color(0xFF17342A) else Color(0xFFE6F4EC)
     /** --row-pad: 13px in the web list */
     val RowPad = 13
 }

@@ -52,7 +52,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         AuthSessionStore.init(this)
         SettingsStore.init(this)
-        ThemeState.load()
+        ThemeState.load(this)
         app.eyemail.settings.notifications.NotificationPermission.init(this)
         app.eyemail.home.Notifier.init(this)
         app.eyemail.push.PushRegistrar.init(this)
