@@ -148,6 +148,7 @@ fun HomeScreen(
     // The search bar opens from the header and closes again when the keyboard goes away.
     var searchOpen by remember { mutableStateOf(false) }
     val searchFocus = remember { FocusRequester() }
+    var searchHadFocus by remember { mutableStateOf(false) }
     LaunchedEffect(searchOpen) { if (searchOpen) runCatching { searchFocus.requestFocus() } }
     var composeTo by remember { mutableStateOf("") }
     var composeSubject by remember { mutableStateOf("") }
@@ -459,7 +460,13 @@ fun HomeScreen(
                                 .focusRequester(searchFocus)
                                 .onFocusChanged { focus ->
                                     // The keyboard went away with nothing typed: put the bar away.
-                                    if (!focus.isFocused && state.query.isBlank()) searchOpen = false
+                                    // The first report is "not focused" while the field is still
+                                    // being set up, so only a real loss of focus counts.
+                                    if (focus.isFocused) searchHadFocus = true
+                                    else if (searchHadFocus) {
+                                        searchHadFocus = false
+                                        if (state.query.isBlank()) searchOpen = false
+                                    }
                                 },
                         )
                     }
