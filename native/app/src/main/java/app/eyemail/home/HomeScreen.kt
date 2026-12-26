@@ -717,12 +717,6 @@ private fun MenuPanel(
             Spacer(Modifier.width(10.dp))
             Column {
                 Text("Eyemail", fontSize = 14.5.sp, fontWeight = FontWeight.ExtraBold, color = Ey.Text)
-                Text(
-                    "EYEMAIL.IN",
-                    fontSize = 10.5.sp,
-                    letterSpacing = 0.7.sp,
-                    color = Ey.Text3,
-                )
             }
         }
 
@@ -873,6 +867,21 @@ private fun MenuPanel(
                     AuthSessionStore.email().orEmpty(),
                     fontSize = 10.5.sp,
                     color = Ey.Text3,
+                )
+                // The same quiet line the web rail carries, opening the Indo Account panel.
+                val opener = androidx.compose.ui.platform.LocalUriHandler.current
+                Text(
+                    "Manage your Indo Account",
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = Ey.Accent,
+                    modifier = Modifier
+                        .padding(top = 3.dp)
+                        .background(Ey.AccentSoft, RoundedCornerShape(5.dp))
+                        .clickable {
+                            opener.openUri("https://indoaccount.indoworkspace.in/frontend/management/home/")
+                        }
+                        .padding(horizontal = 6.dp, vertical = 2.dp),
                 )
             }
             Icon(

@@ -66,7 +66,8 @@ fun StorageMeter(usedBytes: Long, limitBytes: Long, modifier: Modifier = Modifie
         Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "FREE PLAN",
+                // A paid plan says its own name; only a free mailbox is told about the 1 GB.
+                if (limitGb > 1) "\u20B999 PLAN" else "FREE PLAN",
                 fontSize = 9.5.sp,
                 letterSpacing = 0.9.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -75,8 +76,10 @@ fun StorageMeter(usedBytes: Long, limitBytes: Long, modifier: Modifier = Modifie
                     .background(Ey.AccentSoft, RoundedCornerShape(5.dp))
                     .padding(horizontal = 6.dp, vertical = 3.dp),
             )
-            Spacer(Modifier.width(6.dp))
-            Text("1 GB included", fontSize = 10.5.sp, color = Ey.Text3)
+            if (limitGb <= 1) {
+                Spacer(Modifier.width(6.dp))
+                Text("1 GB included", fontSize = 10.5.sp, color = Ey.Text3)
+            }
         }
     }
 }

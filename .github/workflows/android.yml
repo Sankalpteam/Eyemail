@@ -50,6 +50,11 @@ jobs:
           echo "local.properties written for project $FIRESTORE_PROJECT"
 
       - name: Build the debug APK
+        # A new version code each run, so the phone takes the new APK over the old one
+        # instead of refusing it as the same version.
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: "1.0.${{ github.run_number }}"
         run: gradle :app:assembleDebug --no-daemon --stacktrace
 
       - name: Upload the debug APK
