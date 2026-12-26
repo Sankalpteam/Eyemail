@@ -423,7 +423,7 @@ fun HomeScreen(
                         singleLine = true,
                         placeholder = {
                             Text(
-                                "Search or try from:razorpay is:unread",
+                                "Search mail",
                                 fontSize = 12.5.sp,
                                 color = Ey.Text3,
                             )
@@ -438,7 +438,7 @@ fun HomeScreen(
                         textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.5.sp),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(46.dp)
+                            .height(52.dp)
                             .padding(horizontal = 14.dp, vertical = 8.dp),
                     )
                 }
@@ -850,7 +850,12 @@ private fun MenuPanel(
                 )
             }
             Spacer(Modifier.width(10.dp))
-            Column(modifier = Modifier.weight(1f)) {
+            // The name starts level with the top of the avatar and the address ends level
+            // with its bottom, so the three lines sit as one block.
+            Column(
+                modifier = Modifier.weight(1f).height(32.dp),
+                verticalArrangement = Arrangement.SpaceBetween,
+            ) {
                 Text(
                     AuthSessionStore.email().orEmpty().substringBefore("@").ifBlank { "You" },
                     fontSize = 12.5.sp,
