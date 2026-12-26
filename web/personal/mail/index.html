@@ -1300,10 +1300,8 @@ if (window.caches && caches.keys) {
       loadProfile._tries = 0;
       // The ceiling belongs to the plan, so name the plan the person is actually on.
       const planName = String(profile.plan || "free").toLowerCase();
-      const planWord = planName === "free" ? "Free plan storage"
-        : planName === "plus" ? "₹99 plan storage"
-        : planName === "basic" ? "Basic plan storage"
-        : planName === "business" ? "Business plan storage" : "Storage";
+      // A personal mailbox has two plans only: free, and the 99 rupee one.
+      const planWord = planName === "free" ? "Free plan storage" : "₹99 plan storage";
       const noteEl = document.getElementById("storagePlanNote");
       if (noteEl) noteEl.textContent = planWord;
       // A paid plan needs no "Set up now": the row is only there to sell it once.
