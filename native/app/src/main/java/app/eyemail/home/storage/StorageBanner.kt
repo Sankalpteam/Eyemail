@@ -53,13 +53,13 @@ fun StorageMeter(usedBytes: Long, limitBytes: Long, modifier: Modifier = Modifie
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(7.dp)
+                .height(5.dp)
                 .background(Ey.Surface2, RoundedCornerShape(4.dp)),
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth(pct)
-                    .height(7.dp)
+                    .height(5.dp)
                     .background(if (pct >= 1f) Ey.Danger else Ey.Accent, RoundedCornerShape(4.dp)),
             )
         }

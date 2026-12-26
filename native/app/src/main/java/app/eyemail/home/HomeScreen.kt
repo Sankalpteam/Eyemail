@@ -435,9 +435,11 @@ fun HomeScreen(
                             focusedContainerColor = Ey.Surface2,
                             unfocusedContainerColor = Ey.Surface2,
                         ),
+                        textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.5.sp),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                            .height(46.dp)
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
                     )
                 }
 
@@ -823,21 +825,13 @@ private fun MenuPanel(
                 usedBytes = state.storageUsed,
                 limitBytes = state.storageLimit,
             )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                "POWERED BY INDO WORKSPACE",
-                fontSize = 9.sp,
-                letterSpacing = 1.sp,
-                color = Ey.Text3,
-            )
         }
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(26.dp))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 6.dp)
-                .clickable(onClick = onSignOut)
                 .padding(vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -868,29 +862,56 @@ private fun MenuPanel(
                     fontSize = 10.5.sp,
                     color = Ey.Text3,
                 )
-                // The same quiet line the web rail carries, opening the Indo Account panel.
-                val opener = androidx.compose.ui.platform.LocalUriHandler.current
-                Text(
-                    "Manage your Indo Account",
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = Ey.Accent,
-                    modifier = Modifier
-                        .padding(top = 3.dp)
-                        .background(Ey.AccentSoft, RoundedCornerShape(5.dp))
-                        .clickable {
-                            opener.openUri("https://indoaccount.indoworkspace.in/frontend/management/home/")
-                        }
-                        .padding(horizontal = 6.dp, vertical = 2.dp),
+            }
+            // Sign out belongs to this arrow alone: the rest of the row is not a button.
+            Box(
+                modifier = Modifier
+                    .width(34.dp)
+                    .height(34.dp)
+                    .clickable(onClick = onSignOut),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.Filled.ExitToApp,
+                    contentDescription = "Sign out",
+                    tint = Ey.Text3,
+                    modifier = Modifier.width(18.dp),
                 )
             }
-            Icon(
-                Icons.Filled.ExitToApp,
-                contentDescription = "Sign out",
-                tint = Ey.Text3,
-                modifier = Modifier.width(18.dp),
+        }
+
+        // The Indo Account button sits on its own, a real button in our own blue, and the
+        // small Powered by line goes under it.
+        Spacer(Modifier.height(10.dp))
+        val opener = androidx.compose.ui.platform.LocalUriHandler.current
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 6.dp)
+                .background(Ey.Accent, RoundedCornerShape(9.dp))
+                .clickable {
+                    opener.openUri("https://indoaccount.indoworkspace.in/frontend/management/home/")
+                }
+                .padding(horizontal = 12.dp, vertical = 9.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                "Manage your Indo Account",
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = Color.White,
             )
         }
+        Spacer(Modifier.height(10.dp))
+        Text(
+            "POWERED BY INDO WORKSPACE",
+            fontSize = 9.sp,
+            letterSpacing = 1.sp,
+            color = Ey.Text3,
+            modifier = Modifier.padding(horizontal = 6.dp),
+        )
+        Spacer(Modifier.height(12.dp))
     }
 }
 
