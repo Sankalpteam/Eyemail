@@ -95,7 +95,7 @@
 
 <h2>The password</h2>
 <ul>
-  <li>Your password is held by Firebase Authentication, not in our own database.</li>
+  <li>Your password is held by Indo Account, the shared sign in, and is never stored by Eyemail.</li>
   <li>We never display it, and no screen of ours can read it.</li>
   <li>The app tells your keyboard not to capitalise or autocorrect it, so what you type is what is checked.</li>
 </ul>
@@ -117,7 +117,7 @@
 <h2>Our side</h2>
 <ul>
   <li>Keys and service credentials live only in the server environment, never in the code and never in the app.</li>
-  <li>The app holds only the public Firebase key, which is meant to be public.</li>
+  <li>The app holds only the public keys it needs to reach the service, which are meant to be public.</li>
   <li>Sign in, signup, password reset and sending are rate limited per person, so a script cannot guess a password or flood a mailbox.</li>
   <li>The legal pages carry a policy that blocks plugins, framing and base changes, and they send no referrer, so a sign in link cannot leak its token to another site.</li>
 </ul>
