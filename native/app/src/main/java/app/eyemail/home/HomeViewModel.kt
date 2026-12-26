@@ -71,19 +71,10 @@ class HomeViewModel : ViewModel() {
             }
             try {
                 val size = _state.value.pageSize
-                val mails = when (folder) {
-                    "starred" -> MailRepository.listStarred(token(), size)
-                    // A label can sit on any mail, so this looks at every folder.
-                    "labels" -> listOf("inbox", "sent", "drafts", "spam", "trash")
-                        .flatMap { each ->
-                            runCatching { MailRepository.list(token(), each, size) }
-                                .getOrDefault(emptyList())
-                        }
-                        .distinctBy { it.id }
-                        .sortedByDescending { it.createdAt }
-                    "domain" -> emptyList()
-                    else -> MailRepository.list(token(), folder, size)
-                }
+                // The whole mailbox, in one read. The folder and the chips then sort what is
+                // already here, so moving between folders costs no request at all.
+                val mails = if (folder == "domain") emptyList()
+                    else MailRepository.list(token(), "all", size)
                 _state.update {
                     it.copy(
                         mails = mails,
@@ -151,64 +142,27 @@ class HomeViewModel : ViewModel() {
                 openMailId = null,
                 openMailCopy = null,
                 query = "",
-                mails = emptyList(),
                 // Ticks made in another folder would act on mail you cannot see.
                 selected = emptySet(),
             )
         }
-        // The domain screen has no mail; every other row does.
-        if (folder != "domain") load()
+        // The mailbox is already here: a folder is a filter, so nothing is asked of the
+        // server. Only an empty mailbox (the first open) still needs the one read.
+        if (folder != "domain" && _state.value.mails.isEmpty()) load()
     }
 
     /**
      * Search looks at every folder, not only the one on screen. A person looking for an
      * invoice does not know, and should not have to know, whether it is in Sent or Trash.
      */
-    private var searchJob: kotlinx.coroutines.Job? = null
-
     fun search(query: String) {
         _state.update { it.copy(query = query, selected = emptySet()) }
-        // Every keystroke used to fire five network calls. One query, one search.
-        searchJob?.cancel()
         if (query.isBlank()) {
             _state.update { it.copy(searching = false) }
-            load()
             return
         }
-        _state.update { it.copy(searching = true, loading = true) }
-        searchJob = viewModelScope.launch {
-            kotlinx.coroutines.delay(350)
-            try {
-                val wanted = SearchQuery.parse(query)
-                var failedFolders = 0
-                val everywhere = listOf("inbox", "sent", "drafts", "spam", "trash")
-                    .flatMap { folder ->
-                        runCatching { MailRepository.list(token(), folder, 50) }
-                            .getOrElse {
-                                failedFolders += 1
-                                emptyList()
-                            }
-                    }
-                    .distinctBy { it.id }
-                    .filter { wanted.matches(it) }
-                    .sortedByDescending { it.createdAt }
-                _state.update {
-                    it.copy(
-                        mails = everywhere,
-                        loading = false,
-                        searching = true,
-                        canLoadMore = false,
-                        error = if (failedFolders > 0) {
-                            "Searched ${5 - failedFolders} of 5 folders. The rest did not answer."
-                        } else {
-                            ""
-                        },
-                    )
-                }
-            } catch (e: Exception) {
-                _state.update { it.copy(loading = false, error = e.message ?: "Could not search.") }
-            }
-        }
+        // The whole mailbox is already in hand, so the words are matched here, at no cost.
+        _state.update { it.copy(searching = true, loading = false, error = "") }
     }
 
     /** One more page of the folder on screen. */

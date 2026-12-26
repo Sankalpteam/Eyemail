@@ -89,7 +89,9 @@ object MailRepository {
      */
     private suspend fun fetchFolder(token: String, folder: String, pageSize: Int): List<Mail> =
         withContext(Dispatchers.IO) {
-            val url = "${BuildConfig.BACKEND_URL}/api/messages?folder=$folder&limit=$pageSize"
+            // The server names this parameter limit_count; limit was silently ignored and
+            // every page came back at the default fifty.
+            val url = "${BuildConfig.BACKEND_URL}/api/messages?folder=$folder&limit_count=$pageSize"
             val request = Request.Builder()
                 .url(url)
                 .header("Authorization", "Bearer $token")
