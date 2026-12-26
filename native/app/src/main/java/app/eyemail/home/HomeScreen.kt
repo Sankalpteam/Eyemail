@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.ExitToApp
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.DeleteForever
@@ -51,12 +52,16 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -140,6 +145,10 @@ fun HomeScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
     var composing by remember { mutableStateOf(false) }
+    // The search bar opens from the header and closes again when the keyboard goes away.
+    var searchOpen by remember { mutableStateOf(false) }
+    val searchFocus = remember { FocusRequester() }
+    LaunchedEffect(searchOpen) { if (searchOpen) runCatching { searchFocus.requestFocus() } }
     var composeTo by remember { mutableStateOf("") }
     var composeSubject by remember { mutableStateOf("") }
     var composeCc by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -409,6 +418,7 @@ fun HomeScreen(
                     loading = state.loading,
                     onMenu = { scope.launch { drawer.open() } },
                     onRefresh = viewModel::load,
+                    onSearch = { searchOpen = !searchOpen },
                 )
 
                 if (state.storageFull) {
@@ -416,31 +426,43 @@ fun HomeScreen(
                 }
 
                 // The web sits the search on the surface with a thin border, not on the page colour.
-                Column(modifier = Modifier.fillMaxWidth().background(Ey.Surface)) {
-                    OutlinedTextField(
-                        value = state.query,
-                        onValueChange = viewModel::search,
-                        singleLine = true,
-                        placeholder = {
-                            Text(
-                                "Search mail",
-                                fontSize = 12.5.sp,
-                                color = Ey.Text3,
-                            )
-                        },
-                        shape = RoundedCornerShape(12.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Ey.Accent,
-                            unfocusedBorderColor = Ey.Border,
-                            focusedContainerColor = Ey.Surface2,
-                            unfocusedContainerColor = Ey.Surface2,
-                        ),
-                        textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.5.sp),
+                if (searchOpen) Column(modifier = Modifier.fillMaxWidth().background(Ey.Surface)) {
+                    // A plain field of our own: the boxed one is 56 tall whatever you set,
+                    // and a fixed height on it cut the words inside away.
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(52.dp)
-                            .padding(horizontal = 14.dp, vertical = 8.dp),
-                    )
+                            .padding(horizontal = 14.dp, vertical = 8.dp)
+                            .height(46.dp)
+                            .background(Ey.Surface2, RoundedCornerShape(12.dp))
+                            .border(1.dp, Ey.Border, RoundedCornerShape(12.dp))
+                            .padding(horizontal = 12.dp),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        androidx.compose.foundation.text.BasicTextField(
+                            value = state.query,
+                            onValueChange = viewModel::search,
+                            singleLine = true,
+                            textStyle = androidx.compose.ui.text.TextStyle(
+                                fontSize = 12.5.sp,
+                                color = Ey.Text,
+                            ),
+                            cursorBrush = androidx.compose.ui.graphics.SolidColor(Ey.Accent),
+                            decorationBox = { inner ->
+                                if (state.query.isEmpty()) {
+                                    Text("Search mail", fontSize = 12.5.sp, color = Ey.Text3)
+                                }
+                                inner()
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .focusRequester(searchFocus)
+                                .onFocusChanged { focus ->
+                                    // The keyboard went away with nothing typed: put the bar away.
+                                    if (!focus.isFocused && state.query.isBlank()) searchOpen = false
+                                },
+                        )
+                    }
                 }
 
                 if (state.selecting) {
@@ -657,6 +679,7 @@ private fun Header(
     loading: Boolean,
     onMenu: () -> Unit,
     onRefresh: () -> Unit,
+    onSearch: () -> Unit = {},
 ) {
     Row(
         modifier = Modifier
@@ -675,6 +698,9 @@ private fun Header(
                 fontSize = 11.sp,
                 color = Ey.Text3,
             )
+        }
+        IconButton(onClick = onSearch) {
+            Icon(Icons.Filled.Search, contentDescription = "Search", tint = Ey.Text2)
         }
         IconButton(onClick = onRefresh) {
             Icon(Icons.Filled.Refresh, contentDescription = "Refresh", tint = Ey.Text3)
@@ -859,12 +885,14 @@ private fun MenuPanel(
                 Text(
                     AuthSessionStore.email().orEmpty().substringBefore("@").ifBlank { "You" },
                     fontSize = 12.5.sp,
+                    lineHeight = 15.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = Ey.Text,
                 )
                 Text(
                     AuthSessionStore.email().orEmpty(),
                     fontSize = 10.5.sp,
+                    lineHeight = 13.sp,
                     color = Ey.Text3,
                 )
             }
