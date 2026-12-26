@@ -1988,6 +1988,15 @@ if (window.caches && caches.keys) {
     // Each folder gets the actions that make sense there.
     const inTrash = currentFolder === "trash";
     const inSpam = currentFolder === "spam";
+    // "Mark read" over mail that is already read does nothing; say so by not offering it.
+    const picked = allEmails.filter((m) => selected.has(m.id));
+    const allRead = picked.length > 0 && picked.every((m) => m.read);
+    const allUnread = picked.length > 0 && picked.every((m) => !m.read);
+    const readBtn = bar.querySelector('[data-bulk="read"]');
+    const unreadBtn = bar.querySelector('[data-bulk="unread"]');
+    if (readBtn) readBtn.classList.toggle("hidden", allRead);
+    if (unreadBtn) unreadBtn.classList.toggle("hidden", allUnread);
+
     bar.querySelectorAll("[data-only]").forEach((btn) => {
       let wanted;
       if (btn.dataset.only === "trash") wanted = inTrash;
