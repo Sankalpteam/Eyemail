@@ -79,3 +79,5 @@ jobs:
           name: eyemail-release-aab
           path: native/app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
+
+# Build again on this change: the sign in return fix.
